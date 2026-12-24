@@ -1,0 +1,247 @@
+import '../models/prayer_schedule.dart';
+
+class AppStrings {
+  final bool isBn;
+
+  const AppStrings(this.isBn);
+
+  factory AppStrings.of(AppLanguage lang) => AppStrings(lang == AppLanguage.bn);
+
+  String get appName => isBn ? 'ওয়াক্ত' : 'Waqt';
+  String get tagline => isBn ? 'নামাজ ও জামাতের শান্ত সঙ্গী' : 'Calm prayer & Jam\'at companion';
+
+  // Tabs
+  String get tabToday => isBn ? 'আজ' : 'Today';
+  String get tabDuas => isBn ? 'দোয়া' : 'Duas';
+  String get tabTools => isBn ? 'টুলস' : 'Tools';
+
+  // Home / Today
+  String get nextPrayer => isBn ? 'পরবর্তী নামাজ' : 'NEXT PRAYER';
+  String get startsIn => isBn ? 'বাকি' : 'Starts in';
+  String get jamat => isBn ? 'জামাত' : 'Jam\'at';
+  String get sehriEnds => isBn ? 'সেহরির শেষ' : 'Sehri Ends';
+  String get iftar => isBn ? 'ইফতার' : 'Iftar';
+  String get sunrise => isBn ? 'সূর্যোদয়' : 'Sunrise';
+  String get duha => isBn ? 'ইশরাক/চাশত' : 'Duha';
+  String get tahajjud => isBn ? 'তাহাজ্জুদ' : 'Tahajjud';
+  String get todaySchedule => isBn ? 'আজকের সময়সূচি' : 'Today\'s Schedule';
+  String get nowActive => isBn ? 'চলছে' : 'Now';
+  String get tapToSetJamat => isBn ? 'জামাত সেট করতে ট্যাপ করুন' : 'Tap any row to edit Jam\'at';
+  String get editJamatTitle => isBn ? 'জামাতের সময় সেট করুন' : 'Set Local Jam\'at Time';
+  String get jamatOffsetLabel => isBn ? 'আজানের কত মিনিট পর জামাত?' : 'Minutes after Azan start';
+  String get minutesShort => isBn ? 'মি.' : 'min';
+  String get off => isBn ? 'বন্ধ' : 'Off';
+  String get save => isBn ? 'সংরক্ষণ' : 'Save';
+  String get cancel => isBn ? 'বাতিল' : 'Cancel';
+  String get reset => isBn ? 'রিসেট' : 'Reset';
+  String get reminderOn => isBn ? 'রিমাইন্ডার চালু' : 'Reminder on';
+  String get reminderOff => isBn ? 'রিমাইন্ডার বন্ধ' : 'Reminder off';
+  String get otherTimes => isBn ? 'অন্যান্য সময়' : 'Additional Times';
+  String get offlineBadge => isBn ? 'অফলাইন' : 'Offline';
+
+  String prayerName(PrayerType type) {
+    switch (type) {
+      case PrayerType.fajr:
+        return isBn ? 'ফজর' : 'Fajr';
+      case PrayerType.dhuhr:
+        return isBn ? 'যোহর' : 'Dhuhr';
+      case PrayerType.asr:
+        return isBn ? 'আসর' : 'Asr';
+      case PrayerType.maghrib:
+        return isBn ? 'মাগরিব' : 'Maghrib';
+      case PrayerType.isha:
+        return isBn ? 'ইশা' : 'Isha';
+    }
+  }
+
+  // Duas
+  String get searchDuas => isBn ? 'দোয়া খুঁজুন...' : 'Search Duas...';
+  String get noDuasFound => isBn ? 'কোনো দোয়া পাওয়া যায়নি' : 'No matching Duas found';
+  String get copied => isBn ? 'কপি হয়েছে' : 'Copied to clipboard';
+  String get copy => isBn ? 'কপি' : 'Copy';
+  String get recite => isBn ? 'পড়ুন' : 'Recite';
+  String get times => isBn ? 'বার' : 'x';
+
+  String duaCategoryName(String key) {
+    switch (key) {
+      case 'all':
+        return isBn ? 'সব' : 'All';
+      case 'morning_evening':
+        return isBn ? 'সকাল-সন্ধ্যা' : 'Morning & Evening';
+      case 'salah':
+        return isBn ? 'নামাজ ও মসজিদ' : 'Salah & Mosque';
+      case 'sleep':
+        return isBn ? 'ঘুম' : 'Sleep';
+      case 'food_home':
+        return isBn ? 'খাবার ও ঘর' : 'Food & Home';
+      case 'travel':
+        return isBn ? 'সফর' : 'Travel';
+      case 'protection':
+        return isBn ? 'সুরক্ষা ও ক্ষমা' : 'Protection';
+      default:
+        return key;
+    }
+  }
+
+  // Tools
+  String get qiblaCompass => isBn ? 'কিবলা কম্পাস' : 'Qibla Compass';
+  String get qiblaSubtitle => isBn ? 'মক্কার সঠিক দিক নির্ণয়' : 'Find direction to the Kaaba';
+  String get tasbihCounter => isBn ? 'ডিজিটাল তসবিহ' : 'Haptic Tasbih';
+  String get tasbihSubtitle => isBn ? 'হালকা ভাইব্রেশনসহ জিকির কাউন্টার' : 'Calm tap-anywhere dhikr counter';
+  String get settings => isBn ? 'সেটিংস ও নির্ভরযোগ্যতা' : 'Settings & Reliability';
+  String get settingsSubtitle => isBn ? 'জেলা, হিসাব পদ্ধতি, হিজরি ও আজান এলার্ম' : 'District, method, Hijri offset & alarms';
+
+  // Qibla
+  String get qiblaBearing => isBn ? 'কিবলা কোণ' : 'Qibla Bearing';
+  String get aligned => isBn ? 'কিবলামুখী হয়েছেন' : 'Facing Qibla';
+  String get turnPhone => isBn ? 'ফোনটি সমতলে ধরে ধীরে ঘোরান' : 'Hold phone flat and rotate slowly';
+  String get noSensorTitle => isBn ? 'কম্পাস সেন্সর পাওয়া যায়নি' : 'Compass sensor unavailable';
+  String get noSensorBody => isBn
+      ? 'এই ডিভাইসে ম্যাগনেটোমিটার নেই। নিচের কিবলা কোণ দেখে উত্তর দিক থেকে মক্কার দিক নির্ণয় করুন।'
+      : 'No magnetometer detected. Use the Qibla bearing angle relative to North below.';
+  String get calibrateTip => isBn
+      ? 'সঠিক মানের জন্য ফোনটি ৮-এর আকৃতিতে ঘোরান।'
+      : 'Move your phone in a figure-8 to calibrate if needed.';
+
+  // Tasbih
+  String get tapToCount => isBn ? 'গণনা করতে যেকোনো জায়গায় ট্যাপ করুন' : 'Tap anywhere inside the circle';
+  String get target => isBn ? 'লক্ষ্য' : 'Target';
+  String get cycleComplete => isBn ? 'মাশাআল্লাহ! একটি চক্র সম্পন্ন' : 'MashaAllah! Cycle complete';
+  String get totalToday => isBn ? 'মোট' : 'Total';
+  String get freeMode => isBn ? 'মুক্ত' : 'Free';
+
+  // Settings
+  String get location => isBn ? 'জেলা / শহর' : 'District / City';
+  String get searchLocation => isBn ? 'জেলা বা শহর খুঁজুন...' : 'Search district or city...';
+  String get bangladesh => isBn ? 'বাংলাদেশ (৬৪ জেলা)' : 'Bangladesh (64 Districts)';
+  String get globalCities => isBn ? 'বিশ্বের প্রধান শহর' : 'Global Cities';
+  String get calcMethod => isBn ? 'হিসাব পদ্ধতি' : 'Calculation Method';
+  String get asrMadhab => isBn ? 'আসরের মাজহাব' : 'Asr Madhab';
+  String get hanafi => isBn ? 'হানাফি (বাংলাদেশ প্রচলিত)' : 'Hanafi (Standard in BD)';
+  String get shafi => isBn ? 'শাফেয়ী / মালিকি / হাম্বলি' : 'Shafi / Maliki / Hanbali';
+  String get hijriAdjustment => isBn ? 'হিজরি তারিখ সমন্বয়' : 'Hijri Date Adjustment';
+  String get days => isBn ? 'দিন' : 'days';
+  String get language => isBn ? 'ভাষা' : 'Language';
+  String get theme => isBn ? 'থিম' : 'Theme';
+  String get themeSystem => isBn ? 'সিস্টেম' : 'System';
+  String get themeLight => isBn ? 'লাইট' : 'Light';
+  String get themeAmoled => isBn ? 'AMOLED ডার্ক' : 'AMOLED Dark';
+  String get fixDelayedAzan => isBn ? 'দেরিতে আজান আসার সমাধান' : 'Fix Delayed Azan Alerts';
+  String get fixDelayedAzanDesc => isBn
+      ? 'Xiaomi, Realme, Oppo বা Samsung ফোনে ব্যাটারি সেভার আজান নোটিফিকেশন আটকে দিতে পারে।'
+      : 'On Xiaomi, Realme, Oppo & Samsung phones, battery savers can delay prayer alerts.';
+  String get alarmTip1 => isBn
+      ? '১. সেটিংস → অ্যাপস → Waqt → ব্যাটারি → "Unrestricted" চালু করুন।'
+      : '1. Settings → Apps → Waqt → Battery → select "Unrestricted".';
+  String get alarmTip2 => isBn
+      ? '২. "Alarms & reminders" (সঠিক সময়ের এলার্ম) অনুমতি দিন।'
+      : '2. Allow "Alarms & reminders" exact alarm permission.';
+  String get alarmTip3 => isBn
+      ? '৩. Xiaomi/Realme ফোনে "Auto-start" চালু রাখুন।'
+      : '3. Enable "Auto-start" on Xiaomi / Realme / Vivo devices.';
+  String get requestPermission => isBn ? 'নোটিফিকেশন অনুমতি দিন' : 'Enable Notification Permission';
+  String get permissionRequested => isBn ? 'অনুমতি যাচাই করা হয়েছে' : 'Permissions refreshed';
+
+  String methodLabel(WaqtCalcMethod method) {
+    switch (method) {
+      case WaqtCalcMethod.islamicFoundationBd:
+        return isBn ? 'ইসলামিক ফাউন্ডেশন বাংলাদেশ' : 'Islamic Foundation Bangladesh';
+      case WaqtCalcMethod.karachi:
+        return isBn ? 'করাচি (ইসলামিক সায়েন্সেস)' : 'Karachi (Univ. of Islamic Sciences)';
+      case WaqtCalcMethod.mwl:
+        return isBn ? 'মুসলিম ওয়ার্ল্ড লিগ (MWL)' : 'Muslim World League (MWL)';
+      case WaqtCalcMethod.isna:
+        return isBn ? 'ISNA (উত্তর আমেরিকা)' : 'ISNA (North America)';
+      case WaqtCalcMethod.ummAlQura:
+        return isBn ? 'উম্মুল কুরা (মক্কা)' : 'Umm al-Qura (Makkah)';
+      case WaqtCalcMethod.egyptian:
+        return isBn ? 'মিশরীয় জেনারেল অথরিটি' : 'Egyptian General Authority';
+      case WaqtCalcMethod.singapore:
+        return isBn ? 'সিঙ্গাপুর / দক্ষিণ-পূর্ব এশিয়া' : 'Singapore / SE Asia';
+    }
+  }
+
+  String formatDigits(String input) {
+    if (!isBn) return input;
+    const en = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    const bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    var result = input;
+    for (var i = 0; i < 10; i++) {
+      result = result.replaceAll(en[i], bn[i]);
+    }
+    return result;
+  }
+
+  String formatTime(DateTime dt) {
+    final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
+    final min = dt.minute.toString().padLeft(2, '0');
+    final isPm = dt.hour >= 12;
+    final period = isBn ? (isPm ? 'অপরা.' : 'পূর্ব.') : (isPm ? 'PM' : 'AM');
+    return '${formatDigits('$hour12:$min')} $period';
+  }
+
+  String formatDuration(Duration d) {
+    final clamped = d.isNegative ? Duration.zero : d;
+    final h = clamped.inHours;
+    final m = clamped.inMinutes.remainder(60);
+    final s = clamped.inSeconds.remainder(60);
+    final raw =
+        '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
+    return formatDigits(raw);
+  }
+
+  String formatHijri(int day, int month, int year) {
+    const enMonths = [
+      'Muharram',
+      'Safar',
+      'Rabi al-Awwal',
+      'Rabi al-Thani',
+      'Jumada al-Ula',
+      'Jumada al-Thani',
+      'Rajab',
+      'Sha\'ban',
+      'Ramadan',
+      'Shawwal',
+      'Dhu al-Qi\'dah',
+      'Dhu al-Hijjah',
+    ];
+    const bnMonths = [
+      'মুহাররম',
+      'সফর',
+      'রবিউল আউয়াল',
+      'রবিউস সানি',
+      'জমাদিউল আউয়াল',
+      'জমাদিউস সানি',
+      'রজব',
+      'শাবান',
+      'রমজান',
+      'শাওয়াল',
+      'জিলকদ',
+      'জিলহজ',
+    ];
+    final idx = (month - 1).clamp(0, 11);
+    final mName = isBn ? bnMonths[idx] : enMonths[idx];
+    return '${formatDigits('$day')} $mName ${formatDigits('$year')}';
+  }
+
+  String formatGregorian(DateTime dt) {
+    const enDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const bnDays = ['সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি', 'রবি'];
+    const enMonths = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    const bnMonths = [
+      'জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+      'জুলাই', 'আগস্ট', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে',
+    ];
+    final dName = isBn ? bnDays[dt.weekday - 1] : enDays[dt.weekday - 1];
+    final mName = isBn ? bnMonths[dt.month - 1] : enMonths[dt.month - 1];
+    return '$dName, ${formatDigits('${dt.day}')} $mName ${formatDigits('${dt.year}')}';
+  }
+
+  String get aboutVersion => isBn ? 'সংস্করণ ১.০.০ (অফলাইন-ফার্স্ট)' : 'Version 1.0.0 (Offline-First)';
+  String get privacyNote => isBn
+      ? 'কোনো অ্যাকাউন্ট নেই। কোনো বিজ্ঞাপন নেই। সব ডেটা আপনার ফোনেই থাকে।'
+      : 'No account. No ads. All data stays on your device.';
+}
