@@ -21,14 +21,6 @@ class TodayScreen extends StatelessWidget {
     };
   }
 
-  IconData _themeIcon(AppThemePreference pref) {
-    return switch (pref) {
-      AppThemePreference.system => Icons.brightness_medium_rounded,
-      AppThemePreference.amoled => Icons.dark_mode_rounded,
-      AppThemePreference.light => Icons.light_mode_rounded,
-    };
-  }
-
   Future<void> _showWaqtDetailsSheet(
     BuildContext context,
     PrayerItem item,
@@ -406,10 +398,8 @@ class TodayScreen extends StatelessWidget {
         currentItem.jamatTime != null &&
         !locNow.isBefore(currentItem.jamatTime!);
 
-    final banglaDate = state.banglaDate;
-    final dateLine = state.showBanglaDate
-        ? '${s.formatHijri(sch.hijriDay, sch.hijriMonth, sch.hijriYear)} • ${s.formatBanglaDate(banglaDate.day, banglaDate.month, banglaDate.year)} • ${s.formatGregorian(sch.date)}'
-        : '${s.formatHijri(sch.hijriDay, sch.hijriMonth, sch.hijriYear)} • ${s.formatGregorian(sch.date)}';
+    final dateLine =
+        '${s.formatHijri(sch.hijriDay, sch.hijriMonth, sch.hijriYear)} • ${s.formatGregorian(sch.date)}';
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final primary = isDark ? WaqtColors.darkPrimary : WaqtColors.lightPrimary;
@@ -422,9 +412,9 @@ class TodayScreen extends StatelessWidget {
       bottom: false,
       child: CustomScrollView(
         slivers: [
-          // Top Header Bar
+          // Minimal Header Bar
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             sliver: SliverToBoxAdapter(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -443,36 +433,35 @@ class TodayScreen extends StatelessWidget {
                               children: [
                                 Icon(
                                   Icons.location_on_rounded,
-                                  size: 16,
+                                  size: 18,
                                   color: primary,
                                 ),
-                                const SizedBox(width: 4),
+                                const SizedBox(width: 5),
                                 Flexible(
                                   child: Text(
                                     state.location.displayName(s.isBn),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      fontSize: 18,
+                                      fontSize: 20,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ),
                                 Icon(
                                   Icons.keyboard_arrow_down_rounded,
-                                  size: 18,
+                                  size: 20,
                                   color: muted,
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 1),
+                            const SizedBox(height: 2),
                             Text(
                               dateLine,
-                              maxLines: 2,
+                              maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 11,
-                                height: 1.25,
+                                fontSize: 12,
                                 color: muted,
                               ),
                             ),
@@ -481,42 +470,7 @@ class TodayScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  // Quick theme switcher with clear tooltip/toast
-                  Tooltip(
-                    message: s.themeLabel(state.themePreference),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(20),
-                      onTap: () async {
-                        HapticFeedback.selectionClick();
-                        final next = await state.cycleTheme();
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context)
-                            ..hideCurrentSnackBar()
-                            ..showSnackBar(
-                              SnackBar(
-                                content: Text(state.s.themeLabel(next)),
-                                duration: const Duration(milliseconds: 1400),
-                              ),
-                            );
-                        }
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.all(7),
-                        decoration: BoxDecoration(
-                          color: surface,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: border),
-                        ),
-                        child: Icon(
-                          _themeIcon(state.themePreference),
-                          size: 16,
-                          color: muted,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 8),
                   InkWell(
                     borderRadius: BorderRadius.circular(20),
                     onTap: () {
@@ -525,8 +479,8 @@ class TodayScreen extends StatelessWidget {
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 11,
-                        vertical: 6,
+                        horizontal: 13,
+                        vertical: 7,
                       ),
                       decoration: BoxDecoration(
                         color: surface,
@@ -548,14 +502,14 @@ class TodayScreen extends StatelessWidget {
             ),
           ),
 
-          // Hero Card (only countdown + progress rebuild each second!)
+          // Calm Hero Card
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
             sliver: SliverToBoxAdapter(
               child: Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(24),
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -582,47 +536,26 @@ class TodayScreen extends StatelessWidget {
                             color: Colors.white.withValues(alpha: 0.72),
                           ),
                         ),
-                        // Live Active / Makruh Status Pill
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isMakruhNow
-                                ? const Color(0xFFE0B462).withValues(alpha: 0.24)
-                                : Colors.white.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 6,
-                                height: 6,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: isMakruhNow
-                                      ? const Color(0xFFF3CF87)
-                                      : const Color(0xFF4CE0B8),
-                                ),
+                        if (isMakruhNow)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE0B462)
+                                  .withValues(alpha: 0.24),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              s.makruhBadgeShort,
+                              style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFFF3CF87),
                               ),
-                              const SizedBox(width: 5),
-                              Text(
-                                isMakruhNow
-                                    ? s.makruhBadgeShort
-                                    : s.statusActive,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  color: isMakruhNow
-                                      ? const Color(0xFFF3CF87)
-                                      : Colors.white,
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -716,71 +649,46 @@ class TodayScreen extends StatelessWidget {
                         },
                       ),
                     ],
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: _HeroStat(
-                              label: s.sehriEnds,
-                              value: s.formatTime(sch.sehriEnds),
-                            ),
-                          ),
-                          Container(
-                            width: 1,
-                            height: 22,
-                            color: Colors.white.withValues(alpha: 0.18),
-                          ),
-                          Expanded(
-                            child: _HeroStat(
-                              label: s.iftar,
-                              value: s.formatTime(sch.iftar),
-                            ),
-                          ),
-                          if (heroJamat != null) ...[
-                            Container(
-                              width: 1,
-                              height: 22,
-                              color: Colors.white.withValues(alpha: 0.18),
-                            ),
-                            Expanded(
-                              child: _HeroStat(
-                                label: isHeroJamatPassed
-                                    ? '${s.jamat} (${s.jamatPassed})'
-                                    : s.jamat,
-                                value: isHeroJamatPassed
-                                    ? '✓ ${s.formatTimeShort(heroJamat)}'
-                                    : s.formatTime(heroJamat),
-                                accent: isHeroJamatPassed
-                                    ? Colors.white.withValues(alpha: 0.7)
-                                    : (isDark
-                                        ? WaqtColors.darkGold
-                                        : const Color(0xFFF3CF87)),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
+                    const SizedBox(height: 14),
+                    Divider(
+                      color: Colors.white.withValues(alpha: 0.14),
+                      height: 1,
                     ),
-                    if (hasCurrent) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        '${s.nextLabel}: ${s.prayerName(sch.nextPrayerType, isFriday: isFriday)} • ${s.formatTime(sch.nextPrayerTime)}',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.white.withValues(alpha: 0.78),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 14,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (heroJamat != null)
+                          Text(
+                            '${s.jamat} ${isHeroJamatPassed ? '✓ ${s.formatTimeShort(heroJamat)}' : s.formatTime(heroJamat)}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: isHeroJamatPassed
+                                  ? Colors.white.withValues(alpha: 0.68)
+                                  : (isDark
+                                      ? WaqtColors.darkGold
+                                      : const Color(0xFFF3CF87)),
+                            ),
+                          ),
+                        Text(
+                          '${s.sehriEnds} ${s.formatTime(sch.sehriEnds)}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.white.withValues(alpha: 0.8),
+                          ),
                         ),
-                      ),
-                    ],
+                        Text(
+                          '${s.iftar} ${s.formatTime(sch.iftar)}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.white.withValues(alpha: 0.8),
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -873,33 +781,19 @@ class TodayScreen extends StatelessWidget {
 
           // Section header
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
             sliver: SliverToBoxAdapter(
-              child: Row(
-                children: [
-                  Text(
-                    s.todaySchedule,
-                    style: const TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      s.tapToSetJamat,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.end,
-                      style: TextStyle(fontSize: 11, color: muted),
-                    ),
-                  ),
-                ],
+              child: Text(
+                s.todaySchedule,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
 
-          // 5 Daily Prayer Rows (Start + End + Per-Waqt Makruh chip)
+          // 5 Airy Prayer Rows
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             sliver: SliverToBoxAdapter(
@@ -930,115 +824,61 @@ class TodayScreen extends StatelessWidget {
             ),
           ),
 
-          // Additional times (Sunrise, Duha, Tahajjud)
+          // Single Compact Sun & Makruh Summary Card
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
-            sliver: SliverToBoxAdapter(
-              child: Text(
-                s.otherTimes,
-                style: const TextStyle(
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            sliver: SliverToBoxAdapter(
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _MiniTimeCard(
-                      label: s.sunrise,
-                      value: s.formatTime(sch.sunrise),
-                      caption: s.makruhBadgeShort,
-                      icon: Icons.wb_sunny_outlined,
-                      muted: muted,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _MiniTimeCard(
-                      label: s.duha,
-                      value: s.formatTime(sch.duhaStart),
-                      caption: s.afterSunrise,
-                      icon: Icons.brightness_high_rounded,
-                      muted: muted,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _MiniTimeCard(
-                      label: s.tahajjud,
-                      value: s.formatTime(sch.tahajjudTime),
-                      caption: s.lastThird,
-                      icon: Icons.dark_mode_outlined,
-                      muted: muted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // Forbidden (Makruh) Windows Summary with explicit AM/PM
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 22),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             sliver: SliverToBoxAdapter(
               child: Card(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
-                    vertical: 10,
+                    vertical: 12,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 4,
                         children: [
-                          Icon(Icons.block_rounded, size: 14, color: gold),
-                          const SizedBox(width: 6),
                           Text(
-                            s.makruhTimes,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            '${s.sunrise} ${s.formatTime(sch.sunrise)}',
+                            style: TextStyle(fontSize: 12, color: muted),
+                          ),
+                          Text(
+                            '${s.duha} ${s.formatTime(sch.duhaStart)}',
+                            style: TextStyle(fontSize: 12, color: muted),
+                          ),
+                          Text(
+                            '${s.tahajjud} ${s.formatTime(sch.tahajjudTime)}',
+                            style: TextStyle(fontSize: 12, color: muted),
                           ),
                         ],
                       ),
                       const SizedBox(height: 6),
                       Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: _MakruhSlot(
-                              label: s.makruhSunrise,
-                              range: s.formatTimeRange(
-                                sch.makruh.sunriseStart,
-                                sch.makruh.sunriseEnd,
-                              ),
-                              muted: muted,
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Icon(
+                              Icons.circle,
+                              size: 7,
+                              color: gold,
                             ),
                           ),
+                          const SizedBox(width: 6),
                           Expanded(
-                            child: _MakruhSlot(
-                              label: s.makruhZawal,
-                              range: s.formatTimeRange(
-                                sch.makruh.zawalStart,
-                                sch.makruh.zawalEnd,
+                            child: Text(
+                              '${s.makruhTimes}: ${s.formatTimeRange(sch.makruh.sunriseStart, sch.makruh.sunriseEnd)}, ${s.formatTimeRange(sch.makruh.zawalStart, sch.makruh.zawalEnd)}, ${s.formatTimeRange(sch.makruh.sunsetStart, sch.makruh.sunsetEnd)}',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: muted,
+                                height: 1.35,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
-                              muted: muted,
-                            ),
-                          ),
-                          Expanded(
-                            child: _MakruhSlot(
-                              label: s.makruhSunset,
-                              range: s.formatTimeRange(
-                                sch.makruh.sunsetStart,
-                                sch.makruh.sunsetEnd,
-                              ),
-                              muted: muted,
                             ),
                           ),
                         ],
@@ -1051,46 +891,6 @@ class TodayScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _HeroStat extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color? accent;
-
-  const _HeroStat({
-    required this.label,
-    required this.value,
-    this.accent,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 10,
-            color: Colors.white.withValues(alpha: 0.72),
-          ),
-        ),
-        const SizedBox(height: 1),
-        Text(
-          value,
-          maxLines: 1,
-          style: TextStyle(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w700,
-            color: accent ?? Colors.white,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        ),
-      ],
     );
   }
 }
@@ -1162,35 +962,35 @@ class _PrayerRow extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         decoration: BoxDecoration(
           color: highlighted
               ? primary.withValues(alpha: 0.09)
               : Colors.transparent,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: highlighted
-                        ? primary.withValues(alpha: 0.16)
-                        : muted.withValues(alpha: 0.09),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    icon,
-                    size: 18,
-                    color: highlighted ? primary : muted,
-                  ),
-                ),
-                const SizedBox(width: 11),
-                Expanded(
-                  child: Wrap(
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: highlighted
+                    ? primary.withValues(alpha: 0.16)
+                    : muted.withValues(alpha: 0.09),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                icon,
+                size: 18,
+                color: highlighted ? primary : muted,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
                     spacing: 6,
                     runSpacing: 2,
                     crossAxisAlignment: WrapCrossAlignment.center,
@@ -1226,190 +1026,51 @@ class _PrayerRow extends StatelessWidget {
                         ),
                     ],
                   ),
-                ),
-                const SizedBox(width: 6),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
+                  if (item.jamatTime != null) ...[
+                    const SizedBox(height: 1),
                     Text(
-                      s.formatTime(item.startTime),
+                      '${s.jamat} ${s.formatTime(item.jamatTime!)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 14,
-                        fontWeight:
-                            highlighted ? FontWeight.w700 : FontWeight.w600,
-                        color: highlighted ? primary : null,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    Text(
-                      '${s.endsLabel} ${s.formatTime(item.endTime)}',
-                      style: TextStyle(
-                        fontSize: 10.5,
+                        fontSize: 12,
                         color: muted,
-                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ],
-                ),
-                IconButton(
-                  onPressed: onToggleBell,
-                  visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.only(left: 4),
-                  constraints:
-                      const BoxConstraints(minWidth: 34, minHeight: 34),
-                  tooltip: item.reminderEnabled ? s.reminderOn : s.reminderOff,
-                  icon: Icon(
-                    item.reminderEnabled
-                        ? Icons.notifications_active_rounded
-                        : Icons.notifications_off_outlined,
-                    size: 19,
-                    color: item.reminderEnabled
-                        ? primary
-                        : muted.withValues(alpha: 0.55),
-                  ),
-                ),
-              ],
-            ),
-            if (item.jamatTime != null || item.hasMakruh) ...[
-              const SizedBox(height: 4),
-              Padding(
-                padding: const EdgeInsets.only(left: 45),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    if (item.jamatTime != null)
-                      Text(
-                        '${s.jamat}: ${s.formatTime(item.jamatTime!)} ✎',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: gold,
-                        ),
-                      ),
-                    if (item.hasMakruh)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: gold.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          '${s.makruhLabelFor(item.type)} ${s.formatTimeRange(item.makruhStart!, item.makruhEnd!)}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w600,
-                            color: gold,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MiniTimeCard extends StatelessWidget {
-  final String label;
-  final String value;
-  final String caption;
-  final IconData icon;
-  final Color muted;
-
-  const _MiniTimeCard({
-    required this.label,
-    required this.value,
-    required this.caption,
-    required this.icon,
-    required this.muted,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-        child: Column(
-          children: [
-            Icon(icon, size: 16, color: muted),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11, color: muted),
-            ),
-            const SizedBox(height: 1),
-            Text(
-              value,
-              maxLines: 1,
-              style: const TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                fontFeatures: [FontFeature.tabularFigures()],
+                ],
               ),
             ),
+            const SizedBox(width: 8),
             Text(
-              caption,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 9.5, color: muted.withValues(alpha: 0.85)),
+              s.formatTime(item.startTime),
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: highlighted ? FontWeight.w700 : FontWeight.w600,
+                color: highlighted ? primary : null,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(width: 4),
+            IconButton(
+              onPressed: onToggleBell,
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.only(left: 4),
+              constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+              tooltip: item.reminderEnabled ? s.reminderOn : s.reminderOff,
+              icon: Icon(
+                item.reminderEnabled
+                    ? Icons.notifications_active_rounded
+                    : Icons.notifications_off_outlined,
+                size: 19,
+                color: item.reminderEnabled
+                    ? primary
+                    : muted.withValues(alpha: 0.55),
+              ),
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _MakruhSlot extends StatelessWidget {
-  final String label;
-  final String range;
-  final Color muted;
-
-  const _MakruhSlot({
-    required this.label,
-    required this.range,
-    required this.muted,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 10, color: muted),
-        ),
-        const SizedBox(height: 1),
-        Text(
-          range,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 10.5,
-            fontWeight: FontWeight.w700,
-            fontFeatures: [FontFeature.tabularFigures()],
-          ),
-        ),
-      ],
     );
   }
 }
