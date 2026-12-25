@@ -8,6 +8,7 @@ import 'package:waqt/core/calendar/bangla_date.dart';
 import 'package:waqt/core/l10n/app_strings.dart';
 import 'package:waqt/core/models/daily_reflection.dart';
 import 'package:waqt/core/models/dua_entry.dart';
+import 'package:waqt/core/models/islamic_content.dart';
 import 'package:waqt/core/models/location_entry.dart';
 import 'package:waqt/core/models/prayer_schedule.dart';
 import 'package:waqt/core/prayer/prayer_time_engine.dart';
@@ -179,18 +180,23 @@ void main() {
       expect(globalCount, greaterThanOrEqualTo(10));
     });
 
-    test('duas.json parses cleanly with Arabic, EN, BN, and references', () {
+    test('duas.json parses cleanly with Arabic, EN, BN, transliterationBn, and salah_6 note', () {
       final raw = File('assets/data/duas.json').readAsStringSync();
       final list = (jsonDecode(raw) as List<dynamic>)
           .map((e) => DuaEntry.fromJson(e as Map<String, dynamic>))
           .toList();
-      expect(list.length, greaterThanOrEqualTo(20));
+      expect(list.length, greaterThanOrEqualTo(34));
       for (final d in list) {
         expect(d.arabic.isNotEmpty, isTrue);
         expect(d.meaningEn.isNotEmpty, isTrue);
         expect(d.meaningBn.isNotEmpty, isTrue);
+        expect(d.transliterationBn.isNotEmpty, isTrue);
         expect(d.reference.isNotEmpty, isTrue);
       }
+      final azanDua = list.firstWhere((d) => d.id == 'salah_6');
+      expect(azanDua.noteEn?.isNotEmpty, isTrue);
+      expect(azanDua.noteBn?.isNotEmpty, isTrue);
+      expect(list.where((d) => d.category == 'health_daily').length, 10);
     });
 
     test('daily_ayahs.json and daily_dhikr.json parse cleanly with EN/BN content', () {
@@ -203,6 +209,7 @@ void main() {
         expect(a.arabic.isNotEmpty, isTrue);
         expect(a.meaningEn.isNotEmpty, isTrue);
         expect(a.meaningBn.isNotEmpty, isTrue);
+        expect(a.transliterationBn.isNotEmpty, isTrue);
         expect(a.ayahRef.isNotEmpty, isTrue);
       }
 
@@ -215,10 +222,29 @@ void main() {
         expect(d.arabic.isNotEmpty, isTrue);
         expect(d.meaningEn.isNotEmpty, isTrue);
         expect(d.meaningBn.isNotEmpty, isTrue);
+        expect(d.transliterationBn.isNotEmpty, isTrue);
         expect(d.virtueEn.isNotEmpty, isTrue);
         expect(d.virtueBn.isNotEmpty, isTrue);
         expect(d.targetCount, greaterThan(0));
       }
+    });
+
+    test('asma_ul_husna.json contains 99 names and surahs.json contains Kahf/Yaseen/Mulk', () {
+      final asmaRaw = File('assets/data/asma_ul_husna.json').readAsStringSync();
+      final asma = (jsonDecode(asmaRaw) as List<dynamic>)
+          .map((e) => AsmaEntry.fromJson(e as Map<String, dynamic>))
+          .toList();
+      expect(asma.length, 99);
+
+      final surahsRaw = File('assets/data/surahs.json').readAsStringSync();
+      final surahs = (jsonDecode(surahsRaw) as List<dynamic>)
+          .map((e) => SurahEntry.fromJson(e as Map<String, dynamic>))
+          .toList();
+      expect(surahs.length, 3);
+      expect(surahs.map((s) => s.number).toList(), [18, 36, 67]);
+      expect(surahs[0].ayahs.length, 110);
+      expect(surahs[1].ayahs.length, 83);
+      expect(surahs[2].ayahs.length, 30);
     });
   });
 
@@ -310,12 +336,32 @@ void main() {
     await tester.pump();
     expect(find.text('Qibla Compass'), findsOneWidget);
     expect(find.text('Tasbih'), findsOneWidget);
-    expect(find.text('Ramadan & Fasting'), findsOneWidget);
-    expect(find.text('Salah & Qaza'), findsOneWidget);
-    expect(find.text('Monthly Timetable'), findsOneWidget);
+    expect(find.text('Essential Surahs'), findsOneWidget);
+    expect(find.text('Quran Reading Goal'), findsOneWidget);
+    expect(find.text('99 Names of Allah'), findsOneWidget);
     expect(find.textContaining('No account'), findsNothing);
 
-    // Open Ramadan screen
+    // Open Essential Surahs
+    await tester.tap(find.text('Essential Surahs'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Open Quran Reading Goal
+    await tester.tap(find.text('Quran Reading Goal'));
+    await tester.pumpAndSettle();
+    expect(find.text('Today\'s Progress'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Open 99 Names of Allah
+    await tester.tap(find.text('99 Names of Allah'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Scroll down in Tools to reach Ramadan, Salah, Monthly, Settings
+    await tester.scrollUntilVisible(find.text('Ramadan & Fasting'), 300);
     await tester.tap(find.text('Ramadan & Fasting'));
     await tester.pumpAndSettle();
     expect(find.text('Days until Ramadan'), findsOneWidget);
@@ -323,6 +369,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Open Salah & Qaza screen
+    await tester.scrollUntilVisible(find.text('Salah & Qaza'), 300);
     await tester.tap(find.text('Salah & Qaza'));
     await tester.pumpAndSettle();
     expect(find.text('Last 7 days consistency'), findsOneWidget);
@@ -330,6 +377,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Open Monthly Timetable screen
+    await tester.scrollUntilVisible(find.text('Monthly Timetable'), 300);
     await tester.tap(find.text('Monthly Timetable'));
     await tester.pumpAndSettle();
     expect(find.text('Export'), findsOneWidget);
@@ -337,6 +385,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Open Qibla and verify calibration guide & sensor status
+    await tester.drag(find.byType(ListView).first, const Offset(0, 600));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Qibla Compass'));
     await tester.pumpAndSettle();
     expect(find.text('Calibrate'), findsOneWidget);
@@ -348,6 +398,7 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('Settings'), 300);
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Send Test Alert'), findsOneWidget);
@@ -360,7 +411,7 @@ void main() {
     expect(find.text('Mohammad Shah Alam'), findsOneWidget);
   });
 
-  test('AppState tracks per-prayer sound, fasting log, Salah/Qaza, and widget theme', () async {
+  test('AppState tracks per-prayer sound, fasting log, Salah/Qaza, Jumuah, Quran goal, and widget theme', () async {
     SharedPreferences.setMockInitialValues({});
     final state = AppState();
     await state.init(startTicker: false, loadAssets: false);
@@ -387,5 +438,17 @@ void main() {
 
     await state.setSalahStatus(day, PrayerType.asr, SalahStatus.offered);
     expect(state.qazaCount(PrayerType.asr), 0);
+
+    await state.toggleJumuahItem(day, 'kahf');
+    expect(state.isJumuahItemDone(day, 'kahf'), isTrue);
+    expect(state.jumuahDoneCount(day, ['ghusl', 'kahf']), 1);
+
+    await state.addQuranPages(4);
+    expect(state.quranPagesRead, 4);
+    expect(state.currentQuranJuz, 1);
+    await state.setQuranDailyGoal(10);
+    expect(state.quranDailyGoal, 10);
+    await state.resetQuranProgress();
+    expect(state.quranPagesRead, 0);
   });
 }

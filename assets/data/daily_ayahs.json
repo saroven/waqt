@@ -7,7 +7,8 @@
     "arabic": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
     "transliteration": "Iyyaka na'budu wa iyyaka nasta'in",
     "meaningEn": "You alone we worship, and You alone we ask for help.",
-    "meaningBn": "আমরা কেবল আপনারই ইবাদত করি এবং কেবল আপনারই সাহায্য প্রার্থনা করি।"
+    "meaningBn": "আমরা কেবল আপনারই ইবাদত করি এবং কেবল আপনারই সাহায্য প্রার্থনা করি।",
+    "transliterationBn": "ইয়্যাকা না‘বুদু ওয়া ইয়্যাকা নাস্তা‘ঈন।"
   },
   {
     "id": "ayah_2",
@@ -17,7 +18,8 @@
     "arabic": "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ",
     "transliteration": "Fadhkurooni adhkurkum washkuroo li wa la takfuroon",
     "meaningEn": "So remember Me; I will remember you. And be grateful to Me and do not deny Me.",
-    "meaningBn": "অতএব তোমরা আমাকে স্মরণ করো, আমিও তোমাদের স্মরণ করব; আর আমার প্রতি কৃতজ্ঞ হও এবং অকৃতজ্ঞ হয়ো না।"
+    "meaningBn": "অতএব তোমরা আমাকে স্মরণ করো, আমিও তোমাদের স্মরণ করব; আর আমার প্রতি কৃতজ্ঞ হও এবং অকৃতজ্ঞ হয়ো না।",
+    "transliterationBn": "ফাজকুরূনী আজকুরকুম ওয়াশকুরূ লী ওয়া লা তাকফুরূন।"
   },
   {
     "id": "ayah_3",
@@ -27,7 +29,8 @@
     "arabic": "يَا أَيُّهَا الَّذِينَ آمَنُوا اسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ ۚ إِنَّ اللَّهَ مَعَ الصَّابِرِينَ",
     "transliteration": "Ya ayyuhalladhina amanu-sta'inoo bis-sabri was-salah; innallaha ma'as-sabirin",
     "meaningEn": "O you who have believed, seek help through patience and prayer. Indeed, Allah is with the patient.",
-    "meaningBn": "হে মুমিনগণ! ধৈর্য ও নামাজের মাধ্যমে সাহায্য প্রার্থনা করো। নিশ্চয়ই আল্লাহ ধৈর্যশীলদের সাথে আছেন।"
+    "meaningBn": "হে মুমিনগণ! ধৈর্য ও নামাজের মাধ্যমে সাহায্য প্রার্থনা করো। নিশ্চয়ই আল্লাহ ধৈর্যশীলদের সাথে আছেন।",
+    "transliterationBn": "ইয়া আইয়্যুহাল্লাজীনা আমানুসতা‘ঈনূ বিস-সাবরি ওয়াস-সালাহ; ইন্নাল্লাহা মা‘আস-সাবিরীন।"
   },
   {
     "id": "ayah_4",
@@ -37,7 +40,8 @@
     "arabic": "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ",
     "transliteration": "Wa idha sa'alaka 'ibadi 'anni fa-inni qarib; ujibu da'watad-da'i idha da'an",
     "meaningEn": "And when My servants ask you concerning Me — indeed I am near. I respond to the invocation of the supplicant when he calls upon Me.",
-    "meaningBn": "আর আমার বান্দারা যখন আপনার কাছে আমার সম্পর্কে জিজ্ঞাসা করে, তখন আমি তো নিকটেই আছি। আহ্বানকারী যখন আমাকে ডাকে, আমি তার ডাকে সাড়া দিই।"
+    "meaningBn": "আর আমার বান্দারা যখন আপনার কাছে আমার সম্পর্কে জিজ্ঞাসা করে, তখন আমি তো নিকটেই আছি। আহ্বানকারী যখন আমাকে ডাকে, আমি তার ডাকে সাড়া দিই।",
+    "transliterationBn": "ওয়া ইজা সাআলাকা ইবাদী আন্নী ফাইন্নী কারীব; উজীবু দা‘ওয়াতাদ-দা‘ঈ ইজা দা‘আন।"
   },
   {
     "id": "ayah_5",
@@ -47,7 +51,8 @@
     "arabic": "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا",
     "transliteration": "La yukallifullahu nafsan illa wus'aha",
     "meaningEn": "Allah does not burden a soul beyond that it can bear.",
-    "meaningBn": "আল্লাহ কোনো ব্যক্তিকে তার সাধ্যের অতিরিক্ত দায়িত্ব অর্পণ করেন না।"
+    "meaningBn": "আল্লাহ কোনো ব্যক্তিকে তার সাধ্যের অতিরিক্ত দায়িত্ব অর্পণ করেন না।",
+    "transliterationBn": "লা ইউকাল্লিফুল্লাহু নাফসান ইল্লা উস‘আহা।"
   },
   {
     "id": "ayah_6",
@@ -57,7 +62,8 @@
     "arabic": "رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِن لَّدُنكَ رَحْمَةً ۚ إِنَّكَ أَنتَ الْوَهَّابُ",
     "transliteration": "Rabbana la tuzigh quloobana ba'da idh hadaytana wa hab lana min ladunka rahmah; innaka antal-Wahhab",
     "meaningEn": "Our Lord, let not our hearts deviate after You have guided us and grant us from Yourself mercy. Indeed, You are the Bestower.",
-    "meaningBn": "হে আমাদের রব! আমাদের হেদায়েত দান করার পর আমাদের অন্তরকে বক্র করবেন না এবং আপনার পক্ষ থেকে আমাদের রহমত দান করুন। নিশ্চয়ই আপনিই মহাদাতা।"
+    "meaningBn": "হে আমাদের রব! আমাদের হেদায়েত দান করার পর আমাদের অন্তরকে বক্র করবেন না এবং আপনার পক্ষ থেকে আমাদের রহমত দান করুন। নিশ্চয়ই আপনিই মহাদাতা।",
+    "transliterationBn": "রব্বানা লা তুজিগ কুলূবানা বা‘দা ইজ হাদাইতানা ওয়া হাব লানা মিল লাদুনকা রাহমাহ; ইন্নাকা আনতাল ওয়াহহাব।"
   },
   {
     "id": "ayah_7",
@@ -67,7 +73,8 @@
     "arabic": "وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنتُمُ الْأَعْلَوْنَ إِن كُنتُم مُّؤْمِنِينَ",
     "transliteration": "Wa la tahinoo wa la tahzanoo wa antumul-a'lawna in kuntum mu'minin",
     "meaningEn": "So do not weaken and do not grieve, and you will be superior if you are true believers.",
-    "meaningBn": "তোমরা দুর্বল হয়ো না এবং দুঃখ করো না; তোমরাই বিজয়ী হবে যদি তোমরা মুমিন হও।"
+    "meaningBn": "তোমরা দুর্বল হয়ো না এবং দুঃখ করো না; তোমরাই বিজয়ী হবে যদি তোমরা মুমিন হও।",
+    "transliterationBn": "ওয়া লা তাহিনূ ওয়া লা তাহজানূ ওয়া আনতুমুল আ‘লাওনা ইন কুনতুম মু’মিনীন।"
   },
   {
     "id": "ayah_8",
@@ -77,7 +84,8 @@
     "arabic": "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",
     "transliteration": "Hasbunallahu wa ni'mal-wakil",
     "meaningEn": "Sufficient for us is Allah, and He is the best Disposer of affairs.",
-    "meaningBn": "আমাদের জন্য আল্লাহই যথেষ্ট এবং তিনি কতই না উত্তম কর্মবিধায়ক।"
+    "meaningBn": "আমাদের জন্য আল্লাহই যথেষ্ট এবং তিনি কতই না উত্তম কর্মবিধায়ক।",
+    "transliterationBn": "হাসবুনাল্লাহু ওয়া নি‘মাল ওয়াকীল।"
   },
   {
     "id": "ayah_9",
@@ -87,7 +95,8 @@
     "arabic": "إِنَّ رَحْمَتَ اللَّهِ قَرِيبٌ مِّنَ الْمُحْسِنِينَ",
     "transliteration": "Inna rahmatallahi qaribun minal-muhsinin",
     "meaningEn": "Indeed, the mercy of Allah is near to the doers of good.",
-    "meaningBn": "নিশ্চয়ই আল্লাহর রহমত সৎকর্মশীলদের অতি নিকটেই।"
+    "meaningBn": "নিশ্চয়ই আল্লাহর রহমত সৎকর্মশীলদের অতি নিকটেই।",
+    "transliterationBn": "ইন্না রাহমাতাল্লাহি কারীবুম মিনাল মুহসিনীন।"
   },
   {
     "id": "ayah_10",
@@ -97,7 +106,8 @@
     "arabic": "قُل لَّن يُصِيبَنَا إِلَّا مَا كَتَبَ اللَّهُ لَنَا هُوَ مَوْلَانَا ۚ وَعَلَى اللَّهِ فَلْيَتَوَكَّلِ الْمُؤْمِنُونَ",
     "transliteration": "Qul lan yusibana illa ma kataballahu lana huwa mawlana, wa 'alallahi falyatawakkalil-mu'minoon",
     "meaningEn": "Say: Never will we be struck except by what Allah has decreed for us; He is our protector. And upon Allah let the believers rely.",
-    "meaningBn": "বলুন, আল্লাহ আমাদের জন্য যা নির্ধারণ করে রেখেছেন তা ছাড়া কখনোই কোনো কিছু আমাদের স্পর্শ করবে না; তিনিই আমাদের অভিভাবক। আর আল্লাহর ওপরই মুমিনদের ভরসা করা উচিত।"
+    "meaningBn": "বলুন, আল্লাহ আমাদের জন্য যা নির্ধারণ করে রেখেছেন তা ছাড়া কখনোই কোনো কিছু আমাদের স্পর্শ করবে না; তিনিই আমাদের অভিভাবক। আর আল্লাহর ওপরই মুমিনদের ভরসা করা উচিত।",
+    "transliterationBn": "কুল লান ইউসীবানা ইল্লা মা কাতাবাল্লাহু লানা হুয়া মাওলানা, ওয়া আলাল্লাহি ফালইয়াতাওয়াক্কালিল মু’মিনূন।"
   },
   {
     "id": "ayah_11",
@@ -107,7 +117,8 @@
     "arabic": "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ",
     "transliteration": "Ala bidhikrillahi tatma'innul-quloob",
     "meaningEn": "Unquestionably, by the remembrance of Allah hearts are assured.",
-    "meaningBn": "জেনে রাখো, আল্লাহর স্মরণেই অন্তরসমূহ প্রশান্তি লাভ করে।"
+    "meaningBn": "জেনে রাখো, আল্লাহর স্মরণেই অন্তরসমূহ প্রশান্তি লাভ করে।",
+    "transliterationBn": "আলা বিজিকরিল্লাহি তাতমাঈন্নুল কুলূব।"
   },
   {
     "id": "ayah_12",
@@ -117,7 +128,8 @@
     "arabic": "لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ",
     "transliteration": "La'in shakartum la'azeedannakum",
     "meaningEn": "If you are grateful, I will surely increase you in favor.",
-    "meaningBn": "যদি তোমরা কৃতজ্ঞতা প্রকাশ করো, তবে অবশ্যই আমি তোমাদের আরও বাড়িয়ে দেব।"
+    "meaningBn": "যদি তোমরা কৃতজ্ঞতা প্রকাশ করো, তবে অবশ্যই আমি তোমাদের আরও বাড়িয়ে দেব।",
+    "transliterationBn": "লাইং শাকারতুম লাআযীদন্নাকুম।"
   },
   {
     "id": "ayah_13",
@@ -127,7 +139,8 @@
     "arabic": "أَقِمِ الصَّلَاةَ لِدُلُوكِ الشَّمْسِ إِلَىٰ غَسَقِ اللَّيْلِ وَقُرْآنَ الْفَجْرِ ۖ إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا",
     "transliteration": "Aqimis-salata lidulookish-shamsi ila ghasaqil-layli wa qur'anal-fajr; inna qur'anal-fajri kana mashhooda",
     "meaningEn": "Establish prayer at the decline of the sun until the darkness of the night and the Qur'an of dawn. Indeed, the recitation of dawn is ever witnessed.",
-    "meaningBn": "সূর্য ঢলে পড়ার পর থেকে রাতের অন্ধকার পর্যন্ত নামাজ কায়েম করো এবং ফজরের কুরআন পাঠ; নিশ্চয়ই ফজরের কুরআন পাঠ উপস্থিত (সাক্ষী) হয়ে থাকে।"
+    "meaningBn": "সূর্য ঢলে পড়ার পর থেকে রাতের অন্ধকার পর্যন্ত নামাজ কায়েম করো এবং ফজরের কুরআন পাঠ; নিশ্চয়ই ফজরের কুরআন পাঠ উপস্থিত (সাক্ষী) হয়ে থাকে।",
+    "transliterationBn": "আকিমিস-সালাতা লিদুলূকিশ-শামসি ইলা গাসাকিল-লাইলি ওয়া কুরআনাল ফাজর; ইন্না কুরআনাল ফাজরি কানা মাশহূদা।"
   },
   {
     "id": "ayah_14",
@@ -137,7 +150,8 @@
     "arabic": "وَقُل رَّبِّ زِدْنِي عِلْمًا",
     "transliteration": "Wa qul rabbi zidni 'ilma",
     "meaningEn": "And say: My Lord, increase me in knowledge.",
-    "meaningBn": "এবং বলো: হে আমার রব! আমার জ্ঞান বৃদ্ধি করে দিন।"
+    "meaningBn": "এবং বলো: হে আমার রব! আমার জ্ঞান বৃদ্ধি করে দিন।",
+    "transliterationBn": "ওয়া কুর রব্বি জিদনী ইলমা।"
   },
   {
     "id": "ayah_15",
@@ -147,7 +161,8 @@
     "arabic": "لَّا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ",
     "transliteration": "La ilaha illa anta subhanaka inni kuntu minaz-zalimin",
     "meaningEn": "There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers.",
-    "meaningBn": "আপনি ছাড়া কোনো সত্য ইলাহ নেই; আপনি পবিত্র ও মহান। নিশ্চয়ই আমি জালিমদের অন্তর্ভুক্ত ছিলাম।"
+    "meaningBn": "আপনি ছাড়া কোনো সত্য ইলাহ নেই; আপনি পবিত্র ও মহান। নিশ্চয়ই আমি জালিমদের অন্তর্ভুক্ত ছিলাম।",
+    "transliterationBn": "লা ইলাহা ইল্লা আনতা সুবহানাকা ইন্নী কুনতু মিনাজ-জালিমীন।"
   },
   {
     "id": "ayah_16",
@@ -157,7 +172,8 @@
     "arabic": "وَقُل رَّبِّ اغْفِرْ وَارْحَمْ وَأَنتَ خَيْرُ الرَّاحِمِينَ",
     "transliteration": "Wa qul rabbighfir warham wa anta khayrur-rahimin",
     "meaningEn": "And say: My Lord, forgive and have mercy, and You are the best of the merciful.",
-    "meaningBn": "এবং বলুন: হে আমার রব! ক্ষমা করুন ও দয়া করুন, আর আপনিই সর্বশ্রেষ্ঠ দয়ালু।"
+    "meaningBn": "এবং বলুন: হে আমার রব! ক্ষমা করুন ও দয়া করুন, আর আপনিই সর্বশ্রেষ্ঠ দয়ালু।",
+    "transliterationBn": "ওয়া কুর রব্বিগফির ওয়ারহাম ওয়া আনতা খাইরুর-রাহিমীন।"
   },
   {
     "id": "ayah_17",
@@ -167,7 +183,8 @@
     "arabic": "رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا",
     "transliteration": "Rabbana hab lana min azwajina wa dhurriyyatina qurrata a'yunin waj'alna lil-muttaqina imama",
     "meaningEn": "Our Lord, grant us from among our spouses and offspring comfort to our eyes and make us an example for the righteous.",
-    "meaningBn": "হে আমাদের রব! আমাদের স্ত্রী ও সন্তানদের পক্ষ থেকে আমাদের জন্য নয়নপ্রীতি দান করুন এবং আমাদেরকে মুত্তাকিদের জন্য আদর্শ বানিয়ে দিন।"
+    "meaningBn": "হে আমাদের রব! আমাদের স্ত্রী ও সন্তানদের পক্ষ থেকে আমাদের জন্য নয়নপ্রীতি দান করুন এবং আমাদেরকে মুত্তাকিদের জন্য আদর্শ বানিয়ে দিন।",
+    "transliterationBn": "রব্বানা হাব লানা মিন আজওয়াজিনা ওয়া জুররিয়্যাতিনা কুররাতা আ‘ইউনিও ওয়াজ‘আলনা লিল-মুত্তাকীনা ইমামা।"
   },
   {
     "id": "ayah_18",
@@ -177,7 +194,8 @@
     "arabic": "إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ ۗ وَلَذِكْرُ اللَّهِ أَكْبَرُ",
     "transliteration": "Innas-salata tanha 'anil-fahsha'i wal-munkar; wa ladhikrullahi akbar",
     "meaningEn": "Indeed, prayer prohibits immorality and wrongdoing, and the remembrance of Allah is greater.",
-    "meaningBn": "নিশ্চয়ই নামাজ অশ্লীল ও মন্দ কাজ থেকে বিরত রাখে; আর আল্লাহর স্মরণই সর্বশ্রেষ্ঠ।"
+    "meaningBn": "নিশ্চয়ই নামাজ অশ্লীল ও মন্দ কাজ থেকে বিরত রাখে; আর আল্লাহর স্মরণই সর্বশ্রেষ্ঠ।",
+    "transliterationBn": "ইন্নাস-সালাতা তানহা আনিল ফাহশা-ই ওয়াল মুনকার; ওয়া লাজিকরুল্লাহি আকবার।"
   },
   {
     "id": "ayah_19",
@@ -187,7 +205,8 @@
     "arabic": "وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا ۚ وَإِنَّ اللَّهَ لَمَعَ الْمُحْسِنِينَ",
     "transliteration": "Walladhina jahadoo fina lanahdiyannahum subulana; wa innallaha lama'al-muhsinin",
     "meaningEn": "And those who strive for Us — We will surely guide them to Our ways. And indeed, Allah is with the doers of good.",
-    "meaningBn": "আর যারা আমার পথে প্রচেষ্টা চালায়, আমি অবশ্যই তাদের আমার পথসমূহে পরিচালিত করব। নিশ্চয়ই আল্লাহ সৎকর্মশীলদের সাথে রয়েছেন।"
+    "meaningBn": "আর যারা আমার পথে প্রচেষ্টা চালায়, আমি অবশ্যই তাদের আমার পথসমূহে পরিচালিত করব। নিশ্চয়ই আল্লাহ সৎকর্মশীলদের সাথে রয়েছেন।",
+    "transliterationBn": "ওয়াল্লাজীনা জাহাদূ ফীনা লানাহদিয়ন্নাহুম সুবুলানা; ওয়া ইন্নাল্লাহা লামা‘আল মুহসিনীন।"
   },
   {
     "id": "ayah_20",
@@ -197,7 +216,8 @@
     "arabic": "يَا بُنَيَّ أَقِمِ الصَّلَاةَ وَأْمُرْ بِالْمَعْرُوفِ وَانْهَ عَنِ الْمُنكَرِ وَاصْبِرْ عَلَىٰ مَا أَصَابَكَ",
     "transliteration": "Ya bunayya aqimis-salata wa'mur bil-ma'roofi wanha 'anil-munkari wasbir 'ala ma asabak",
     "meaningEn": "O my son, establish prayer, enjoin what is right, forbid what is wrong, and be patient over what befalls you.",
-    "meaningBn": "হে বৎস! নামাজ কায়েম করো, সৎকাজের আদেশ দাও, মন্দ কাজ থেকে নিষেধ করো এবং তোমার ওপর যে বিপদ আসে তাতে ধৈর্য ধারণ করো।"
+    "meaningBn": "হে বৎস! নামাজ কায়েম করো, সৎকাজের আদেশ দাও, মন্দ কাজ থেকে নিষেধ করো এবং তোমার ওপর যে বিপদ আসে তাতে ধৈর্য ধারণ করো।",
+    "transliterationBn": "ইয়া বুনাইয়্যা আকিমিস-সালাতা ওয়া’মুর বিল-মা‘রূফি ওয়ানহা আনিল মুনকারি ওয়াসবির আলা মা আসাবাক।"
   },
   {
     "id": "ayah_21",
@@ -207,7 +227,8 @@
     "arabic": "قُلْ يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَىٰ أَنفُسِهِمْ لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ ۚ إِنَّ اللَّهَ يَغْفِرُ الذُّنُوبَ جَمِيعًا",
     "transliteration": "Qul ya 'ibadiyalladhina asrafoo 'ala anfusihim la taqnatoo min rahmatillah; innallaha yaghfirudh-dhunuba jami'a",
     "meaningEn": "Say: O My servants who have transgressed against themselves, do not despair of the mercy of Allah. Indeed, Allah forgives all sins.",
-    "meaningBn": "বলুন: হে আমার বান্দারা, যারা নিজেদের ওপর জুলুম করেছো, তোমরা আল্লাহর রহমত থেকে নিরাশ হয়ো না। নিশ্চয়ই আল্লাহ সমস্ত গুনাহ ক্ষমা করে দেন।"
+    "meaningBn": "বলুন: হে আমার বান্দারা, যারা নিজেদের ওপর জুলুম করেছো, তোমরা আল্লাহর রহমত থেকে নিরাশ হয়ো না। নিশ্চয়ই আল্লাহ সমস্ত গুনাহ ক্ষমা করে দেন।",
+    "transliterationBn": "কুল ইয়া ইবাদিয়াল্লাজীনা আসরাফূ আলা আনফুসিহিম লা তাকনাতূ মির রাহমাতিল্লাহ; ইন্নাল্লাহা ইয়াগফিরুজ-জুনূবা জামী‘আ।"
   },
   {
     "id": "ayah_22",
@@ -217,7 +238,8 @@
     "arabic": "وَقَالَ رَبُّكُمُ ادْعُونِي أَسْتَجِبْ لَكُمْ",
     "transliteration": "Wa qala rabbukumud-'ooni astajib lakum",
     "meaningEn": "And your Lord says: Call upon Me; I will respond to you.",
-    "meaningBn": "আর তোমাদের রব বলেছেন: আমাকে ডাকো, আমি তোমাদের ডাকে সাড়া দেব।"
+    "meaningBn": "আর তোমাদের রব বলেছেন: আমাকে ডাকো, আমি তোমাদের ডাকে সাড়া দেব।",
+    "transliterationBn": "ওয়া কালা রব্বুকুমুদ‘ঊনী আসতাজিব লাকুম।"
   },
   {
     "id": "ayah_23",
@@ -227,7 +249,8 @@
     "arabic": "إِنَّ أَكْرَمَكُمْ عِندَ اللَّهِ أَتْقَاكُمْ ۚ إِنَّ اللَّهَ عَلِيمٌ خَبِيرٌ",
     "transliteration": "Inna akramakum 'indallahi atqakum; innallaha 'alimun khabir",
     "meaningEn": "Indeed, the most noble of you in the sight of Allah is the most righteous of you. Indeed, Allah is Knowing and Acquainted.",
-    "meaningBn": "নিশ্চয়ই তোমাদের মধ্যে আল্লাহর কাছে সবচেয়ে মর্যাদাবান সে-ই, যে তোমাদের মধ্যে সবচেয়ে বেশি তাকওয়াবান। নিশ্চয়ই আল্লাহ সর্বজ্ঞ, সম্যক অবহিত।"
+    "meaningBn": "নিশ্চয়ই তোমাদের মধ্যে আল্লাহর কাছে সবচেয়ে মর্যাদাবান সে-ই, যে তোমাদের মধ্যে সবচেয়ে বেশি তাকওয়াবান। নিশ্চয়ই আল্লাহ সর্বজ্ঞ, সম্যক অবহিত।",
+    "transliterationBn": "ইন্না আকরামাকুম ইনদাল্লাহি আতকাকুম; ইন্নাল্লাহা আলীমুন খাবীর।"
   },
   {
     "id": "ayah_24",
@@ -237,7 +260,8 @@
     "arabic": "يَا أَيُّهَا الَّذِينَ آمَنُوا اتَّقُوا اللَّهَ وَلْتَنظُرْ نَفْسٌ مَّا قَدَّمَتْ لِغَدٍ",
     "transliteration": "Ya ayyuhalladhina amanuttaqullaha waltanzur nafsun ma qaddamat lighad",
     "meaningEn": "O you who have believed, fear Allah. And let every soul look to what it has put forth for tomorrow.",
-    "meaningBn": "হে মুমিনগণ! আল্লাহকে ভয় করো এবং প্রত্যেকেই চিন্তা করে দেখুক আগামীকালের (পরকালের) জন্য সে কী অগ্রিম পাঠিয়েছে।"
+    "meaningBn": "হে মুমিনগণ! আল্লাহকে ভয় করো এবং প্রত্যেকেই চিন্তা করে দেখুক আগামীকালের (পরকালের) জন্য সে কী অগ্রিম পাঠিয়েছে।",
+    "transliterationBn": "ইয়া আইয়্যুহাল্লাজীনা আমানুত্তাকুল্লাহা ওয়ালতানজুর নাফসুম মা কাদ্দামাত লিগাদ।"
   },
   {
     "id": "ayah_25",
@@ -247,7 +271,8 @@
     "arabic": "وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ",
     "transliteration": "Wa man yatawakkal 'alallahi fahuwa hasbuh",
     "meaningEn": "And whoever relies upon Allah — then He is sufficient for him.",
-    "meaningBn": "আর যে ব্যক্তি আল্লাহর ওপর ভরসা করে, তার জন্য তিনিই যথেষ্ট।"
+    "meaningBn": "আর যে ব্যক্তি আল্লাহর ওপর ভরসা করে, তার জন্য তিনিই যথেষ্ট।",
+    "transliterationBn": "ওয়া মাইঁ ইয়াতাওয়াক্কাল আলাল্লাহি ফাহুয়া হাসবুহ।"
   },
   {
     "id": "ayah_26",
@@ -257,7 +282,8 @@
     "arabic": "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا",
     "transliteration": "Fa inna ma'al-'usri yusra. Inna ma'al-'usri yusra.",
     "meaningEn": "For indeed, with hardship will be ease. Indeed, with hardship will be ease.",
-    "meaningBn": "অতএব নিশ্চয়ই কষ্টের সাথেই স্বস্তি রয়েছে। নিশ্চয়ই কষ্টের সাথেই স্বস্তি রয়েছে।"
+    "meaningBn": "অতএব নিশ্চয়ই কষ্টের সাথেই স্বস্তি রয়েছে। নিশ্চয়ই কষ্টের সাথেই স্বস্তি রয়েছে।",
+    "transliterationBn": "ফাইন্না মা‘আল উসরি ইউসরা। ইন্না মা‘আল উসরি ইউসরা।"
   },
   {
     "id": "ayah_27",
@@ -267,7 +293,8 @@
     "arabic": "وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ",
     "transliteration": "Wa lasawfa yu'tika rabbuka fatarda",
     "meaningEn": "And your Lord is going to give you, and you will be satisfied.",
-    "meaningBn": "আর অচিরেই আপনার রব আপনাকে এমন দান করবেন যে আপনি সন্তুষ্ট হয়ে যাবেন।"
+    "meaningBn": "আর অচিরেই আপনার রব আপনাকে এমন দান করবেন যে আপনি সন্তুষ্ট হয়ে যাবেন।",
+    "transliterationBn": "ওয়া লাসাওফা ইউ‘তীকা রব্বুকা ফাতারদা।"
   },
   {
     "id": "ayah_28",
@@ -277,7 +304,8 @@
     "arabic": "وَالْعَصْرِ ۝ إِنَّ الْإِنسَانَ لَفِي خُسْرٍ ۝ إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ",
     "transliteration": "Wal-'asr. Innal-insana lafi khusr. Illalladhina amanoo wa 'amilus-salihati wa tawasaw bil-haqqi wa tawasaw bis-sabr.",
     "meaningEn": "By time, indeed mankind is in loss, except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience.",
-    "meaningBn": "সময়ের শপথ! নিশ্চয়ই মানুষ ক্ষতির মধ্যে নিপতিত; তবে তারা ব্যতীত যারা ঈমান এনেছে, সৎকর্ম করেছে এবং পরস্পরকে সত্যের ও ধৈর্যের উপদেশ দিয়েছে।"
+    "meaningBn": "সময়ের শপথ! নিশ্চয়ই মানুষ ক্ষতির মধ্যে নিপতিত; তবে তারা ব্যতীত যারা ঈমান এনেছে, সৎকর্ম করেছে এবং পরস্পরকে সত্যের ও ধৈর্যের উপদেশ দিয়েছে।",
+    "transliterationBn": "ওয়াল-আসর। ইন্নাল ইনসানা লাফী খুসর। ইল্লাল্লাজীনা আমানূ ওয়া আমিলুস-সালিহাতি ওয়া তাওয়াসাও বিল-হাক্কি ওয়া তাওয়াসাও বিস-সাবর।"
   },
   {
     "id": "ayah_29",
@@ -287,7 +315,8 @@
     "arabic": "فَصَلِّ لِرَبِّكَ وَانْحَرْ",
     "transliteration": "Fasalli lirabbika wanhar",
     "meaningEn": "So pray to your Lord and sacrifice to Him alone.",
-    "meaningBn": "অতএব আপনার রবের উদ্দেশ্যে নামাজ আদায় করুন এবং কোরবানি করুন।"
+    "meaningBn": "অতএব আপনার রবের উদ্দেশ্যে নামাজ আদায় করুন এবং কোরবানি করুন।",
+    "transliterationBn": "ফাসাল্লি লিরব্বিকা ওয়ানহার।"
   },
   {
     "id": "ayah_30",
@@ -297,6 +326,7 @@
     "arabic": "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ",
     "transliteration": "Qul huwallahu Ahad. Allahus-Samad.",
     "meaningEn": "Say: He is Allah, the One. Allah, the Eternal Refuge.",
-    "meaningBn": "বলুন: তিনি আল্লাহ, এক ও অদ্বিতীয়। আল্লাহ অমুখাপেক্ষী।"
+    "meaningBn": "বলুন: তিনি আল্লাহ, এক ও অদ্বিতীয়। আল্লাহ অমুখাপেক্ষী।",
+    "transliterationBn": "কুল হুয়াল্লাহু আহাদ। আল্লাহুস-সামাদ।"
   }
 ]

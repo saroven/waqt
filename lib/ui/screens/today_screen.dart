@@ -5,6 +5,7 @@ import '../../core/models/prayer_schedule.dart';
 import '../../core/state/app_state.dart';
 import '../theme/waqt_theme.dart';
 import '../widgets/location_picker_sheet.dart';
+import '../widgets/share_card_sheet.dart';
 import 'tasbih_screen.dart';
 
 class TodayScreen extends StatelessWidget {
@@ -936,6 +937,20 @@ class TodayScreen extends StatelessWidget {
             ),
           ),
 
+          // Friday-only subtle Jumu'ah Sunnah Checklist
+          if (isFriday)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              sliver: SliverToBoxAdapter(
+                child: _JumuahChecklistCard(
+                  state: state,
+                  primary: primary,
+                  gold: gold,
+                  muted: muted,
+                ),
+              ),
+            ),
+
           // Today's Reflection (Daily Quran Ayah | Daily Dhikr)
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
@@ -949,6 +964,112 @@ class TodayScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _JumuahChecklistCard extends StatelessWidget {
+  final AppState state;
+  final Color primary;
+  final Color gold;
+  final Color muted;
+
+  const _JumuahChecklistCard({
+    required this.state,
+    required this.primary,
+    required this.gold,
+    required this.muted,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final s = state.s;
+    final date = state.schedule.date;
+    final items = <({String id, String label})>[
+      (id: 'ghusl', label: s.jumuahGhusl),
+      (id: 'kahf', label: s.jumuahKahf),
+      (id: 'durood', label: s.jumuahDurood),
+      (id: 'early', label: s.jumuahEarly),
+      (id: 'miswak', label: s.jumuahMiswak),
+    ];
+    final doneCount = state.jumuahDoneCount(
+      date,
+      items.map((e) => e.id).toList(),
+    );
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 12, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.verified_rounded, size: 18, color: gold),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    s.jumuahChecklistTitle,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Text(
+                  '${s.formatDigits('$doneCount')}/${s.formatDigits('${items.length}')}',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: doneCount == items.length ? primary : gold,
+                  ),
+                ),
+                const SizedBox(width: 4),
+              ],
+            ),
+            const SizedBox(height: 6),
+            for (final item in items)
+              Builder(builder: (_) {
+                final checked = state.isJumuahItemDone(date, item.id);
+                return InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    state.toggleJumuahItem(date, item.id);
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 5),
+                    child: Row(
+                      children: [
+                        Icon(
+                          checked
+                              ? Icons.check_circle_rounded
+                              : Icons.radio_button_unchecked_rounded,
+                          size: 19,
+                          color:
+                              checked ? primary : muted.withValues(alpha: 0.55),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            item.label,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: checked ? muted : null,
+                              decoration: checked
+                                  ? TextDecoration.lineThrough
+                                  : TextDecoration.none,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+          ],
+        ),
       ),
     );
   }
@@ -982,11 +1103,11 @@ class _DailyReflectionCardState extends State<_DailyReflectionCard> {
     if (_tab == _ReflectionTab.ayah) {
       final ayah = widget.state.todayAyah;
       text =
-          '${ayah.arabic}\n\n${ayah.transliteration}\n\n${ayah.meaning(s.isBn)}\n(${ayah.surah(s.isBn)} ${s.formatDigits(ayah.ayahRef)})';
+          '${ayah.arabic}\n\n${ayah.translit(s.isBn)}\n\n${ayah.meaning(s.isBn)}\n(${ayah.surah(s.isBn)} ${s.formatDigits(ayah.ayahRef)})';
     } else {
       final dhikr = widget.state.todayDhikr;
       text =
-          '${dhikr.arabic}\n\n${dhikr.transliteration}\n\n${dhikr.meaning(s.isBn)}\n${dhikr.virtue(s.isBn)}\n(${dhikr.reference})';
+          '${dhikr.arabic}\n\n${dhikr.translit(s.isBn)}\n\n${dhikr.meaning(s.isBn)}\n${dhikr.virtue(s.isBn)}\n(${dhikr.reference})';
     }
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context)
@@ -1125,10 +1246,10 @@ class _DailyReflectionCardState extends State<_DailyReflectionCard> {
             ),
             const SizedBox(height: 10),
             Text(
-              isAyah ? ayah.transliteration : dhikr.transliteration,
+              isAyah ? ayah.translit(s.isBn) : dhikr.translit(s.isBn),
               style: TextStyle(
                 fontSize: 12.5,
-                fontStyle: FontStyle.italic,
+                fontStyle: s.isBn ? FontStyle.normal : FontStyle.italic,
                 color: widget.muted,
                 height: 1.45,
               ),
@@ -1182,6 +1303,31 @@ class _DailyReflectionCardState extends State<_DailyReflectionCard> {
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
+                    TextButton.icon(
+                      onPressed: () => showShareCardSheet(
+                        context,
+                        state: widget.state,
+                        heading: isAyah ? s.dailyAyah : s.dailyDhikr,
+                        arabic: isAyah ? ayah.arabic : dhikr.arabic,
+                        transliteration: isAyah
+                            ? ayah.translit(s.isBn)
+                            : dhikr.translit(s.isBn),
+                        meaning: isAyah
+                            ? ayah.meaning(s.isBn)
+                            : dhikr.meaning(s.isBn),
+                        reference: isAyah
+                            ? '${ayah.surah(s.isBn)} ${s.formatDigits(ayah.ayahRef)}'
+                            : dhikr.reference,
+                      ),
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      icon: const Icon(Icons.ios_share_rounded, size: 15),
+                      label: Text(
+                        s.shareCard,
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ),
                     TextButton.icon(
                       onPressed: _copyCurrent,
                       style: TextButton.styleFrom(

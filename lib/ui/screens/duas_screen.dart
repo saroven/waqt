@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/models/dua_entry.dart';
 import '../../core/state/app_state.dart';
 import '../theme/waqt_theme.dart';
+import '../widgets/share_card_sheet.dart';
 
 class DuasScreen extends StatefulWidget {
   final AppState state;
@@ -22,6 +23,7 @@ class _DuasScreenState extends State<DuasScreen> {
     'salah',
     'sleep',
     'food_home',
+    'health_daily',
     'travel',
     'protection',
   ];
@@ -40,8 +42,9 @@ class _DuasScreenState extends State<DuasScreen> {
 
   void _copyDua(DuaEntry dua) {
     final s = widget.state.s;
+    final note = dua.note(s.isBn);
     final text =
-        '${dua.title(s.isBn)}\n\n${dua.arabic}\n\n${dua.transliteration}\n\n${dua.meaning(s.isBn)}\n(${dua.reference})';
+        '${dua.title(s.isBn)}\n\n${dua.arabic}\n\n${dua.translit(s.isBn)}\n\n${dua.meaning(s.isBn)}${note != null ? '\n\n$note' : ''}\n(${dua.reference})';
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -74,6 +77,7 @@ class _DuasScreenState extends State<DuasScreen> {
           dua.meaningEn.toLowerCase().contains(q) ||
           dua.meaningBn.toLowerCase().contains(q) ||
           dua.transliteration.toLowerCase().contains(q) ||
+          dua.transliterationBn.toLowerCase().contains(q) ||
           dua.reference.toLowerCase().contains(q);
     }).toList(growable: false);
 
@@ -301,10 +305,12 @@ class _DuasScreenState extends State<DuasScreen> {
                               if (_showTransliteration) ...[
                                 const SizedBox(height: 12),
                                 Text(
-                                  dua.transliteration,
+                                  dua.translit(s.isBn),
                                   style: TextStyle(
                                     fontSize: 12.5,
-                                    fontStyle: FontStyle.italic,
+                                    fontStyle: s.isBn
+                                        ? FontStyle.normal
+                                        : FontStyle.italic,
                                     color: muted,
                                     height: 1.45,
                                   ),
@@ -318,30 +324,84 @@ class _DuasScreenState extends State<DuasScreen> {
                                   height: 1.5,
                                 ),
                               ),
-                              const SizedBox(height: 12),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      dua.reference,
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
-                                        color: primary,
-                                      ),
+                              if (dua.note(s.isBn) != null) ...[
+                                const SizedBox(height: 10),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 8,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: gold.withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    dua.note(s.isBn)!,
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      color: gold,
+                                      height: 1.4,
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
-                                  TextButton.icon(
-                                    onPressed: () => _copyDua(dua),
-                                    icon: const Icon(Icons.copy_rounded, size: 15),
-                                    label: Text(
-                                      s.copy,
-                                      style: const TextStyle(fontSize: 12),
+                                ),
+                              ],
+                              const SizedBox(height: 12),
+                              Wrap(
+                                alignment: WrapAlignment.spaceBetween,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 8,
+                                runSpacing: 4,
+                                children: [
+                                  Text(
+                                    dua.reference,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: primary,
                                     ),
-                                    style: TextButton.styleFrom(
-                                      visualDensity: VisualDensity.compact,
-                                    ),
+                                  ),
+                                  Wrap(
+                                    spacing: 2,
+                                    children: [
+                                      TextButton.icon(
+                                        onPressed: () => showShareCardSheet(
+                                          context,
+                                          state: widget.state,
+                                          heading: dua.title(s.isBn),
+                                          arabic: dua.arabic,
+                                          transliteration:
+                                              dua.translit(s.isBn),
+                                          meaning: dua.meaning(s.isBn),
+                                          reference: dua.reference,
+                                        ),
+                                        icon: const Icon(
+                                          Icons.ios_share_rounded,
+                                          size: 15,
+                                        ),
+                                        label: Text(
+                                          s.shareCard,
+                                          style: const TextStyle(fontSize: 12),
+                                        ),
+                                        style: TextButton.styleFrom(
+                                          visualDensity: VisualDensity.compact,
+                                        ),
+                                      ),
+                                      TextButton.icon(
+                                        onPressed: () => _copyDua(dua),
+                                        icon: const Icon(
+                                          Icons.copy_rounded,
+                                          size: 15,
+                                        ),
+                                        label: Text(
+                                          s.copy,
+                                          style: const TextStyle(fontSize: 12),
+                                        ),
+                                        style: TextButton.styleFrom(
+                                          visualDensity: VisualDensity.compact,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),

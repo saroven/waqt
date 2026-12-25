@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../models/daily_reflection.dart';
 import '../models/dua_entry.dart';
+import '../models/islamic_content.dart';
 import '../models/location_entry.dart';
 
 class AssetRepository {
@@ -10,6 +11,8 @@ class AssetRepository {
   List<DuaEntry>? _duasCache;
   List<DailyAyah>? _ayahsCache;
   List<DailyDhikr>? _dhikrCache;
+  List<AsmaEntry>? _asmaCache;
+  List<SurahEntry>? _surahsCache;
 
   Future<List<LocationEntry>> loadLocations() async {
     if (_locationsCache != null) return _locationsCache!;
@@ -49,5 +52,25 @@ class AssetRepository {
         .map((e) => DailyDhikr.fromJson(e as Map<String, dynamic>))
         .toList(growable: false);
     return _dhikrCache!;
+  }
+
+  Future<List<AsmaEntry>> loadAsma() async {
+    if (_asmaCache != null) return _asmaCache!;
+    final raw = await rootBundle.loadString('assets/data/asma_ul_husna.json');
+    final decoded = jsonDecode(raw) as List<dynamic>;
+    _asmaCache = decoded
+        .map((e) => AsmaEntry.fromJson(e as Map<String, dynamic>))
+        .toList(growable: false);
+    return _asmaCache!;
+  }
+
+  Future<List<SurahEntry>> loadSurahs() async {
+    if (_surahsCache != null) return _surahsCache!;
+    final raw = await rootBundle.loadString('assets/data/surahs.json');
+    final decoded = jsonDecode(raw) as List<dynamic>;
+    _surahsCache = decoded
+        .map((e) => SurahEntry.fromJson(e as Map<String, dynamic>))
+        .toList(growable: false);
+    return _surahsCache!;
   }
 }

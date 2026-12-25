@@ -5,6 +5,7 @@ class DailyAyah {
   final String ayahRef;
   final String arabic;
   final String transliteration;
+  final String transliterationBn;
   final String meaningEn;
   final String meaningBn;
 
@@ -15,6 +16,7 @@ class DailyAyah {
     required this.ayahRef,
     required this.arabic,
     required this.transliteration,
+    this.transliterationBn = '',
     required this.meaningEn,
     required this.meaningBn,
   });
@@ -27,6 +29,7 @@ class DailyAyah {
       ayahRef: json['ayahRef'] as String,
       arabic: json['arabic'] as String,
       transliteration: json['transliteration'] as String,
+      transliterationBn: (json['transliterationBn'] as String?) ?? '',
       meaningEn: json['meaningEn'] as String,
       meaningBn: json['meaningBn'] as String,
     );
@@ -34,6 +37,10 @@ class DailyAyah {
 
   String surah(bool isBangla) => isBangla ? surahBn : surahEn;
   String meaning(bool isBangla) => isBangla ? meaningBn : meaningEn;
+  String translit(bool isBangla) =>
+      isBangla && transliterationBn.isNotEmpty
+          ? transliterationBn
+          : transliteration;
 
   static const DailyAyah fallback = DailyAyah(
     id: 'ayah_11',
@@ -42,6 +49,7 @@ class DailyAyah {
     ayahRef: '13:28',
     arabic: 'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ',
     transliteration: 'Ala bidhikrillahi tatma\'innul-quloob',
+    transliterationBn: 'আলা বিজিকরিল্লাহি তাতমাঈন্নুল কুলুব।',
     meaningEn: 'Unquestionably, by the remembrance of Allah hearts are assured.',
     meaningBn: 'জেনে রাখো, আল্লাহর স্মরণেই অন্তরসমূহ প্রশান্তি লাভ করে।',
   );
@@ -53,6 +61,7 @@ class DailyDhikr {
   final String titleBn;
   final String arabic;
   final String transliteration;
+  final String transliterationBn;
   final String meaningEn;
   final String meaningBn;
   final String virtueEn;
@@ -66,6 +75,7 @@ class DailyDhikr {
     required this.titleBn,
     required this.arabic,
     required this.transliteration,
+    this.transliterationBn = '',
     required this.meaningEn,
     required this.meaningBn,
     required this.virtueEn,
@@ -81,6 +91,7 @@ class DailyDhikr {
       titleBn: json['titleBn'] as String,
       arabic: json['arabic'] as String,
       transliteration: json['transliteration'] as String,
+      transliterationBn: (json['transliterationBn'] as String?) ?? '',
       meaningEn: json['meaningEn'] as String,
       meaningBn: json['meaningBn'] as String,
       virtueEn: json['virtueEn'] as String,
@@ -93,6 +104,10 @@ class DailyDhikr {
   String title(bool isBangla) => isBangla ? titleBn : titleEn;
   String meaning(bool isBangla) => isBangla ? meaningBn : meaningEn;
   String virtue(bool isBangla) => isBangla ? virtueBn : virtueEn;
+  String translit(bool isBangla) =>
+      isBangla && transliterationBn.isNotEmpty
+          ? transliterationBn
+          : transliteration;
 
   static const DailyDhikr fallback = DailyDhikr(
     id: 'dhikr_1',
@@ -100,6 +115,7 @@ class DailyDhikr {
     titleBn: 'সুবহানাল্লাহি ওয়া বিহামদিহি',
     arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
     transliteration: 'SubhanAllahi wa bihamdihi',
+    transliterationBn: 'সুবহানাল্লাহি ওয়া বিহামদিহি।',
     meaningEn: 'Glory be to Allah and praise Him.',
     meaningBn: 'আল্লাহর পবিত্রতা ও তাঁর প্রশংসা জ্ঞাপন করছি।',
     virtueEn:

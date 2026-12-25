@@ -2,11 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/state/app_state.dart';
 import '../theme/waqt_theme.dart';
+import 'asma_screen.dart';
 import 'monthly_timetable_screen.dart';
 import 'qibla_screen.dart';
+import 'quran_goal_screen.dart';
 import 'ramadan_screen.dart';
 import 'salah_tracker_screen.dart';
 import 'settings_screen.dart';
+import 'surah_reader_screen.dart';
 import 'tasbih_screen.dart';
 
 class ToolsScreen extends StatelessWidget {
@@ -73,6 +76,93 @@ class ToolsScreen extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 14),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: primary.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Icon(Icons.menu_book_rounded, color: primary, size: 20),
+                  ),
+                  title: Text(
+                    s.surahReader,
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                  ),
+                  subtitle: Text(
+                    s.surahReaderSub,
+                    style: TextStyle(fontSize: 12, color: muted),
+                  ),
+                  trailing: Icon(Icons.chevron_right_rounded, color: muted),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => SurahReaderScreen(state: state),
+                    ),
+                  ),
+                ),
+                const Divider(),
+                ListTile(
+                  leading: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: gold.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Icon(Icons.flag_outlined, color: gold, size: 20),
+                  ),
+                  title: Text(
+                    s.quranGoalTitle,
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                  ),
+                  subtitle: Text(
+                    s.quranGoalSub,
+                    style: TextStyle(fontSize: 12, color: muted),
+                  ),
+                  trailing: Icon(Icons.chevron_right_rounded, color: muted),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ListenableBuilder(
+                        listenable: state,
+                        builder: (_, _) => QuranGoalScreen(state: state),
+                      ),
+                    ),
+                  ),
+                ),
+                const Divider(),
+                ListTile(
+                  leading: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: primary.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Icon(Icons.auto_awesome_rounded, color: primary, size: 20),
+                  ),
+                  title: Text(
+                    s.asmaTitle,
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                  ),
+                  subtitle: Text(
+                    s.asmaSub,
+                    style: TextStyle(fontSize: 12, color: muted),
+                  ),
+                  trailing: Icon(Icons.chevron_right_rounded, color: muted),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => AsmaScreen(state: state),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 14),
           Card(

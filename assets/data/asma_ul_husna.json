@@ -1,0 +1,794 @@
+[
+  {
+    "number": 1,
+    "arabic": "الرَّحْمٰنُ",
+    "transliteration": "Ar-Rahman",
+    "transliterationBn": "আর-রাহমান",
+    "meaningEn": "The Most Compassionate",
+    "meaningBn": "পরম করুণাময়"
+  },
+  {
+    "number": 2,
+    "arabic": "الرَّحِيْمُ",
+    "transliteration": "Ar-Rahim",
+    "transliterationBn": "আর-রাহীম",
+    "meaningEn": "The Most Merciful",
+    "meaningBn": "অতি দয়ালু"
+  },
+  {
+    "number": 3,
+    "arabic": "الْمَلِكُ",
+    "transliteration": "Al-Malik",
+    "transliterationBn": "আল-মালিক",
+    "meaningEn": "The Sovereign",
+    "meaningBn": "সর্বভৌম অধিপতি"
+  },
+  {
+    "number": 4,
+    "arabic": "الْقُدُّوْسُ",
+    "transliteration": "Al-Quddus",
+    "transliterationBn": "আল-কুদ্দূস",
+    "meaningEn": "The Most Holy",
+    "meaningBn": "পরম পবিত্র"
+  },
+  {
+    "number": 5,
+    "arabic": "السَّلَامُ",
+    "transliteration": "As-Salam",
+    "transliterationBn": "আস-সালাম",
+    "meaningEn": "The Source of Peace",
+    "meaningBn": "শান্তিদাতা"
+  },
+  {
+    "number": 6,
+    "arabic": "الْمُؤْمِنُ",
+    "transliteration": "Al-Mu'min",
+    "transliterationBn": "আল-মু’মিন",
+    "meaningEn": "The Granter of Security",
+    "meaningBn": "নিরাপত্তাদাতা"
+  },
+  {
+    "number": 7,
+    "arabic": "الْمُهَيْمِنُ",
+    "transliteration": "Al-Muhaymin",
+    "transliterationBn": "আল-মুহাইমিন",
+    "meaningEn": "The Guardian",
+    "meaningBn": "রক্ষণাবেক্ষণকারী"
+  },
+  {
+    "number": 8,
+    "arabic": "الْعَزِيْزُ",
+    "transliteration": "Al-Aziz",
+    "transliterationBn": "আল-আযীয",
+    "meaningEn": "The Almighty",
+    "meaningBn": "মহা পরাক্রমশালী"
+  },
+  {
+    "number": 9,
+    "arabic": "الْجَبَّارُ",
+    "transliteration": "Al-Jabbar",
+    "transliterationBn": "আল-জাব্বার",
+    "meaningEn": "The Compeller",
+    "meaningBn": "মহা প্রতাপশালী"
+  },
+  {
+    "number": 10,
+    "arabic": "الْمُتَكَبِّرُ",
+    "transliteration": "Al-Mutakabbir",
+    "transliterationBn": "আল-মুতাকাব্বির",
+    "meaningEn": "The Supreme",
+    "meaningBn": "সর্বশ্রেষ্ঠ ও গর্বিত"
+  },
+  {
+    "number": 11,
+    "arabic": "الْخَالِقُ",
+    "transliteration": "Al-Khaliq",
+    "transliterationBn": "আল-খালিক",
+    "meaningEn": "The Creator",
+    "meaningBn": "সৃষ্টিকর্তা"
+  },
+  {
+    "number": 12,
+    "arabic": "الْبَارِئُ",
+    "transliteration": "Al-Bari'",
+    "transliterationBn": "আল-বারী",
+    "meaningEn": "The Evolver",
+    "meaningBn": "উদ্ভাবক"
+  },
+  {
+    "number": 13,
+    "arabic": "الْمُصَوِّرُ",
+    "transliteration": "Al-Musawwir",
+    "transliterationBn": "আল-মুসাওয়ির",
+    "meaningEn": "The Fashioner",
+    "meaningBn": "আকৃতিদানকারী"
+  },
+  {
+    "number": 14,
+    "arabic": "الْغَفَّارُ",
+    "transliteration": "Al-Ghaffar",
+    "transliterationBn": "আল-গাফফার",
+    "meaningEn": "The Constant Forgiver",
+    "meaningBn": "পরম ক্ষমাশীল"
+  },
+  {
+    "number": 15,
+    "arabic": "الْقَهَّارُ",
+    "transliteration": "Al-Qahhar",
+    "transliterationBn": "আল-কাহহার",
+    "meaningEn": "The All-Prevailing",
+    "meaningBn": "মহা দমনকারী"
+  },
+  {
+    "number": 16,
+    "arabic": "الْوَهَّابُ",
+    "transliteration": "Al-Wahhab",
+    "transliterationBn": "আল-ওয়াহহাব",
+    "meaningEn": "The Supreme Bestower",
+    "meaningBn": "মহাদাতা"
+  },
+  {
+    "number": 17,
+    "arabic": "الرَّزَّاقُ",
+    "transliteration": "Ar-Razzaq",
+    "transliterationBn": "আর-রাযযাক",
+    "meaningEn": "The Provider",
+    "meaningBn": "রিজিকদাতা"
+  },
+  {
+    "number": 18,
+    "arabic": "الْفَتَّاحُ",
+    "transliteration": "Al-Fattah",
+    "transliterationBn": "আল-ফাত্তাহ",
+    "meaningEn": "The Opener",
+    "meaningBn": "বিজয়দানকারী"
+  },
+  {
+    "number": 19,
+    "arabic": "الْعَلِيْمُ",
+    "transliteration": "Al-Alim",
+    "transliterationBn": "আল-আলীম",
+    "meaningEn": "The All-Knowing",
+    "meaningBn": "সর্বজ্ঞ"
+  },
+  {
+    "number": 20,
+    "arabic": "الْقَابِضُ",
+    "transliteration": "Al-Qabid",
+    "transliterationBn": "আল-কাবিদ",
+    "meaningEn": "The Withholder",
+    "meaningBn": "সংকোচনকারী"
+  },
+  {
+    "number": 21,
+    "arabic": "الْبَاسِطُ",
+    "transliteration": "Al-Basit",
+    "transliterationBn": "আল-বাসিত",
+    "meaningEn": "The Expander",
+    "meaningBn": "প্রসারণকারী"
+  },
+  {
+    "number": 22,
+    "arabic": "الْخَافِضُ",
+    "transliteration": "Al-Khafid",
+    "transliterationBn": "আল-খাফিদ",
+    "meaningEn": "The Abaser",
+    "meaningBn": "অবনতকারী"
+  },
+  {
+    "number": 23,
+    "arabic": "الرَّافِعُ",
+    "transliteration": "Ar-Rafi'",
+    "transliterationBn": "আর-রাফি‘",
+    "meaningEn": "The Exalter",
+    "meaningBn": "উন্নতকারী"
+  },
+  {
+    "number": 24,
+    "arabic": "الْمُعِزُّ",
+    "transliteration": "Al-Mu'izz",
+    "transliterationBn": "আল-মু‘ইয্য",
+    "meaningEn": "The Honourer",
+    "meaningBn": "সম্মানদাতা"
+  },
+  {
+    "number": 25,
+    "arabic": "الْمُذِلُّ",
+    "transliteration": "Al-Mudhill",
+    "transliterationBn": "আল-মুযিল্ল",
+    "meaningEn": "The Dishonourer",
+    "meaningBn": "অসম্মানকারী"
+  },
+  {
+    "number": 26,
+    "arabic": "السَّمِيْعُ",
+    "transliteration": "As-Sami'",
+    "transliterationBn": "আস-সামী‘",
+    "meaningEn": "The All-Hearing",
+    "meaningBn": "সর্বশ্রোতা"
+  },
+  {
+    "number": 27,
+    "arabic": "الْبَصِيْرُ",
+    "transliteration": "Al-Basir",
+    "transliterationBn": "আল-বাসীর",
+    "meaningEn": "The All-Seeing",
+    "meaningBn": "সর্বদ্রষ্টা"
+  },
+  {
+    "number": 28,
+    "arabic": "الْحَكَمُ",
+    "transliteration": "Al-Hakam",
+    "transliterationBn": "আল-হাকাম",
+    "meaningEn": "The Judge",
+    "meaningBn": "সর্বশ্রেষ্ঠ বিচারক"
+  },
+  {
+    "number": 29,
+    "arabic": "الْعَدْلُ",
+    "transliteration": "Al-Adl",
+    "transliterationBn": "আল-আদল",
+    "meaningEn": "The Utterly Just",
+    "meaningBn": "পরম ন্যায়পরায়ণ"
+  },
+  {
+    "number": 30,
+    "arabic": "اللَّطِيْفُ",
+    "transliteration": "Al-Latif",
+    "transliterationBn": "আল-লাতীফ",
+    "meaningEn": "The Subtle One",
+    "meaningBn": "সূক্ষ্মদর্শী ও দয়ালু"
+  },
+  {
+    "number": 31,
+    "arabic": "الْخَبِيْرُ",
+    "transliteration": "Al-Khabir",
+    "transliterationBn": "আল-খাবীর",
+    "meaningEn": "The All-Aware",
+    "meaningBn": "সম্যক অবহিত"
+  },
+  {
+    "number": 32,
+    "arabic": "الْحَلِيْمُ",
+    "transliteration": "Al-Halim",
+    "transliterationBn": "আল-হালীম",
+    "meaningEn": "The Forbearing",
+    "meaningBn": "অত্যন্ত সহনশীল"
+  },
+  {
+    "number": 33,
+    "arabic": "الْعَظِيْمُ",
+    "transliteration": "Al-Azim",
+    "transliterationBn": "আল-আযীম",
+    "meaningEn": "The Magnificent",
+    "meaningBn": "মহা মহান"
+  },
+  {
+    "number": 34,
+    "arabic": "الْغَفُوْرُ",
+    "transliteration": "Al-Ghafur",
+    "transliterationBn": "আল-গাফূর",
+    "meaningEn": "The All-Forgiving",
+    "meaningBn": "ক্ষমাশীল"
+  },
+  {
+    "number": 35,
+    "arabic": "الشَّكُوْرُ",
+    "transliteration": "Ash-Shakur",
+    "transliterationBn": "আশ-শাকূর",
+    "meaningEn": "The Appreciative",
+    "meaningBn": "কৃতজ্ঞতার প্রতিদানকারী"
+  },
+  {
+    "number": 36,
+    "arabic": "الْعَلِيُّ",
+    "transliteration": "Al-Aliyy",
+    "transliterationBn": "আল-আলী",
+    "meaningEn": "The Most High",
+    "meaningBn": "সর্বোচ্চ"
+  },
+  {
+    "number": 37,
+    "arabic": "الْكَبِيْرُ",
+    "transliteration": "Al-Kabir",
+    "transliterationBn": "আল-কাবীর",
+    "meaningEn": "The Most Great",
+    "meaningBn": "অতি মহান"
+  },
+  {
+    "number": 38,
+    "arabic": "الْحَفِيْظُ",
+    "transliteration": "Al-Hafiz",
+    "transliterationBn": "আল-হাফীয",
+    "meaningEn": "The Preserver",
+    "meaningBn": "সংরক্ষণকারী"
+  },
+  {
+    "number": 39,
+    "arabic": "الْمُقِيْتُ",
+    "transliteration": "Al-Muqit",
+    "transliterationBn": "আল-মুকীত",
+    "meaningEn": "The Sustainer",
+    "meaningBn": "আহার্যদাতা"
+  },
+  {
+    "number": 40,
+    "arabic": "الْحَسِيْبُ",
+    "transliteration": "Al-Hasib",
+    "transliterationBn": "আল-হাসীব",
+    "meaningEn": "The Reckoner",
+    "meaningBn": "হিসাব গ্রহণকারী"
+  },
+  {
+    "number": 41,
+    "arabic": "الْجَلِيْلُ",
+    "transliteration": "Al-Jalil",
+    "transliterationBn": "আল-জালীল",
+    "meaningEn": "The Majestic",
+    "meaningBn": "মহিমান্বিত"
+  },
+  {
+    "number": 42,
+    "arabic": "الْكَرِيْمُ",
+    "transliteration": "Al-Karim",
+    "transliterationBn": "আল-কারীম",
+    "meaningEn": "The Generous",
+    "meaningBn": "মহা সম্মানিত ও দয়ালু"
+  },
+  {
+    "number": 43,
+    "arabic": "الرَّقِيْبُ",
+    "transliteration": "Ar-Raqib",
+    "transliterationBn": "আর-রাকীব",
+    "meaningEn": "The Watchful",
+    "meaningBn": "পর্যবেক্ষণকারী"
+  },
+  {
+    "number": 44,
+    "arabic": "الْمُجِيْبُ",
+    "transliteration": "Al-Mujib",
+    "transliterationBn": "আল-মুজীব",
+    "meaningEn": "The Responsive",
+    "meaningBn": "দোয়া কবুলকারী"
+  },
+  {
+    "number": 45,
+    "arabic": "الْوَاسِعُ",
+    "transliteration": "Al-Wasi'",
+    "transliterationBn": "আল-ওয়াসি‘",
+    "meaningEn": "The All-Encompassing",
+    "meaningBn": "সর্বব্যাপী"
+  },
+  {
+    "number": 46,
+    "arabic": "الْحَكِيْمُ",
+    "transliteration": "Al-Hakim",
+    "transliterationBn": "আল-হাকীম",
+    "meaningEn": "The All-Wise",
+    "meaningBn": "পরম প্রজ্ঞাময়"
+  },
+  {
+    "number": 47,
+    "arabic": "الْوَدُوْدُ",
+    "transliteration": "Al-Wadud",
+    "transliterationBn": "আল-ওয়াদূদ",
+    "meaningEn": "The Most Loving",
+    "meaningBn": "পরম প্রেমময়"
+  },
+  {
+    "number": 48,
+    "arabic": "الْمَجِيْدُ",
+    "transliteration": "Al-Majid",
+    "transliterationBn": "আল-মাজীদ",
+    "meaningEn": "The Glorious",
+    "meaningBn": "অতি গৌরবান্বিত"
+  },
+  {
+    "number": 49,
+    "arabic": "الْبَاعِثُ",
+    "transliteration": "Al-Ba'ith",
+    "transliterationBn": "আল-বা‘ইছ",
+    "meaningEn": "The Resurrector",
+    "meaningBn": "পুনরুত্থানকারী"
+  },
+  {
+    "number": 50,
+    "arabic": "الشَّهِيْدُ",
+    "transliteration": "Ash-Shahid",
+    "transliterationBn": "আশ-শাহীদ",
+    "meaningEn": "The Witness",
+    "meaningBn": "সর্বসাক্ষী"
+  },
+  {
+    "number": 51,
+    "arabic": "الْحَقُّ",
+    "transliteration": "Al-Haqq",
+    "transliterationBn": "আল-হাক্ক",
+    "meaningEn": "The Truth",
+    "meaningBn": "পরম সত্য"
+  },
+  {
+    "number": 52,
+    "arabic": "الْوَكِيْلُ",
+    "transliteration": "Al-Wakil",
+    "transliterationBn": "আল-ওয়াকীল",
+    "meaningEn": "The Trustee",
+    "meaningBn": "কর্মবিধায়ক"
+  },
+  {
+    "number": 53,
+    "arabic": "الْقَوِيُّ",
+    "transliteration": "Al-Qawiyy",
+    "transliterationBn": "আল-কাউয়ী",
+    "meaningEn": "The Most Strong",
+    "meaningBn": "মহা শক্তিধর"
+  },
+  {
+    "number": 54,
+    "arabic": "الْمَتِيْنُ",
+    "transliteration": "Al-Matin",
+    "transliterationBn": "আল-মাতীন",
+    "meaningEn": "The Firm One",
+    "meaningBn": "অতি সুদৃঢ়"
+  },
+  {
+    "number": 55,
+    "arabic": "الْوَلِيُّ",
+    "transliteration": "Al-Waliyy",
+    "transliterationBn": "আল-ওয়ালী",
+    "meaningEn": "The Protecting Friend",
+    "meaningBn": "অভিভাবক"
+  },
+  {
+    "number": 56,
+    "arabic": "الْحَمِيْدُ",
+    "transliteration": "Al-Hamid",
+    "transliterationBn": "আল-হামীদ",
+    "meaningEn": "The Praiseworthy",
+    "meaningBn": "চির প্রশংসিত"
+  },
+  {
+    "number": 57,
+    "arabic": "الْمُحْصِيُ",
+    "transliteration": "Al-Muhsi",
+    "transliterationBn": "আল-মুহসী",
+    "meaningEn": "The Accounter",
+    "meaningBn": "সকল হিসাবরক্ষক"
+  },
+  {
+    "number": 58,
+    "arabic": "الْمُبْدِئُ",
+    "transliteration": "Al-Mubdi'",
+    "transliterationBn": "আল-মুবদী",
+    "meaningEn": "The Originator",
+    "meaningBn": "প্রথম সৃষ্টিকারী"
+  },
+  {
+    "number": 59,
+    "arabic": "الْمُعِيْدُ",
+    "transliteration": "Al-Mu'id",
+    "transliterationBn": "আল-মু‘ঈদ",
+    "meaningEn": "The Restorer",
+    "meaningBn": "পুনরায় সৃষ্টিকারী"
+  },
+  {
+    "number": 60,
+    "arabic": "الْمُحْيِي",
+    "transliteration": "Al-Muhyi",
+    "transliterationBn": "আল-মুহয়ী",
+    "meaningEn": "The Giver of Life",
+    "meaningBn": "জীবনদাতা"
+  },
+  {
+    "number": 61,
+    "arabic": "الْمُمِيْتُ",
+    "transliteration": "Al-Mumit",
+    "transliterationBn": "আল-মুমীত",
+    "meaningEn": "The Creator of Death",
+    "meaningBn": "মৃত্যুদাতা"
+  },
+  {
+    "number": 62,
+    "arabic": "الْحَيُّ",
+    "transliteration": "Al-Hayy",
+    "transliterationBn": "আল-হাইয়্য",
+    "meaningEn": "The Ever-Living",
+    "meaningBn": "চিরঞ্জীব"
+  },
+  {
+    "number": 63,
+    "arabic": "الْقَيُّوْمُ",
+    "transliteration": "Al-Qayyum",
+    "transliterationBn": "আল-কাইয়্যুম",
+    "meaningEn": "The Sustainer",
+    "meaningBn": "চিরস্থায়ী ধারক"
+  },
+  {
+    "number": 64,
+    "arabic": "الْوَاجِدُ",
+    "transliteration": "Al-Wajid",
+    "transliterationBn": "আল-ওয়াজিদ",
+    "meaningEn": "The Perceiver",
+    "meaningBn": "সর্বপ্রাপ্ত"
+  },
+  {
+    "number": 65,
+    "arabic": "الْمَاجِدُ",
+    "transliteration": "Al-Majid",
+    "transliterationBn": "আল-মাজিদ",
+    "meaningEn": "The Illustrious",
+    "meaningBn": "মহা মর্যাদাবান"
+  },
+  {
+    "number": 66,
+    "arabic": "الْوَاحِدُ",
+    "transliteration": "Al-Wahid",
+    "transliterationBn": "আল-ওয়াহিদ",
+    "meaningEn": "The One",
+    "meaningBn": "একক"
+  },
+  {
+    "number": 67,
+    "arabic": "الْأَحَدُ",
+    "transliteration": "Al-Ahad",
+    "transliterationBn": "আল-আহাদ",
+    "meaningEn": "The Unique",
+    "meaningBn": "অদ্বিতীয়"
+  },
+  {
+    "number": 68,
+    "arabic": "الصَّمَدُ",
+    "transliteration": "As-Samad",
+    "transliterationBn": "আস-সামাদ",
+    "meaningEn": "The Eternal Refuge",
+    "meaningBn": "অমুখাপেক্ষী"
+  },
+  {
+    "number": 69,
+    "arabic": "الْقَادِرُ",
+    "transliteration": "Al-Qadir",
+    "transliterationBn": "আল-কাদির",
+    "meaningEn": "The Omnipotent",
+    "meaningBn": "সর্বশক্তিমান"
+  },
+  {
+    "number": 70,
+    "arabic": "الْمُقْتَدِرُ",
+    "transliteration": "Al-Muqtadir",
+    "transliterationBn": "আল-মুক্তাদির",
+    "meaningEn": "The Powerful",
+    "meaningBn": "পূর্ণ ক্ষমতাবান"
+  },
+  {
+    "number": 71,
+    "arabic": "الْمُقَدِّمُ",
+    "transliteration": "Al-Muqaddim",
+    "transliterationBn": "আল-মুকাদ্দিম",
+    "meaningEn": "The Expediter",
+    "meaningBn": "অগ্রসরকারী"
+  },
+  {
+    "number": 72,
+    "arabic": "الْمُؤَخِّرُ",
+    "transliteration": "Al-Mu'akhkhir",
+    "transliterationBn": "আল-মুআখখির",
+    "meaningEn": "The Delayer",
+    "meaningBn": "পশ্চাদবর্তীকারী"
+  },
+  {
+    "number": 73,
+    "arabic": "الْأَوَّلُ",
+    "transliteration": "Al-Awwal",
+    "transliterationBn": "আল-আউয়াল",
+    "meaningEn": "The First",
+    "meaningBn": "সর্বপ্রথম"
+  },
+  {
+    "number": 74,
+    "arabic": "الْآخِرُ",
+    "transliteration": "Al-Akhir",
+    "transliterationBn": "আল-আখির",
+    "meaningEn": "The Last",
+    "meaningBn": "সর্বশেষ"
+  },
+  {
+    "number": 75,
+    "arabic": "الظَّاهِرُ",
+    "transliteration": "Az-Zahir",
+    "transliterationBn": "আয-যাহির",
+    "meaningEn": "The Manifest",
+    "meaningBn": "সর্বপ্রকাশ্য"
+  },
+  {
+    "number": 76,
+    "arabic": "الْبَاطِنُ",
+    "transliteration": "Al-Batin",
+    "transliterationBn": "আল-বাতিন",
+    "meaningEn": "The Hidden",
+    "meaningBn": "অদৃশ্য ও গুপ্ত"
+  },
+  {
+    "number": 77,
+    "arabic": "الْوَالِي",
+    "transliteration": "Al-Wali",
+    "transliterationBn": "আল-ওয়ালী",
+    "meaningEn": "The Governor",
+    "meaningBn": "সর্বশাসক"
+  },
+  {
+    "number": 78,
+    "arabic": "الْمُتَعَالِي",
+    "transliteration": "Al-Muta'ali",
+    "transliterationBn": "আল-মুতা‘আলী",
+    "meaningEn": "The Self Exalted",
+    "meaningBn": "সর্বোচ্চ মহান"
+  },
+  {
+    "number": 79,
+    "arabic": "الْبَرُّ",
+    "transliteration": "Al-Barr",
+    "transliterationBn": "আল-বারর",
+    "meaningEn": "The Source of Goodness",
+    "meaningBn": "মহা অনুগ্রহশীল"
+  },
+  {
+    "number": 80,
+    "arabic": "التَّوَّابُ",
+    "transliteration": "At-Tawwab",
+    "transliterationBn": "আত-তাউওয়াব",
+    "meaningEn": "The Ever-Pardoning",
+    "meaningBn": "তওবা কবুলকারী"
+  },
+  {
+    "number": 81,
+    "arabic": "الْمُنْتَقِمُ",
+    "transliteration": "Al-Muntaqim",
+    "transliterationBn": "আল-মুনতাকিম",
+    "meaningEn": "The Avenger",
+    "meaningBn": "প্রতিশোধ গ্রহণকারী"
+  },
+  {
+    "number": 82,
+    "arabic": "الْعَفُوُّ",
+    "transliteration": "Al-Afuww",
+    "transliterationBn": "আল-আফূ",
+    "meaningEn": "The Pardoner",
+    "meaningBn": "মার্জনাশীল"
+  },
+  {
+    "number": 83,
+    "arabic": "الرَّءُوْفُ",
+    "transliteration": "Ar-Ra'uf",
+    "transliterationBn": "আর-রাঊফ",
+    "meaningEn": "The Most Kind",
+    "meaningBn": "অতি স্নেহশীল"
+  },
+  {
+    "number": 84,
+    "arabic": "مَالِكُ الْمُلْكِ",
+    "transliteration": "Malik-ul-Mulk",
+    "transliterationBn": "মালিকুল মুলক",
+    "meaningEn": "Master of the Kingdom",
+    "meaningBn": "সমগ্র রাজত্বের মালিক"
+  },
+  {
+    "number": 85,
+    "arabic": "ذُو الْجَلَالِ وَالْإِكْرَامِ",
+    "transliteration": "Dhul-Jalali wal-Ikram",
+    "transliterationBn": "জুল জালালি ওয়াল ইকরাম",
+    "meaningEn": "Lord of Majesty and Honour",
+    "meaningBn": "মহিমা ও সম্মানের অধিকারী"
+  },
+  {
+    "number": 86,
+    "arabic": "الْمُقْسِطُ",
+    "transliteration": "Al-Muqsit",
+    "transliterationBn": "আল-মুকসিত",
+    "meaningEn": "The Equitable",
+    "meaningBn": "ন্যায়বিচারক"
+  },
+  {
+    "number": 87,
+    "arabic": "الْجَامِعُ",
+    "transliteration": "Al-Jami'",
+    "transliterationBn": "আল-জামি‘",
+    "meaningEn": "The Gatherer",
+    "meaningBn": "একত্রকারী"
+  },
+  {
+    "number": 88,
+    "arabic": "الْغَنِيُّ",
+    "transliteration": "Al-Ghaniyy",
+    "transliterationBn": "আল-গানী",
+    "meaningEn": "The Self-Sufficient",
+    "meaningBn": "অভাবমুক্ত"
+  },
+  {
+    "number": 89,
+    "arabic": "الْمُغْنِي",
+    "transliteration": "Al-Mughni",
+    "transliterationBn": "আল-মুগনী",
+    "meaningEn": "The Enricher",
+    "meaningBn": "অভাবমোচনকারী"
+  },
+  {
+    "number": 90,
+    "arabic": "الْمَانِعُ",
+    "transliteration": "Al-Mani'",
+    "transliterationBn": "আল-মানি‘",
+    "meaningEn": "The Preventer",
+    "meaningBn": "প্রতিরোধকারী"
+  },
+  {
+    "number": 91,
+    "arabic": "الضَّارُّ",
+    "transliteration": "Ad-Darr",
+    "transliterationBn": "আদ-দারর",
+    "meaningEn": "The Distresser",
+    "meaningBn": "ক্ষতির ক্ষমতাধর"
+  },
+  {
+    "number": 92,
+    "arabic": "النَّافِعُ",
+    "transliteration": "An-Nafi'",
+    "transliterationBn": "আন-নাফি‘",
+    "meaningEn": "The Propitious",
+    "meaningBn": "কল্যাণদাতা"
+  },
+  {
+    "number": 93,
+    "arabic": "النُّوْرُ",
+    "transliteration": "An-Nur",
+    "transliterationBn": "আন-নূর",
+    "meaningEn": "The Light",
+    "meaningBn": "জ্যোতি"
+  },
+  {
+    "number": 94,
+    "arabic": "الْهَادِي",
+    "transliteration": "Al-Hadi",
+    "transliterationBn": "আল-হাদী",
+    "meaningEn": "The Guide",
+    "meaningBn": "পথপ্রদর্শক"
+  },
+  {
+    "number": 95,
+    "arabic": "الْبَدِيْعُ",
+    "transliteration": "Al-Badi'",
+    "transliterationBn": "আল-বাদী‘",
+    "meaningEn": "The Incomparable",
+    "meaningBn": "অভিনব স্রষ্টা"
+  },
+  {
+    "number": 96,
+    "arabic": "الْبَاقِي",
+    "transliteration": "Al-Baqi",
+    "transliterationBn": "আল-বাকী",
+    "meaningEn": "The Everlasting",
+    "meaningBn": "চিরস্থায়ী"
+  },
+  {
+    "number": 97,
+    "arabic": "الْوَارِثُ",
+    "transliteration": "Al-Warith",
+    "transliterationBn": "আল-ওয়ারিছ",
+    "meaningEn": "The Inheritor",
+    "meaningBn": "সর্বোত্তরাধিকারী"
+  },
+  {
+    "number": 98,
+    "arabic": "الرَّشِيْدُ",
+    "transliteration": "Ar-Rashid",
+    "transliterationBn": "আর-রাশীদ",
+    "meaningEn": "The Guide to the Right Path",
+    "meaningBn": "সঠিক পথপ্রদর্শক"
+  },
+  {
+    "number": 99,
+    "arabic": "الصَّبُوْرُ",
+    "transliteration": "As-Sabur",
+    "transliterationBn": "আস-সাবূর",
+    "meaningEn": "The Patient",
+    "meaningBn": "পরম ধৈর্যশীল"
+  }
+]

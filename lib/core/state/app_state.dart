@@ -10,6 +10,7 @@ import '../data/asset_repository.dart';
 import '../l10n/app_strings.dart';
 import '../models/daily_reflection.dart';
 import '../models/dua_entry.dart';
+import '../models/islamic_content.dart';
 import '../models/location_entry.dart';
 import '../models/prayer_schedule.dart';
 import '../notifications/azan_scheduler.dart';
@@ -178,6 +179,35 @@ class AppState extends ChangeNotifier {
   static String _dateKey(DateTime dt) =>
       '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
 
+  List<AsmaEntry> _asmaList = const [];
+  List<AsmaEntry> get asmaList => _asmaList;
+
+  List<SurahEntry> _surahs = const [];
+  List<SurahEntry> get surahs => _surahs;
+
+  final Set<String> _jumuahDoneKeys = {};
+  bool isJumuahItemDone(DateTime date, String itemId) =>
+      _jumuahDoneKeys.contains('${_dateKey(date)}_$itemId');
+
+  int jumuahDoneCount(DateTime date, List<String> itemIds) =>
+      itemIds.where((id) => isJumuahItemDone(date, id)).length;
+
+  int _quranPagesRead = 0;
+  int get quranPagesRead => _quranPagesRead;
+
+  int _quranDailyGoal = 4;
+  int get quranDailyGoal => _quranDailyGoal;
+
+  int _quranTodayPages = 0;
+  String _quranTodayKey = '';
+  int get quranTodayPages {
+    final todayKey = _dateKey(_schedule.date);
+    return _quranTodayKey == todayKey ? _quranTodayPages : 0;
+  }
+
+  int get currentQuranJuz => ((_quranPagesRead / 604) * 30).ceil().clamp(1, 30);
+  double get quranKhatamProgress => (_quranPagesRead / 604.0).clamp(0.0, 1.0);
+
   final Set<String> _favoriteDuaIds = {};
   Set<String> get favoriteDuaIds => Set.unmodifiable(_favoriteDuaIds);
 
@@ -246,11 +276,15 @@ class AppState extends ChangeNotifier {
         repository.loadDuas(),
         repository.loadDailyAyahs(),
         repository.loadDailyDhikr(),
+        repository.loadAsma(),
+        repository.loadSurahs(),
       ]);
       _locations = results[0] as List<LocationEntry>;
       _duas = results[1] as List<DuaEntry>;
       _dailyAyahs = results[2] as List<DailyAyah>;
       _dailyDhikr = results[3] as List<DailyDhikr>;
+      _asmaList = results[4] as List<AsmaEntry>;
+      _surahs = results[5] as List<SurahEntry>;
 
       final savedLocId = _prefs?.getString('location_id') ?? 'bd_dhaka';
       _location = _locations.firstWhere(
@@ -489,6 +523,18 @@ class AppState extends ChangeNotifier {
         }
       }
     }
+
+    final jumuahKeys = p.getStringList('jumuah_done');
+    if (jumuahKeys != null) {
+      _jumuahDoneKeys
+        ..clear()
+        ..addAll(jumuahKeys);
+    }
+
+    _quranPagesRead = (p.getInt('quran_pages_read') ?? 0).clamp(0, 604);
+    _quranDailyGoal = (p.getInt('quran_daily_goal') ?? 4).clamp(1, 60);
+    _quranTodayPages = (p.getInt('quran_today_pages') ?? 0).clamp(0, 604);
+    _quranTodayKey = p.getString('quran_today_key') ?? '';
   }
 
   void _recomputeSchedule() {
@@ -929,6 +975,47 @@ class AppState extends ChangeNotifier {
             math.sin(dLon / 2) *
             math.sin(dLon / 2);
     return r * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
+  }
+
+  Future<void> toggleJumuahItem(DateTime date, String itemId) async {
+    final key = '${_dateKey(date)}_$itemId';
+    if (_jumuahDoneKeys.contains(key)) {
+      _jumuahDoneKeys.remove(key);
+    } else {
+      _jumuahDoneKeys.add(key);
+    }
+    notifyListeners();
+    await _prefs?.setStringList('jumuah_done', _jumuahDoneKeys.toList());
+  }
+
+  Future<void> addQuranPages(int delta) async {
+    final todayKey = _dateKey(_schedule.date);
+    if (_quranTodayKey != todayKey) {
+      _quranTodayKey = todayKey;
+      _quranTodayPages = 0;
+    }
+    final nextTotal = (_quranPagesRead + delta).clamp(0, 604);
+    final applied = nextTotal - _quranPagesRead;
+    _quranPagesRead = nextTotal;
+    _quranTodayPages = (_quranTodayPages + applied).clamp(0, 604);
+    notifyListeners();
+    await _prefs?.setInt('quran_pages_read', _quranPagesRead);
+    await _prefs?.setInt('quran_today_pages', _quranTodayPages);
+    await _prefs?.setString('quran_today_key', _quranTodayKey);
+  }
+
+  Future<void> setQuranDailyGoal(int pages) async {
+    _quranDailyGoal = pages.clamp(1, 60);
+    notifyListeners();
+    await _prefs?.setInt('quran_daily_goal', _quranDailyGoal);
+  }
+
+  Future<void> resetQuranProgress() async {
+    _quranPagesRead = 0;
+    _quranTodayPages = 0;
+    notifyListeners();
+    await _prefs?.setInt('quran_pages_read', 0);
+    await _prefs?.setInt('quran_today_pages', 0);
   }
 
   @override

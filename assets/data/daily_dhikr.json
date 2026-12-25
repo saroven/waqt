@@ -10,7 +10,8 @@
     "virtueEn": "Whoever recites it 100 times a day has their sins forgiven even if like the foam of the sea.",
     "virtueBn": "প্রতিদিন ১০০ বার পাঠ করলে সমুদ্রের ফেনা সমান গুনাহও ক্ষমা করে দেওয়া হয়।",
     "reference": "Sahih al-Bukhari 6405",
-    "targetCount": 100
+    "targetCount": 100,
+    "transliterationBn": "সুবহানাল্লাহি ওয়া বিহামদিহি।"
   },
   {
     "id": "dhikr_2",
@@ -23,7 +24,8 @@
     "virtueEn": "Two phrases light on the tongue, heavy on the Scale, and beloved to the Most Merciful.",
     "virtueBn": "জিহ্বায় উচ্চারণে সহজ, মিজানের পাল্লায় ভারী এবং পরম করুণাময়ের অতি প্রিয়।",
     "reference": "Sahih al-Bukhari 6406",
-    "targetCount": 33
+    "targetCount": 33,
+    "transliterationBn": "সুবহানাল্লাহি ওয়া বিহামদিহি, সুবহানাল্লাহিল আজীম।"
   },
   {
     "id": "dhikr_3",
@@ -36,7 +38,8 @@
     "virtueEn": "Equal to freeing ten slaves, 100 good deeds written, 100 sins erased, and protection from Shaytan all day.",
     "virtueBn": "১০টি গোলাম আজাদ করার সওয়াব, ১০০ নেকি লেখা ও ১০০ গুনাহ মোচন হয় এবং সারাদিন শয়তান থেকে নিরাপত্তা মেলে।",
     "reference": "Sahih al-Bukhari 3293",
-    "targetCount": 10
+    "targetCount": 10,
+    "transliterationBn": "লা ইলাহা ইল্লাল্লাহু ওয়াহদাহু লা শারিকা লাহ, লাহুল মুলকু ওয়া লাহুল হামদু ওয়া হুয়া আলা কুল্লি শাইয়িন কাদির।"
   },
   {
     "id": "dhikr_4",
@@ -49,7 +52,8 @@
     "virtueEn": "The Prophet (peace be upon him) sought Allah's forgiveness more than seventy times every day.",
     "virtueBn": "নবীজি (সা.) প্রতিদিন সত্তরবারেরও বেশি আল্লাহর কাছে ইস্তিগফার ও তাওবা করতেন।",
     "reference": "Sahih al-Bukhari 6307",
-    "targetCount": 100
+    "targetCount": 100,
+    "transliterationBn": "আস্তাগফিরুল্লাহাল আজীমা ওয়া আতূবু ইলাইহ।"
   },
   {
     "id": "dhikr_5",
@@ -62,7 +66,8 @@
     "virtueEn": "One of the treasures from beneath the Throne of Paradise.",
     "virtueBn": "এটি জান্নাতের অন্যতম মহামূল্যবান গুপ্তধন (ভান্ডার)।",
     "reference": "Sahih al-Bukhari 4205",
-    "targetCount": 33
+    "targetCount": 33,
+    "transliterationBn": "লা হাওলা ওয়া লা কুউওয়াতা ইল্লা বিল্লাহ।"
   },
   {
     "id": "dhikr_6",
@@ -75,7 +80,8 @@
     "virtueEn": "Saying SubhanAllah 33 times after prayer is part of the prophetic Tasbih of Fatimah.",
     "virtueBn": "প্রতি নামাজের পর ৩৩ বার পাঠ করা সুন্নাহ তসবিহ-এ-ফাতিমার অংশ।",
     "reference": "Sahih Muslim 597",
-    "targetCount": 33
+    "targetCount": 33,
+    "transliterationBn": "সুবহানাল্লাহ।"
   },
   {
     "id": "dhikr_7",
@@ -88,7 +94,8 @@
     "virtueEn": "Alhamdulillah fills the Scale of good deeds.",
     "virtueBn": "আলহামদুলিল্লাহ নেকির পাল্লাকে পরিপূর্ণ করে দেয়।",
     "reference": "Sahih Muslim 223",
-    "targetCount": 33
+    "targetCount": 33,
+    "transliterationBn": "আলহামদুলিল্লাহ।"
   },
   {
     "id": "dhikr_8",
@@ -101,7 +108,8 @@
     "virtueEn": "Completing the Tasbih with Allahu Akbar 34 times after Salah brings immense forgiveness.",
     "virtueBn": "ফরজ নামাজের পর তসবিহের সাথে ৩৪ বার পাঠ করলে গুনাহসমূহ ক্ষমা করা হয়।",
     "reference": "Sahih Muslim 597",
-    "targetCount": 33
+    "targetCount": 33,
+    "transliterationBn": "আল্লাহু আকবার।"
   },
   {
     "id": "dhikr_9",
@@ -114,7 +122,8 @@
     "virtueEn": "Whoever sends blessings upon the Prophet once, Allah sends blessings upon them tenfold.",
     "virtueBn": "যে ব্যক্তি নবীজির ওপর একবার দরুদ পাঠ করে, আল্লাহ তার ওপর দশবার রহমত নাজিল করেন।",
     "reference": "Sahih Muslim 408",
-    "targetCount": 100
+    "targetCount": 100,
+    "transliterationBn": "আল্লাহুম্মা সাল্লি আলা মুহাম্মাদিও ওয়া আলা আলি মুহাম্মাদ।"
   },
   {
     "id": "dhikr_10",
@@ -127,7 +136,8 @@
     "virtueEn": "More beloved to the Prophet (peace be upon him) than everything upon which the sun rises.",
     "virtueBn": "সূর্য যার ওপর উদিত হয় (সমগ্র পৃথিবী) তার চেয়েও নবীজির কাছে এটি বেশি প্রিয় ছিল।",
     "reference": "Sahih Muslim 2695",
-    "targetCount": 33
+    "targetCount": 33,
+    "transliterationBn": "সুবহানাল্লাহ, ওয়ালহামদুলিল্লাহ, ওয়া লা ইলাহা ইল্লাল্লাহু, ওয়াল্লাহু আকবার।"
   },
   {
     "id": "dhikr_11",
@@ -140,7 +150,8 @@
     "virtueEn": "Words of deep trust spoken by Prophet Ibrahim (AS) and the believers during hardship.",
     "virtueBn": "কঠিন ও সংকটময় মুহূর্তে আল্লাহর ওপর পূর্ণ তাওয়াক্কুলের শ্রেষ্ঠ জিকির।",
     "reference": "Sahih al-Bukhari 4563",
-    "targetCount": 33
+    "targetCount": 33,
+    "transliterationBn": "হাসবুনাল্লাহু ওয়া নি‘মাল ওয়াকীল।"
   },
   {
     "id": "dhikr_12",
@@ -153,7 +164,8 @@
     "virtueEn": "No Muslim supplicates with this in any distress except that Allah responds to them.",
     "virtueBn": "কোনো মুসলিম বিপদে পড়ে এই দোয়া করলে আল্লাহ অবশ্যই তার ডাকে সাড়া দেন।",
     "reference": "Jami` at-Tirmidhi 3505",
-    "targetCount": 33
+    "targetCount": 33,
+    "transliterationBn": "লা ইলাহা ইল্লা আনতা সুবহানাকা ইন্নী কুনতু মিনাজ-জালিমীন।"
   },
   {
     "id": "dhikr_13",
@@ -166,7 +178,8 @@
     "virtueEn": "For each recitation, a palm tree is planted for the reciter in Paradise.",
     "virtueBn": "প্রতিবার পাঠে পাঠকারীর জন্য জান্নাতে একটি করে খেজুর গাছ রোপণ করা হয়।",
     "reference": "Jami` at-Tirmidhi 3464",
-    "targetCount": 33
+    "targetCount": 33,
+    "transliterationBn": "সুবহানাল্লাহিল আজীমি ওয়া বিহামদিহি।"
   },
   {
     "id": "dhikr_14",
@@ -179,7 +192,8 @@
     "virtueEn": "Taught by the Prophet (peace be upon him) as a comfort in moments of distress.",
     "virtueBn": "বিপদ ও অস্থিরতার সময় পাঠ করার জন্য নবীজি (সা.) এই জিকিরটি শিক্ষা দিয়েছেন।",
     "reference": "Sunan Abi Dawud 1525",
-    "targetCount": 33
+    "targetCount": 33,
+    "transliterationBn": "আল্লাহু, আল্লাহু রব্বী, লা উশরিকু বিহী শাইআ।"
   },
   {
     "id": "dhikr_15",
@@ -192,7 +206,8 @@
     "virtueEn": "Invoked by the Prophet (peace be upon him) whenever worry or difficulty struck.",
     "virtueBn": "কোনো চিন্তা বা সংকট দেখা দিলে নবীজি (সা.) এই দোয়াটি অধিক পরিমাণে পড়তেন।",
     "reference": "Jami` at-Tirmidhi 3524",
-    "targetCount": 33
+    "targetCount": 33,
+    "transliterationBn": "ইয়া হাইয়্যু ইয়া কাইয়্যুম বিরহমাতিকা আস্তাগীছ।"
   },
   {
     "id": "dhikr_16",
@@ -205,7 +220,8 @@
     "virtueEn": "Paradise becomes assured for the one who says this with conviction.",
     "virtueBn": "দৃঢ় বিশ্বাসের সাথে এটি পাঠ করলে জান্নাত ওয়াজিব হয়ে যায়।",
     "reference": "Sunan Abi Dawud 1529",
-    "targetCount": 3
+    "targetCount": 3,
+    "transliterationBn": "রাদিতু বিল্লাহি রব্বা, ওয়া বিল ইসলামি দিনা, ওয়া বিমুহাম্মাদিন নাবিয়্যা।"
   },
   {
     "id": "dhikr_17",
@@ -218,7 +234,8 @@
     "virtueEn": "Saying these four expressions thrice outweighs hours of ordinary remembrance.",
     "virtueBn": "সকালে ৩ বার পাঠ করলে দীর্ঘ সময়ের সাধারণ জিকিরের চেয়েও বেশি সওয়াব পাওয়া যায়।",
     "reference": "Sahih Muslim 2726",
-    "targetCount": 3
+    "targetCount": 3,
+    "transliterationBn": "সুবহানাল্লাহি ওয়া বিহামদিহি, আদাদা খালকিহি, ওয়া রিদা নাফসিহি, ওয়া জিনাতা আরশিহি, ওয়া মিদাদা কালিমাতিহি।"
   },
   {
     "id": "dhikr_18",
@@ -231,7 +248,8 @@
     "virtueEn": "Reciting 3 times morning and evening protects from sudden harm.",
     "virtueBn": "সকাল ও সন্ধ্যায় ৩ বার পাঠ করলে হঠাৎ কোনো বিপদ বা ক্ষতি স্পর্শ করতে পারে না।",
     "reference": "Sunan Abi Dawud 5088",
-    "targetCount": 3
+    "targetCount": 3,
+    "transliterationBn": "বিসমিল্লাহিল লাজি লা ইয়াদুররু মা‘আসমিহি শাইয়ুন ফিল আরদি ওয়া লা ফিস সামা-ই ওয়া হুয়াস সামী‘উল আলীম।"
   },
   {
     "id": "dhikr_19",
@@ -244,7 +262,8 @@
     "virtueEn": "The supplication most frequently recited by the Prophet (peace be upon him).",
     "virtueBn": "নবীজি (সা.) সবচেয়ে বেশি এই দোয়াটি পাঠ করতেন।",
     "reference": "Jami` at-Tirmidhi 2140",
-    "targetCount": 33
+    "targetCount": 33,
+    "transliterationBn": "ইয়া মুকাল্লিবাল কুলূব ছাব্বিত কালবী আলা দীনিক।"
   },
   {
     "id": "dhikr_20",
@@ -257,7 +276,8 @@
     "virtueEn": "Recommended by the Prophet (peace be upon him) to be recited at the end of every prayer.",
     "virtueBn": "নবীজি (সা.) প্রতিটি নামাজের পর এই দোয়াটি পাঠ করার বিশেষ ওসিয়ত করেছেন।",
     "reference": "Sunan Abi Dawud 1522",
-    "targetCount": 10
+    "targetCount": 10,
+    "transliterationBn": "আল্লাহুম্মা আ‘ইন্নী আলা জিকরিকা ওয়া শুকরিকা ওয়া হুসনি ইবাদাতিক।"
   },
   {
     "id": "dhikr_21",
@@ -270,7 +290,8 @@
     "virtueEn": "Recited 3 times after Witr prayer in the Sunnah.",
     "virtueBn": "বিতরের নামাজের সালাম ফেরানোর পর নবীজি (সা.) ৩ বার এটি পাঠ করতেন।",
     "reference": "Sunan Abi Dawud 1430",
-    "targetCount": 3
+    "targetCount": 3,
+    "transliterationBn": "সুবহানাল মালিকিল কুদ্দূস।"
   },
   {
     "id": "dhikr_22",
@@ -283,7 +304,8 @@
     "virtueEn": "Recited immediately after ending obligatory prayer.",
     "virtueBn": "ফরজ নামাজের সালাম ফেরানোর পরপরই পাঠ করার সুন্নাহ।",
     "reference": "Sahih Muslim 591",
-    "targetCount": 10
+    "targetCount": 10,
+    "transliterationBn": "আল্লাহুম্মা আনতাস-সালাম ওয়া মিনকাস-সালাম, তাবারাকতা ইয়া জাল-জালালি ওয়াল-ইকরাম।"
   },
   {
     "id": "dhikr_23",
@@ -296,7 +318,8 @@
     "virtueEn": "Whoever recites it 7 times morning and evening, Allah suffices them against every worldly and next-worldly concern.",
     "virtueBn": "সকাল ও সন্ধ্যায় ৭ বার পাঠ করলে আল্লাহ দুনিয়া ও আখেরাতের সকল দুশ্চিন্তায় যথেষ্ট হয়ে যান।",
     "reference": "Sunan Abi Dawud 5081",
-    "targetCount": 7
+    "targetCount": 7,
+    "transliterationBn": "হাসবিয়াল্লাহু লা ইলাহা ইল্লা হুয়া, আলাইহি তাওয়াক্কালতু ওয়া হুয়া রব্বুল আরশিল আজীম।"
   },
   {
     "id": "dhikr_24",
@@ -309,7 +332,8 @@
     "virtueEn": "Nothing better is asked after certainty of faith than well-being ('Afiyah).",
     "virtueBn": "ঈমান ও ইয়াকিনের পর সুস্থতা ও নিরাপত্তার চেয়ে উত্তম কোনো নিয়ামত আর নেই।",
     "reference": "Sunan Ibn Majah 3871",
-    "targetCount": 10
+    "targetCount": 10,
+    "transliterationBn": "আল্লাহুম্মা ইন্নী আসআলুকাল আফওয়া ওয়াল আফিয়াতা ফিদ দুনিয়া ওয়াল আখিরাহ।"
   },
   {
     "id": "dhikr_25",
@@ -322,7 +346,8 @@
     "virtueEn": "The Companions counted the Prophet (peace be upon him) saying this 100 times in a single sitting.",
     "virtueBn": "সাহাবায়ে কেরাম (রা.) বর্ণনা করেন, নবীজি (সা.) এক মজলিসেই এই ইস্তিগফারটি ১০০ বার পাঠ করতেন।",
     "reference": "Sunan Abi Dawud 1516",
-    "targetCount": 100
+    "targetCount": 100,
+    "transliterationBn": "রব্বিগফির লি ওয়া তুব আলাইয়্যা ইন্নাকা আনতাত তাউওয়াবুর রাহীম।"
   },
   {
     "id": "dhikr_26",
@@ -335,7 +360,8 @@
     "virtueEn": "Whoever recites this fulfills the thanks owed for that day.",
     "virtueBn": "সকালে এটি পাঠ করলে সেই দিনের নিয়ামতের শুকরিয়া আদায় হয়ে যায়।",
     "reference": "Sunan Abi Dawud 5073",
-    "targetCount": 3
+    "targetCount": 3,
+    "transliterationBn": "আল্লাহুম্মা মা আসবাহা বী মিন নি‘মাতিন ফামিনকা ওয়াহদাকা লা শারীকা লাক, ফালাকাল হামদু ওয়া লাকাশ-শুকর।"
   },
   {
     "id": "dhikr_27",
@@ -348,7 +374,8 @@
     "virtueEn": "Frequently recited by the Prophet (peace be upon him) for inner strength and relief.",
     "virtueBn": "মানসিক প্রশান্তি ও কর্মশক্তির জন্য নবীজি (সা.) নিয়মিত এই দোয়াটি পড়তেন।",
     "reference": "Sahih al-Bukhari 6369",
-    "targetCount": 10
+    "targetCount": 10,
+    "transliterationBn": "আল্লাহুম্মা ইন্নী আউজু বিকা মিনাল হাম্মি ওয়াল হাজান, ওয়াল আজজি ওয়াল কাসাল।"
   },
   {
     "id": "dhikr_28",
@@ -361,7 +388,8 @@
     "virtueEn": "Recited by the Prophet (peace be upon him) right after Fajr prayer.",
     "virtueBn": "নবীজি (সা.) ফজরের নামাজের পর নিয়মিত এই দোয়াটি পাঠ করতেন।",
     "reference": "Sunan Ibn Majah 925",
-    "targetCount": 3
+    "targetCount": 3,
+    "transliterationBn": "আল্লাহুম্মা ইন্নী আসআলুকা ইলমান নাফিআ, ওয়া রিজকান তাইয়্যিবা, ওয়া আমালান মুতাকাব্বালা।"
   },
   {
     "id": "dhikr_29",
@@ -374,7 +402,8 @@
     "virtueEn": "Known as Al-Baqiyat as-Salihat — enduring righteous deeds.",
     "virtueBn": "এগুলো হলো 'আল-বাক্বিয়াতুস সালিহাত' বা চিরস্থায়ী নেক আমলসমূহ।",
     "reference": "Musnad Ahmad 513",
-    "targetCount": 33
+    "targetCount": 33,
+    "transliterationBn": "সুবহানাল্লাহ, ওয়ালহামদুলিল্লাহ, ওয়া লা ইলাহা ইল্লাল্লাহু, ওয়াল্লাহু আকবার, ওয়া লা হাওলা ওয়া লা কুউওয়াতা ইল্লা বিল্লাহ।"
   },
   {
     "id": "dhikr_30",
@@ -387,6 +416,7 @@
     "virtueEn": "The most comprehensive and frequent supplication of the Prophet (peace be upon him).",
     "virtueBn": "নবীজি (সা.) সবচেয়ে বেশি এই সর্বব্যাপী কল্যাণের দোয়াটি পাঠ করতেন।",
     "reference": "Sahih al-Bukhari 6389",
-    "targetCount": 10
+    "targetCount": 10,
+    "transliterationBn": "রব্বানা আতিনা ফিদ দুনিয়া হাসানাতাও ওয়া ফিল আখিরাতি হাসানাতাও ওয়া কিনা আজাবান নার।"
   }
 ]

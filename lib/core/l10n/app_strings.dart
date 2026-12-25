@@ -151,6 +151,8 @@ class AppStrings {
         return isBn ? 'সফর' : 'Travel';
       case 'protection':
         return isBn ? 'সুরক্ষা ও ক্ষমা' : 'Protection';
+      case 'health_daily':
+        return isBn ? 'স্বাস্থ্য ও দৈনন্দিন' : 'Health & Daily';
       default:
         return key;
     }
@@ -446,6 +448,43 @@ class AppStrings {
   String get monthlyTimetableSub => isBn ? 'পূর্ণ মাসের তালিকা ও এক্সপোর্ট' : 'Full month table & export';
   String get exportCsv => isBn ? 'এক্সপোর্ট' : 'Export';
   String get exportedCopied => isBn ? 'মাসিক সময়সূচি কপি হয়েছে' : 'Monthly timetable copied to clipboard';
+
+  // Share as Image Card
+  String get shareCard => isBn ? 'কার্ড শেয়ার' : 'Share Card';
+  String get shareImage => isBn ? 'ছবি শেয়ার করুন' : 'Share Image';
+  String get shareCardTitle => isBn ? 'শেয়ার প্রিভিউ' : 'Share Preview';
+  String get shareFailed => isBn ? 'শেয়ার করা যায়নি — টেক্সট কপি হয়েছে' : 'Could not share image — text copied';
+
+  // Asma-ul-Husna (99 Names)
+  String get asmaTitle => isBn ? 'আসমাউল হুসনা' : '99 Names of Allah';
+  String get asmaSub => isBn ? 'আল্লাহর ৯৯টি গুণবাচক নাম ও অর্থ' : 'Arabic names with meanings';
+  String get searchNames => isBn ? 'নাম বা অর্থ খুঁজুন...' : 'Search name or meaning...';
+
+  // Jumu'ah Checklist
+  String get jumuahChecklistTitle => isBn ? 'জুমার সুন্নাহ চেকলিস্ট' : 'Jumu\'ah Sunnah Checklist';
+  String get jumuahGhusl => isBn ? 'গোসল ও পবিত্রতা অর্জন' : 'Take Ghusl & freshen up';
+  String get jumuahKahf => isBn ? 'সূরা আল-কাহফ তিলাওয়াত' : 'Recite Surah Al-Kahf';
+  String get jumuahDurood => isBn ? 'বেশি বেশি দরুদ শরিফ পাঠ' : 'Send abundant Durood Sharif';
+  String get jumuahEarly => isBn ? 'আগেভাগে মসজিদে যাওয়া' : 'Arrive early to the mosque';
+  String get jumuahMiswak => isBn ? 'সুগন্ধি ও মিসওয়াক ব্যবহার' : 'Use miswak & perfume (Attar)';
+
+  // Surah Reader
+  String get surahReader => isBn ? 'সূরা পাঠক' : 'Essential Surahs';
+  String get surahReaderSub => isBn ? 'কাহফ, ইয়াসিন ও মুলক (বাংলা ও ইংরেজি)' : 'Al-Kahf, Yaseen & Al-Mulk';
+  String get ayatLabel => isBn ? 'আয়াত' : 'Ayat';
+
+  // Quran Khatam / Daily Goal
+  String get quranGoalTitle => isBn ? 'কুরআন তিলাওয়াত লক্ষ্য' : 'Quran Reading Goal';
+  String get quranGoalSub => isBn ? 'দৈনিক পৃষ্ঠা ও খতম অগ্রগতি' : 'Daily pages & Khatam progress';
+  String get totalPagesRead => isBn ? 'মোট পড়া হয়েছে' : 'Total Pages Read';
+  String get dailyGoalLabel => isBn ? 'দৈনিক লক্ষ্য (পৃষ্ঠা)' : 'Daily Goal (pages)';
+  String get todayProgressLabel => isBn ? 'আজকের অগ্রগতি' : 'Today\'s Progress';
+  String get juzLabel => isBn ? 'পারা' : 'Juz';
+  String get pagesLabel => isBn ? 'পৃষ্ঠা' : 'pages';
+  String get addOnePage => isBn ? '+১ পৃষ্ঠা' : '+1 page';
+  String get addFourPages => isBn ? '+৪ পৃষ্ঠা' : '+4 pages';
+  String get goalComplete => isBn ? 'মাশাআল্লাহ! আজকের লক্ষ্য পূর্ণ' : 'MashaAllah! Today\'s goal done';
+  String get markGoalReset => isBn ? 'অগ্রগতি রিসেট' : 'Reset progress';
 
   String get sectionAbout => isBn ? 'পরিচিতি' : 'ABOUT';
   String get developerLabel => isBn ? 'ডেভেলপার' : 'Developer';
