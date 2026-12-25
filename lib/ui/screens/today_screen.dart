@@ -245,6 +245,7 @@ class TodayScreen extends StatelessWidget {
                   SizedBox(
                     width: double.infinity,
                     child: SegmentedButton<JamatMode>(
+                      showSelectedIcon: false,
                       segments: [
                         ButtonSegment(
                           value: JamatMode.offset,

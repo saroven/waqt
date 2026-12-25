@@ -260,9 +260,18 @@ void main() {
     // Switch back to English and navigate tabs
     await tester.tap(find.text('EN'));
     await tester.pump();
+    await tester.tap(find.text('Duas'));
+    await tester.pump();
+    expect(find.text('Translit'), findsOneWidget);
+
     await tester.tap(find.text('Tools'));
     await tester.pump();
     expect(find.text('Qibla Compass'), findsOneWidget);
     expect(find.text('Haptic Tasbih'), findsOneWidget);
+
+    await tester.tap(find.text('Settings & Reliability'));
+    await tester.pumpAndSettle();
+    expect(find.text('Send Test Alert'), findsOneWidget);
+    expect(find.textContaining('AMOLED'), findsNothing);
   });
 }

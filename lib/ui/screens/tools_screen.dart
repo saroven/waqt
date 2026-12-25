@@ -34,61 +34,121 @@ class ToolsScreen extends StatelessWidget {
               ),
             ),
           ),
-          _ToolTile(
-            icon: Icons.explore_rounded,
-            accent: primary,
-            title: s.qiblaCompass,
-            subtitle:
-                '${s.qiblaSubtitle} • ${s.formatDigits(state.schedule.qiblaBearing.toStringAsFixed(1))}°',
-            muted: muted,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => QiblaScreen(state: state),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          _ToolTile(
-            icon: Icons.touch_app_rounded,
-            accent: gold,
-            title: s.tasbihCounter,
-            subtitle:
-                '${s.tasbihSubtitle} • ${s.formatDigits('${state.tasbihCount}')}',
-            muted: muted,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => ListenableBuilder(
-                  listenable: state,
-                  builder: (_, _) => TasbihScreen(state: state),
+          Row(
+            children: [
+              Expanded(
+                child: _QuickToolCard(
+                  icon: Icons.explore_rounded,
+                  accent: primary,
+                  title: s.qiblaCompass,
+                  value:
+                      '${s.formatDigits(state.schedule.qiblaBearing.toStringAsFixed(1))}°',
+                  muted: muted,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => QiblaScreen(state: state),
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          _ToolTile(
-            icon: Icons.tune_rounded,
-            accent: primary,
-            title: s.settings,
-            subtitle: s.settingsSubtitle,
-            muted: muted,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => SettingsScreen(state: state),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _QuickToolCard(
+                  icon: Icons.touch_app_rounded,
+                  accent: gold,
+                  title: s.tasbihCounter,
+                  value: s.formatDigits('${state.tasbihCount}'),
+                  muted: muted,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ListenableBuilder(
+                        listenable: state,
+                        builder: (_, _) => TasbihScreen(state: state),
+                      ),
+                    ),
+                  ),
+                ),
               ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 6,
+                  ),
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: primary.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(Icons.tune_rounded, color: primary, size: 20),
+                  ),
+                  title: Text(
+                    s.settings,
+                    style: const TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  subtitle: Text(
+                    s.settingsSubtitle,
+                    style: TextStyle(fontSize: 12, color: muted),
+                  ),
+                  trailing: Icon(Icons.chevron_right_rounded, color: muted),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => SettingsScreen(state: state),
+                    ),
+                  ),
+                ),
+                const Divider(),
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
+                  leading: Icon(
+                    state.hasNotificationPermission
+                        ? Icons.notifications_active_outlined
+                        : Icons.notifications_off_outlined,
+                    color: state.hasNotificationPermission ? primary : gold,
+                  ),
+                  title: Text(
+                    s.scheduledAlertsCount(state.scheduledNotificationsCount),
+                    style: const TextStyle(fontSize: 13.5),
+                  ),
+                  subtitle: Text(
+                    state.canScheduleExactAlarms
+                        ? s.exactAlarmsActive
+                        : s.exactAlarmsInexact,
+                    style: TextStyle(fontSize: 11.5, color: muted),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 16),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  Icon(Icons.verified_user_outlined, color: primary, size: 22),
+                  Icon(Icons.verified_user_outlined, color: primary, size: 20),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       s.privacyNote,
-                      style: TextStyle(fontSize: 12.5, color: muted, height: 1.4),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: muted,
+                        height: 1.4,
+                      ),
                     ),
                   ),
                 ],
@@ -101,19 +161,19 @@ class ToolsScreen extends StatelessWidget {
   }
 }
 
-class _ToolTile extends StatelessWidget {
+class _QuickToolCard extends StatelessWidget {
   final IconData icon;
   final Color accent;
   final String title;
-  final String subtitle;
+  final String value;
   final Color muted;
   final VoidCallback onTap;
 
-  const _ToolTile({
+  const _QuickToolCard({
     required this.icon,
     required this.accent,
     required this.title,
-    required this.subtitle,
+    required this.value,
     required this.muted,
     required this.onTap,
   });
@@ -125,39 +185,48 @@ class _ToolTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Row(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(icon, color: accent, size: 24),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Icon(icon, color: accent, size: 20),
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: accent,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: TextStyle(fontSize: 12.5, color: muted),
-                    ),
-                  ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: muted),
             ],
           ),
         ),

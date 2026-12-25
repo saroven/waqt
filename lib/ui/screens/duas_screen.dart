@@ -29,6 +29,7 @@ class _DuasScreenState extends State<DuasScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _selectedCategory = 'all';
   String _query = '';
+  bool _showTransliteration = true;
   final Map<String, int> _recitedCounts = {};
 
   @override
@@ -82,7 +83,7 @@ class _DuasScreenState extends State<DuasScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 16, 10),
+            padding: const EdgeInsets.fromLTRB(20, 14, 14, 10),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -95,6 +96,18 @@ class _DuasScreenState extends State<DuasScreen> {
                 ),
                 Row(
                   children: [
+                    FilterChip(
+                      label: Text(
+                        s.showTranslit,
+                        style: const TextStyle(fontSize: 11.5),
+                      ),
+                      selected: _showTransliteration,
+                      showCheckmark: false,
+                      visualDensity: VisualDensity.compact,
+                      onSelected: (v) =>
+                          setState(() => _showTransliteration = v),
+                    ),
+                    const SizedBox(width: 4),
                     IconButton(
                       visualDensity: VisualDensity.compact,
                       tooltip: '${s.arabicSize} -',
@@ -285,17 +298,19 @@ class _DuasScreenState extends State<DuasScreen> {
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
-                              const SizedBox(height: 12),
-                              Text(
-                                dua.transliteration,
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontStyle: FontStyle.italic,
-                                  color: muted,
-                                  height: 1.45,
+                              if (_showTransliteration) ...[
+                                const SizedBox(height: 12),
+                                Text(
+                                  dua.transliteration,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontStyle: FontStyle.italic,
+                                    color: muted,
+                                    height: 1.45,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 8),
+                              ],
+                              const SizedBox(height: 10),
                               Text(
                                 dua.meaning(s.isBn),
                                 style: const TextStyle(

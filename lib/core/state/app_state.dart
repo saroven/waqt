@@ -40,6 +40,12 @@ class AppState extends ChangeNotifier {
   bool _hasNotificationPermission = true;
   bool get hasNotificationPermission => _hasNotificationPermission;
 
+  bool _canScheduleExactAlarms = true;
+  bool get canScheduleExactAlarms => _canScheduleExactAlarms;
+
+  int _scheduledNotificationsCount = 0;
+  int get scheduledNotificationsCount => _scheduledNotificationsCount;
+
   bool _permissionBannerDismissed = false;
   bool get showNotificationBanner =>
       !_hasNotificationPermission &&
@@ -174,7 +180,7 @@ class AppState extends ChangeNotifier {
         (l) => l.id == savedLocId,
         orElse: () => LocationEntry.defaultDhaka,
       );
-      unawaited(refreshNotificationPermission());
+      unawaited(_initNotificationsOnLaunch());
     }
 
     _recomputeSchedule();
@@ -185,6 +191,19 @@ class AppState extends ChangeNotifier {
     if (_tickerEnabled && _inForeground) {
       _startTicker();
     }
+  }
+
+  Future<void> _initNotificationsOnLaunch() async {
+    final askedBefore = _prefs?.getBool('asked_notif_perm') ?? false;
+    if (!askedBefore) {
+      await _prefs?.setBool('asked_notif_perm', true);
+      final granted = await AzanScheduler.instance.checkPermission();
+      if (!granted) {
+        await AzanScheduler.instance.requestPermissions();
+      }
+    }
+    await refreshNotificationPermission();
+    await _syncNotifications();
   }
 
   void _startTicker() {
@@ -211,6 +230,7 @@ class AppState extends ChangeNotifier {
         if (_schedule.currentPrayerType != prevCurrent ||
             _schedule.nextPrayerType != prevNext) {
           unawaited(_syncHomeWidget());
+          unawaited(_syncNotifications());
         }
       }
     });
@@ -232,6 +252,7 @@ class AppState extends ChangeNotifier {
       if (_schedule.currentPrayerType != prevCurrent ||
           _schedule.nextPrayerType != prevNext) {
         unawaited(_syncHomeWidget());
+        unawaited(_syncNotifications());
       }
       if (_tickerEnabled) {
         _startTicker();
@@ -240,10 +261,22 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> refreshNotificationPermission() async {
+    final prevGranted = _hasNotificationPermission;
+    final prevExact = _canScheduleExactAlarms;
     final granted = await AzanScheduler.instance.checkPermission();
-    if (_hasNotificationPermission != granted) {
+    final exact = await AzanScheduler.instance.canScheduleExactAlarms();
+    final count = await AzanScheduler.instance.pendingCount();
+
+    if (_hasNotificationPermission != granted ||
+        _canScheduleExactAlarms != exact ||
+        _scheduledNotificationsCount != count) {
       _hasNotificationPermission = granted;
+      _canScheduleExactAlarms = exact;
+      _scheduledNotificationsCount = count;
       notifyListeners();
+    }
+    if ((!prevGranted && granted) || (!prevExact && exact)) {
+      await _syncNotifications();
     }
   }
 
@@ -363,7 +396,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _syncNotifications() async {
-    await AzanScheduler.instance.rescheduleWeek(
+    final count = await AzanScheduler.instance.rescheduleWeek(
       engine: engine,
       location: _location,
       method: _calcMethod,
@@ -377,6 +410,10 @@ class AppState extends ChangeNotifier {
       preJamatMinutes: _preJamatMinutes,
       sehriIftarAlerts: _sehriIftarAlerts,
     );
+    if (_scheduledNotificationsCount != count) {
+      _scheduledNotificationsCount = count;
+      notifyListeners();
+    }
   }
 
   Future<void> _syncHomeWidget() async {
@@ -573,10 +610,25 @@ class AppState extends ChangeNotifier {
     _hasNotificationPermission = granted;
     _permissionBannerDismissed = false;
     notifyListeners();
-    if (granted) {
-      await _syncNotifications();
-    }
+    await _syncNotifications();
     return granted;
+  }
+
+  Future<bool> requestExactAlarmPermission() async {
+    final exact = await AzanScheduler.instance.requestExactAlarmPermission();
+    _canScheduleExactAlarms = exact;
+    notifyListeners();
+    await _syncNotifications();
+    return exact;
+  }
+
+  Future<bool> sendTestNotification() async {
+    final ok = await AzanScheduler.instance.sendTestNotification(
+      language: _language,
+      soundMode: _soundMode,
+    );
+    await refreshNotificationPermission();
+    return ok;
   }
 
   Future<bool> incrementTasbih() async {

@@ -11,7 +11,7 @@ class WaqtColors {
   static const Color lightText = Color(0xFF16201C);
   static const Color lightTextMuted = Color(0xFF5D6B65);
 
-  // AMOLED Dark — True Black & Luminous Emerald
+  // Dark — Deep Black & Luminous Emerald
   static const Color darkBg = Color(0xFF000000);
   static const Color darkSurface = Color(0xFF0D1412);
   static const Color darkBorder = Color(0xFF1B2723);
@@ -29,6 +29,8 @@ class WaqtTheme {
       onPrimary: Colors.white,
       secondary: WaqtColors.lightGold,
       onSecondary: Colors.white,
+      secondaryContainer: WaqtColors.lightPrimarySoft,
+      onSecondaryContainer: WaqtColors.lightPrimary,
       surface: WaqtColors.lightSurface,
       onSurface: WaqtColors.lightText,
       outline: WaqtColors.lightBorder,
@@ -53,6 +55,15 @@ class WaqtTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
           side: const BorderSide(color: WaqtColors.lightBorder),
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          selectedBackgroundColor: WaqtColors.lightPrimarySoft,
+          selectedForegroundColor: WaqtColors.lightPrimary,
+          foregroundColor: WaqtColors.lightTextMuted,
+          side: const BorderSide(color: WaqtColors.lightBorder),
+          visualDensity: VisualDensity.compact,
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -82,6 +93,8 @@ class WaqtTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
+        backgroundColor: WaqtColors.lightText,
+        contentTextStyle: const TextStyle(color: Colors.white),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
@@ -93,6 +106,8 @@ class WaqtTheme {
       onPrimary: Color(0xFF00211A),
       secondary: WaqtColors.darkGold,
       onSecondary: Color(0xFF241800),
+      secondaryContainer: WaqtColors.darkPrimarySoft,
+      onSecondaryContainer: WaqtColors.darkPrimary,
       surface: WaqtColors.darkSurface,
       onSurface: WaqtColors.darkText,
       outline: WaqtColors.darkBorder,
@@ -119,8 +134,17 @@ class WaqtTheme {
           side: const BorderSide(color: WaqtColors.darkBorder),
         ),
       ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          selectedBackgroundColor: WaqtColors.darkPrimarySoft,
+          selectedForegroundColor: WaqtColors.darkPrimary,
+          foregroundColor: WaqtColors.darkTextMuted,
+          side: const BorderSide(color: WaqtColors.darkBorder),
+          visualDensity: VisualDensity.compact,
+        ),
+      ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: Color(0xFF060A09),
+        backgroundColor: const Color(0xFF060A09),
         elevation: 0,
         indicatorColor: WaqtColors.darkPrimarySoft,
         height: 68,
@@ -146,7 +170,12 @@ class WaqtTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: const Color(0xFF16231E),
+        contentTextStyle: const TextStyle(color: WaqtColors.darkText),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: WaqtColors.darkBorder),
+        ),
       ),
     );
   }

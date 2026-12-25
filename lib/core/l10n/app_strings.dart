@@ -98,7 +98,7 @@ class AppStrings {
   String themeLabel(AppThemePreference pref) {
     return switch (pref) {
       AppThemePreference.system => isBn ? 'থিম: সিস্টেম' : 'Theme: System',
-      AppThemePreference.amoled => isBn ? 'থিম: AMOLED ডার্ক' : 'Theme: AMOLED Dark',
+      AppThemePreference.amoled => isBn ? 'থিম: ডার্ক' : 'Theme: Dark',
       AppThemePreference.light => isBn ? 'থিম: লাইট' : 'Theme: Light',
     };
   }
@@ -193,7 +193,11 @@ class AppStrings {
   String get theme => isBn ? 'থিম' : 'Theme';
   String get themeSystem => isBn ? 'সিস্টেম' : 'System';
   String get themeLight => isBn ? 'লাইট' : 'Light';
-  String get themeAmoled => isBn ? 'AMOLED ডার্ক' : 'AMOLED Dark';
+  String get themeAmoled => isBn ? 'ডার্ক' : 'Dark';
+  String get sectionPrayer => isBn ? 'নামাজ ও অবস্থান' : 'PRAYER & LOCATION';
+  String get sectionReminders => isBn ? 'রিমাইন্ডার ও সাউন্ড' : 'REMINDERS & SOUND';
+  String get sectionAppearance => isBn ? 'ভাষা ও থিম' : 'APPEARANCE';
+  String get sectionReliability => isBn ? 'অ্যালার্ট নির্ভরযোগ্যতা' : 'RELIABILITY';
   String get fixDelayedAzan => isBn ? 'দেরিতে আজান আসার সমাধান' : 'Fix Delayed Azan Alerts';
   String get fixDelayedAzanDesc => isBn
       ? 'Xiaomi, Realme, Oppo বা Samsung ফোনে ব্যাটারি সেভার আজান নোটিফিকেশন আটকে দিতে পারে।'
@@ -219,6 +223,17 @@ class AppStrings {
       ? 'সেহরি শেষের ১৫ মিনিট আগে এবং ইফতারের সময় রিমাইন্ডার'
       : '15 min before Sehri ends & at Iftar time';
   String get showBanglaDate => isBn ? 'বাংলা তারিখ দেখান' : 'Show Bangla Date';
+  String get sendTestNotification => isBn ? 'টেস্ট নোটিফিকেশন' : 'Send Test Alert';
+  String get testNotificationSent => isBn ? 'টেস্ট নোটিফিকেশন পাঠানো হয়েছে' : 'Test notification sent';
+  String get allowExactAlarms => isBn ? 'সঠিক সময়ের এলার্ম চালু করুন' : 'Allow Exact Alarms';
+  String get exactAlarmsActive => isBn ? 'সঠিক সময়ের এলার্ম চালু' : 'Exact alarms active';
+  String get exactAlarmsInexact => isBn
+      ? 'সঠিক এলার্ম বন্ধ — আনুমানিক সময়ে সতর্কতা আসতে পারে'
+      : 'Exact alarms off — alerts may be delayed';
+  String scheduledAlertsCount(int count) => isBn
+      ? 'নির্ধারিত অ্যালার্ট: ${formatDigits('$count')} টি (৭ দিন)'
+      : 'Scheduled: $count alerts (7 days)';
+  String get showTranslit => isBn ? 'উচ্চারণ' : 'Translit';
 
   String methodLabel(WaqtCalcMethod method) {
     switch (method) {
@@ -347,7 +362,7 @@ class AppStrings {
     return '$dName, ${formatDigits('${dt.day}')} $mName ${formatDigits('${dt.year}')}';
   }
 
-  String get aboutVersion => isBn ? 'সংস্করণ ০.৪.০ (অফলাইন-ফার্স্ট)' : 'Version 0.4.0 (Offline-First)';
+  String get aboutVersion => isBn ? 'সংস্করণ ০.৪.১ (অফলাইন-ফার্স্ট)' : 'Version 0.4.1 (Offline-First)';
   String get privacyNote => isBn
       ? 'কোনো অ্যাকাউন্ট নেই। কোনো বিজ্ঞাপন নেই। সব ডেটা আপনার ফোনেই থাকে।'
       : 'No account. No ads. All data stays on your device.';

@@ -64,10 +64,11 @@ jobs:
         if: always()
         run: rm -f android/app/waqt-release.jks android/key.properties
 
-      - name: Verify APK signing certificate
+      - name: Verify APK signing certificate & bundled raw sound
         run: |
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
           "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          unzip -l build/app/outputs/flutter-apk/app-arm64-v8a-release.apk | grep -q 'azan_chime'
 
       - name: Upload APKs as workflow artifact
         uses: actions/upload-artifact@v4
