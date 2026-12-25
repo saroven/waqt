@@ -28,9 +28,23 @@ class AppState extends ChangeNotifier {
 
   SharedPreferences? _prefs;
   Timer? _ticker;
+  bool _tickerEnabled = false;
+  bool _inForeground = true;
+
+  /// Emits once per second while foregrounded so only countdown widgets repaint.
+  final ValueNotifier<DateTime> clockTick = ValueNotifier<DateTime>(DateTime.now());
 
   bool _isReady = false;
   bool get isReady => _isReady;
+
+  bool _hasNotificationPermission = true;
+  bool get hasNotificationPermission => _hasNotificationPermission;
+
+  bool _permissionBannerDismissed = false;
+  bool get showNotificationBanner =>
+      !_hasNotificationPermission &&
+      !_permissionBannerDismissed &&
+      _reminderToggles.values.any((enabled) => enabled);
 
   List<LocationEntry> _locations = const [LocationEntry.defaultDhaka];
   List<LocationEntry> get locations => _locations;
@@ -106,14 +120,18 @@ class AppState extends ChangeNotifier {
 
   BanglaDate get banglaDate => BanglaDate.fromGregorian(_schedule.date);
 
+  DateTime get currentLocationNow => engine.locationNow(_location, clockTick.value);
+
+  bool get isMakruhNow => _schedule.makruh.isMakruhAt(currentLocationNow);
+
   Duration get timeToNextPrayer {
-    final locNow = engine.locationNow(_location, _now);
+    final locNow = engine.locationNow(_location, clockTick.value);
     final diff = _schedule.nextPrayerTime.difference(locNow);
     return diff.isNegative ? Duration.zero : diff;
   }
 
   Duration get timeToCurrentPrayerEnd {
-    final locNow = engine.locationNow(_location, _now);
+    final locNow = engine.locationNow(_location, clockTick.value);
     final endTime = _schedule.currentPrayerType == PrayerType.fajr
         ? _schedule.sunrise
         : _schedule.nextPrayerTime;
@@ -128,17 +146,16 @@ class AppState extends ChangeNotifier {
     final currentItem =
         _schedule.prayers.firstWhere((p) => p.type == currentType);
     final start = currentItem.startTime;
-    final end = currentType == PrayerType.fajr
-        ? _schedule.sunrise
-        : _schedule.nextPrayerTime;
+    final end = currentItem.endTime;
     final totalMs = end.difference(start).inMilliseconds;
     if (totalMs <= 0) return null;
-    final locNow = engine.locationNow(_location, _now);
+    final locNow = engine.locationNow(_location, clockTick.value);
     final elapsedMs = locNow.difference(start).inMilliseconds;
     return (elapsedMs / totalMs).clamp(0.0, 1.0);
   }
 
   Future<void> init({bool startTicker = true, bool loadAssets = true}) async {
+    _tickerEnabled = startTicker;
     _recomputeSchedule();
 
     _prefs = await SharedPreferences.getInstance();
@@ -157,6 +174,7 @@ class AppState extends ChangeNotifier {
         (l) => l.id == savedLocId,
         orElse: () => LocationEntry.defaultDhaka,
       );
+      unawaited(refreshNotificationPermission());
     }
 
     _recomputeSchedule();
@@ -164,19 +182,74 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     unawaited(_syncHomeWidget());
 
-    if (startTicker) {
-      _ticker?.cancel();
-      _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-        final prevMinute = _now.minute;
-        _now = DateTime.now();
-        final locNow = engine.locationNow(_location, _now);
-        if (_now.minute != prevMinute ||
-            !locNow.isBefore(_schedule.nextPrayerTime)) {
-          _recomputeSchedule();
-        }
-        notifyListeners();
-      });
+    if (_tickerEnabled && _inForeground) {
+      _startTicker();
     }
+  }
+
+  void _startTicker() {
+    _ticker?.cancel();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      final prevCurrent = _schedule.currentPrayerType;
+      final prevNext = _schedule.nextPrayerType;
+      final prevMakruh = _schedule.makruh.isMakruhAt(
+        engine.locationNow(_location, _now),
+      );
+      final now = DateTime.now();
+      _now = now;
+      clockTick.value = now;
+
+      final locNow = engine.locationNow(_location, now);
+      final nowMakruh = _schedule.makruh.isMakruhAt(locNow);
+
+      // Only trigger full tree rebuild on Waqt transitions or Makruh state changes.
+      if (!locNow.isBefore(_schedule.nextPrayerTime) ||
+          (prevCurrent == PrayerType.fajr && !locNow.isBefore(_schedule.sunrise)) ||
+          prevMakruh != nowMakruh) {
+        _recomputeSchedule();
+        notifyListeners();
+        if (_schedule.currentPrayerType != prevCurrent ||
+            _schedule.nextPrayerType != prevNext) {
+          unawaited(_syncHomeWidget());
+        }
+      }
+    });
+  }
+
+  void setAppForeground(bool inForeground) {
+    if (_inForeground == inForeground) return;
+    _inForeground = inForeground;
+    if (!inForeground) {
+      _ticker?.cancel();
+      _ticker = null;
+    } else {
+      final prevCurrent = _schedule.currentPrayerType;
+      final prevNext = _schedule.nextPrayerType;
+      _recomputeSchedule();
+      clockTick.value = _now;
+      notifyListeners();
+      unawaited(refreshNotificationPermission());
+      if (_schedule.currentPrayerType != prevCurrent ||
+          _schedule.nextPrayerType != prevNext) {
+        unawaited(_syncHomeWidget());
+      }
+      if (_tickerEnabled) {
+        _startTicker();
+      }
+    }
+  }
+
+  Future<void> refreshNotificationPermission() async {
+    final granted = await AzanScheduler.instance.checkPermission();
+    if (_hasNotificationPermission != granted) {
+      _hasNotificationPermission = granted;
+      notifyListeners();
+    }
+  }
+
+  void dismissNotificationBanner() {
+    _permissionBannerDismissed = true;
+    notifyListeners();
   }
 
   void _loadPrefs() {
@@ -234,7 +307,6 @@ class AppState extends ChangeNotifier {
           fixedMinute: p.getInt('jamat_fm_${prayer.name}') ?? 30,
         );
       } else {
-        // Migrate v0.1.0 integer offset if present
         final legacyKey = 'jamat_${prayer.name}';
         if (p.containsKey(legacyKey)) {
           final val = p.getInt(legacyKey);
@@ -277,6 +349,7 @@ class AppState extends ChangeNotifier {
 
   void _recomputeSchedule() {
     _now = DateTime.now();
+    clockTick.value = _now;
     _schedule = engine.computeSchedule(
       location: _location,
       now: _now,
@@ -320,9 +393,9 @@ class AppState extends ChangeNotifier {
         hasCurrent ? currentItem.type : sch.nextPrayerType,
         isFriday: isFriday,
       );
-      final mainTime = s.formatTime(
-        hasCurrent ? currentItem.startTime : sch.nextPrayerTime,
-      );
+      final mainTimeRange = hasCurrent
+          ? s.formatTimeRange(currentItem.startTime, currentItem.endTime)
+          : s.formatTime(sch.nextPrayerTime);
       final jamatDt = hasCurrent
           ? (currentItem.jamatTime ?? sch.nextJamatTime)
           : sch.nextJamatTime;
@@ -336,7 +409,7 @@ class AppState extends ChangeNotifier {
         'hijri': s.formatHijri(sch.hijriDay, sch.hijriMonth, sch.hijriYear),
         'label': hasCurrent ? s.currentWaqt : s.nextPrayer,
         'prayer': mainPrayer,
-        'time': mainTime,
+        'time': mainTimeRange,
         'jamat': jamatText,
         'nextLine': nextLine,
       });
@@ -364,13 +437,14 @@ class AppState extends ChangeNotifier {
     await _prefs?.setInt('theme_pref', pref.index);
   }
 
-  Future<void> cycleTheme() {
+  Future<AppThemePreference> cycleTheme() async {
     final next = switch (_themePreference) {
       AppThemePreference.system => AppThemePreference.amoled,
       AppThemePreference.amoled => AppThemePreference.light,
       AppThemePreference.light => AppThemePreference.system,
     };
-    return setThemePreference(next);
+    await setThemePreference(next);
+    return next;
   }
 
   Future<void> setLocation(LocationEntry loc) async {
@@ -496,6 +570,9 @@ class AppState extends ChangeNotifier {
 
   Future<bool> requestNotificationPermissions() async {
     final granted = await AzanScheduler.instance.requestPermissions();
+    _hasNotificationPermission = granted;
+    _permissionBannerDismissed = false;
+    notifyListeners();
     if (granted) {
       await _syncNotifications();
     }
@@ -531,6 +608,7 @@ class AppState extends ChangeNotifier {
   @override
   void dispose() {
     _ticker?.cancel();
+    clockTick.dispose();
     super.dispose();
   }
 }

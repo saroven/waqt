@@ -50,6 +50,27 @@ class PrayerTimeEngine {
     return baseUtc.add(offset);
   }
 
+  /// Validates whether a resolved Jam'at time falls within the Waqt's [startTime, endTime) window.
+  JamatValidationError? validateJamat(PrayerItem item, JamatConfig config) {
+    if (config.mode != JamatMode.fixed) return null;
+    final resolved = config.resolve(item.startTime);
+    if (resolved == null) return null;
+    // Handle Isha crossing midnight (e.g., fixed time set at 12:30 AM next day).
+    var adjusted = resolved;
+    if (item.type == PrayerType.isha &&
+        adjusted.isBefore(item.startTime) &&
+        adjusted.hour < 6) {
+      adjusted = adjusted.add(const Duration(days: 1));
+    }
+    if (adjusted.isBefore(item.startTime)) {
+      return JamatValidationError.beforeStart;
+    }
+    if (!adjusted.isBefore(item.endTime)) {
+      return JamatValidationError.afterEnd;
+    }
+    return null;
+  }
+
   DateTime? _resolveJamat({
     required PrayerType type,
     required DateTime startTime,
@@ -106,6 +127,36 @@ class PrayerTimeEngine {
       PrayerType.isha: times.isha,
     };
 
+    final endMap = <PrayerType, DateTime>{
+      PrayerType.fajr: times.sunrise,
+      PrayerType.dhuhr: times.asr,
+      PrayerType.asr: times.maghrib,
+      PrayerType.maghrib: times.isha,
+      PrayerType.isha: tomorrowTimes.fajr,
+    };
+
+    // Duha starts ~15 minutes after sunrise.
+    // Night spans from Maghrib to next day's Fajr.
+    final duhaStart = times.sunrise.add(const Duration(minutes: 15));
+    final nightDuration = tomorrowTimes.fajr.difference(times.maghrib);
+    final islamicMidnight = times.maghrib.add(
+      Duration(seconds: nightDuration.inSeconds ~/ 2),
+    );
+    final tahajjudTime = times.maghrib.add(
+      Duration(seconds: (nightDuration.inSeconds * 2) ~/ 3),
+    );
+
+    // Makruh (forbidden) prayer windows:
+    // 1. Sunrise to +15m, 2. Zawal (~6m before Dhuhr), 3. Sunset (~15m before Maghrib).
+    final makruh = MakruhWindow(
+      sunriseStart: times.sunrise,
+      sunriseEnd: times.sunrise.add(const Duration(minutes: 15)),
+      zawalStart: times.dhuhr.subtract(const Duration(minutes: 6)),
+      zawalEnd: times.dhuhr,
+      sunsetStart: times.maghrib.subtract(const Duration(minutes: 15)),
+      sunsetEnd: times.maghrib,
+    );
+
     PrayerType? currentType;
     PrayerType nextType = PrayerType.fajr;
     DateTime nextTime = tomorrowTimes.fajr;
@@ -151,6 +202,7 @@ class PrayerTimeEngine {
 
     final prayers = ordered.map((type) {
       final start = startMap[type]!;
+      final end = endMap[type]!;
       final jamat = _resolveJamat(
         type: type,
         startTime: start,
@@ -158,33 +210,41 @@ class PrayerTimeEngine {
         jamatConfigs: jamatConfigs,
         fridayJumuahConfig: fridayJumuahConfig,
       );
+
+      final (DateTime? mStart, DateTime? mEnd, MakruhRelation mRel) =
+          switch (type) {
+        PrayerType.fajr => (
+            makruh.sunriseStart,
+            makruh.sunriseEnd,
+            MakruhRelation.afterEnd,
+          ),
+        PrayerType.dhuhr => (
+            makruh.zawalStart,
+            makruh.zawalEnd,
+            MakruhRelation.beforeStart,
+          ),
+        PrayerType.asr => (
+            makruh.sunsetStart,
+            makruh.sunsetEnd,
+            MakruhRelation.beforeEnd,
+          ),
+        _ => (null, null, MakruhRelation.none),
+      };
+
       return PrayerItem(
         type: type,
         startTime: start,
+        endTime: end,
         jamatTime: jamat,
+        makruhStart: mStart,
+        makruhEnd: mEnd,
+        makruhRelation: mRel,
+        recommendedEnd: type == PrayerType.isha ? islamicMidnight : null,
         isCurrent: currentType == type,
         isNext: nextType == type && locNow.isBefore(start),
         reminderEnabled: reminderToggles[type] ?? true,
       );
     }).toList(growable: false);
-
-    // Duha starts ~15 minutes after sunrise; Tahajjud is last third of the night.
-    final duhaStart = times.sunrise.add(const Duration(minutes: 15));
-    final nightDuration = tomorrowTimes.fajr.difference(times.maghrib);
-    final tahajjudTime = times.maghrib.add(
-      Duration(seconds: (nightDuration.inSeconds * 2) ~/ 3),
-    );
-
-    // Makruh (forbidden) prayer windows:
-    // 1. Sunrise to +15m, 2. Zawal (~6m before Dhuhr), 3. Sunset (~15m before Maghrib).
-    final makruh = MakruhWindow(
-      sunriseStart: times.sunrise,
-      sunriseEnd: times.sunrise.add(const Duration(minutes: 15)),
-      zawalStart: times.dhuhr.subtract(const Duration(minutes: 6)),
-      zawalEnd: times.dhuhr,
-      sunsetStart: times.maghrib.subtract(const Duration(minutes: 15)),
-      sunsetEnd: times.maghrib,
-    );
 
     final hijriSourceDate = locNow.add(Duration(days: hijriOffsetDays));
     final hijri = HijriCalendar.fromDate(hijriSourceDate);
@@ -194,6 +254,7 @@ class PrayerTimeEngine {
       prayers: prayers,
       sunrise: times.sunrise,
       duhaStart: duhaStart,
+      islamicMidnight: islamicMidnight,
       tahajjudTime: tahajjudTime,
       sehriEnds: times.fajr,
       iftar: times.maghrib,

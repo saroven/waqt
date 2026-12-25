@@ -43,6 +43,18 @@ enum NotificationSoundMode {
   azanChime,
 }
 
+enum MakruhRelation {
+  none,
+  beforeStart,
+  beforeEnd,
+  afterEnd,
+}
+
+enum JamatValidationError {
+  beforeStart,
+  afterEnd,
+}
+
 class JamatConfig {
   final JamatMode mode;
   final int offsetMinutes;
@@ -101,7 +113,12 @@ class MakruhWindow {
 class PrayerItem {
   final PrayerType type;
   final DateTime startTime;
+  final DateTime endTime;
   final DateTime? jamatTime;
+  final DateTime? makruhStart;
+  final DateTime? makruhEnd;
+  final MakruhRelation makruhRelation;
+  final DateTime? recommendedEnd; // Used for Isha (Islamic midnight)
   final bool isCurrent;
   final bool isNext;
   final bool reminderEnabled;
@@ -109,11 +126,21 @@ class PrayerItem {
   const PrayerItem({
     required this.type,
     required this.startTime,
+    required this.endTime,
     required this.jamatTime,
+    this.makruhStart,
+    this.makruhEnd,
+    this.makruhRelation = MakruhRelation.none,
+    this.recommendedEnd,
     required this.isCurrent,
     required this.isNext,
     required this.reminderEnabled,
   });
+
+  bool get hasMakruh =>
+      makruhRelation != MakruhRelation.none &&
+      makruhStart != null &&
+      makruhEnd != null;
 }
 
 class DailyPrayerSchedule {
@@ -121,6 +148,7 @@ class DailyPrayerSchedule {
   final List<PrayerItem> prayers;
   final DateTime sunrise;
   final DateTime duhaStart;
+  final DateTime islamicMidnight;
   final DateTime tahajjudTime;
   final DateTime sehriEnds;
   final DateTime iftar;
@@ -139,6 +167,7 @@ class DailyPrayerSchedule {
     required this.prayers,
     required this.sunrise,
     required this.duhaStart,
+    required this.islamicMidnight,
     required this.tahajjudTime,
     required this.sehriEnds,
     required this.iftar,

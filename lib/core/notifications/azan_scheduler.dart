@@ -60,6 +60,28 @@ class AzanScheduler {
     return false;
   }
 
+  /// Checks whether OS notification permission is currently granted.
+  /// Returns true on unsupported/headless platforms so tests stay quiet.
+  Future<bool> checkPermission() async {
+    if (kIsWeb) return true;
+    try {
+      await initialize();
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        final android = _plugin.resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+        return await android?.areNotificationsEnabled() ?? true;
+      } else if (defaultTargetPlatform == TargetPlatform.iOS) {
+        final ios = _plugin.resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin>();
+        final opts = await ios?.checkPermissions();
+        return opts?.isEnabled ?? true;
+      }
+      return true;
+    } catch (_) {
+      return true;
+    }
+  }
+
   /// Schedules a rolling 7-day window of prayer, pre-Jam'at, and Sehri/Iftar reminders offline.
   Future<void> rescheduleWeek({
     required PrayerTimeEngine engine,

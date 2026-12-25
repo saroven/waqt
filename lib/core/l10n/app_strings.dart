@@ -51,6 +51,57 @@ class AppStrings {
   String get jamatModeOff => isBn ? 'বন্ধ' : 'Off';
   String get pickFixedTime => isBn ? 'নির্দিষ্ট সময় বাছুন' : 'Pick clock time';
   String get fridayJumuahNote => isBn ? 'শুক্রবারের জুমার জামাতের জন্য সংরক্ষিত হবে' : 'Saved specifically for Friday Jumu\'ah';
+  String get startsLabel => isBn ? 'শুরু' : 'Starts';
+  String get endsLabel => isBn ? 'শেষ' : 'Ends';
+  String get lastThird => isBn ? 'রাতের শেষ তৃতীয়াংশ' : 'Last 3rd';
+  String get afterSunrise => isBn ? 'ইশরাক শুরু' : 'After sunrise';
+  String get islamicMidnight => isBn ? 'ইসলামি মধ্যরাত (উত্তম শেষ)' : 'Islamic Midnight (preferred end)';
+  String get makruhBadgeShort => isBn ? 'মাকরুহ' : 'Makruh';
+  String get waqtDetailsTitle => isBn ? 'ওয়াক্তের বিবরণ' : 'Waqt Details';
+  String get notifDisabledBanner => isBn
+      ? 'নোটিফিকেশন অনুমতি বন্ধ আছে — আজান অ্যালার্ট পেতে চালু করুন।'
+      : 'Notifications are off — enable permission to receive prayer alerts.';
+  String get enableAction => isBn ? 'চালু' : 'Enable';
+  String get jamatPassed => isBn ? 'শেষ' : 'Passed';
+  String get jamatWarnBeforeStart => isBn
+      ? 'সতর্কতা: এই সময়টি ওয়াক্ত শুরুর আগে।'
+      : 'Warning: This time is before the Waqt starts.';
+  String get jamatWarnAfterEnd => isBn
+      ? 'সতর্কতা: এই সময়টি ওয়াক্ত শেষের পরে।'
+      : 'Warning: This time is after the Waqt ends.';
+  String get statusActive => isBn ? 'চলমান' : 'Active';
+
+  String makruhLabelFor(PrayerType type) {
+    return switch (type) {
+      PrayerType.fajr => makruhSunrise,
+      PrayerType.dhuhr => makruhZawal,
+      PrayerType.asr => makruhSunset,
+      _ => '',
+    };
+  }
+
+  String makruhRelationText(PrayerType type) {
+    return switch (type) {
+      PrayerType.fajr => isBn
+          ? 'ফজর শেষের পর সূর্যোদয়ের সময় (~১৫ মিনিট) যেকোনো নামাজ নিষিদ্ধ।'
+          : 'Avoid all prayers during sunrise (~15 min after Fajr ends).',
+      PrayerType.dhuhr => isBn
+          ? 'যোহর/জুমা শুরুর ঠিক আগে সূর্য মধ্যাকাশে (~৬ মিনিট) নামাজ নিষিদ্ধ।'
+          : 'Avoid prayer during Zawal (~6 min right before Dhuhr/Jumu\'ah starts).',
+      PrayerType.asr => isBn
+          ? 'সূর্যাস্তের আগের ~১৫ মিনিটে নফল নিষিদ্ধ। আসরের ফরজ বাকি থাকলে পড়ে নেবেন।'
+          : 'Avoid Nafl during sunset (~15 min before Maghrib). If Fard Asr is still missed, pray it.',
+      _ => '',
+    };
+  }
+
+  String themeLabel(AppThemePreference pref) {
+    return switch (pref) {
+      AppThemePreference.system => isBn ? 'থিম: সিস্টেম' : 'Theme: System',
+      AppThemePreference.amoled => isBn ? 'থিম: AMOLED ডার্ক' : 'Theme: AMOLED Dark',
+      AppThemePreference.light => isBn ? 'থিম: লাইট' : 'Theme: Light',
+    };
+  }
 
   String prayerName(PrayerType type, {bool isFriday = false}) {
     switch (type) {
@@ -213,6 +264,15 @@ class AppStrings {
     return formatDigits('$hour12:$min');
   }
 
+  /// Formats a start–end time range with explicit AM/PM (collapsing duplicate period in EN).
+  String formatTimeRange(DateTime start, DateTime end) {
+    final samePeriod = (start.hour >= 12) == (end.hour >= 12);
+    if (samePeriod) {
+      return '${formatTimeShort(start)}–${formatTime(end)}';
+    }
+    return '${formatTime(start)} – ${formatTime(end)}';
+  }
+
   String formatDuration(Duration d) {
     final clamped = d.isNegative ? Duration.zero : d;
     final h = clamped.inHours;
@@ -287,7 +347,7 @@ class AppStrings {
     return '$dName, ${formatDigits('${dt.day}')} $mName ${formatDigits('${dt.year}')}';
   }
 
-  String get aboutVersion => isBn ? 'সংস্করণ ০.২.০ (অফলাইন-ফার্স্ট)' : 'Version 0.2.0 (Offline-First)';
+  String get aboutVersion => isBn ? 'সংস্করণ ০.৩.০ (অফলাইন-ফার্স্ট)' : 'Version 0.3.0 (Offline-First)';
   String get privacyNote => isBn
       ? 'কোনো অ্যাকাউন্ট নেই। কোনো বিজ্ঞাপন নেই। সব ডেটা আপনার ফোনেই থাকে।'
       : 'No account. No ads. All data stays on your device.';

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:waqt/core/calendar/bangla_date.dart';
@@ -17,7 +18,7 @@ void main() {
     final engine = PrayerTimeEngine();
     const dhaka = LocationEntry.defaultDhaka;
 
-    test('computes chronological Dhaka prayer times, Makruh windows, and Qibla', () {
+    test('computes start/end ranges, per-Waqt Makruh windows, and Islamic midnight', () {
       // Midday in Dhaka on Friday 2026-12-25
       final noonDhaka = DateTime.utc(2026, 12, 25, 12, 29);
       final schedule = engine.computeSchedule(
@@ -31,31 +32,79 @@ void main() {
         reminderToggles: {for (final p in PrayerType.values) p: true},
       );
 
-      final fajr = schedule.prayers[0].startTime;
-      final dhuhr = schedule.prayers[1].startTime;
-      final asr = schedule.prayers[2].startTime;
-      final maghrib = schedule.prayers[3].startTime;
-      final isha = schedule.prayers[4].startTime;
+      final fajr = schedule.prayers[0];
+      final dhuhr = schedule.prayers[1];
+      final asr = schedule.prayers[2];
+      final maghrib = schedule.prayers[3];
+      final isha = schedule.prayers[4];
 
-      expect(fajr.isBefore(schedule.sunrise), isTrue);
-      expect(schedule.sunrise.isBefore(dhuhr), isTrue);
-      expect(dhuhr.isBefore(asr), isTrue);
-      expect(asr.isBefore(maghrib), isTrue);
-      expect(maghrib.isBefore(isha), isTrue);
+      // Start & End chaining
+      expect(fajr.endTime, schedule.sunrise);
+      expect(dhuhr.endTime, asr.startTime);
+      expect(asr.endTime, maghrib.startTime);
+      expect(maghrib.endTime, isha.startTime);
+      expect(isha.endTime.day, 26); // Tomorrow's Fajr
+      expect(isha.recommendedEnd, schedule.islamicMidnight);
+      expect(maghrib.startTime.isBefore(schedule.islamicMidnight), isTrue);
+      expect(schedule.islamicMidnight.isBefore(schedule.tahajjudTime), isTrue);
+
+      // Per-Waqt Makruh attachments
+      expect(fajr.makruhRelation, MakruhRelation.afterEnd);
+      expect(dhuhr.makruhRelation, MakruhRelation.beforeStart);
+      expect(asr.makruhRelation, MakruhRelation.beforeEnd);
+      expect(maghrib.makruhRelation, MakruhRelation.none);
+      expect(isha.makruhRelation, MakruhRelation.none);
 
       // Friday Jumu'ah fixed time 1:30 PM (13:30)
       expect(schedule.currentPrayerType, PrayerType.dhuhr);
-      expect(schedule.prayers[1].jamatTime?.hour, 13);
-      expect(schedule.prayers[1].jamatTime?.minute, 30);
+      expect(dhuhr.jamatTime?.hour, 13);
+      expect(dhuhr.jamatTime?.minute, 30);
 
-      // Makruh windows
+      // Makruh windows active checks
       expect(schedule.makruh.isMakruhAt(schedule.sunrise.add(const Duration(minutes: 5))), isTrue);
-      expect(schedule.makruh.isMakruhAt(dhuhr.subtract(const Duration(minutes: 2))), isTrue);
-      expect(schedule.makruh.isMakruhAt(maghrib.subtract(const Duration(minutes: 5))), isTrue);
+      expect(schedule.makruh.isMakruhAt(dhuhr.startTime.subtract(const Duration(minutes: 2))), isTrue);
+      expect(schedule.makruh.isMakruhAt(maghrib.startTime.subtract(const Duration(minutes: 5))), isTrue);
       expect(schedule.makruh.isMakruhAt(noonDhaka), isFalse);
 
       // Qibla from Dhaka to Makkah is ~277.6°
       expect(schedule.qiblaBearing, inInclusiveRange(275.0, 281.0));
+    });
+
+    test('validates fixed Jam\'at times against Waqt start and end', () {
+      final noonDhaka = DateTime.utc(2026, 12, 25, 12, 29);
+      final schedule = engine.computeSchedule(
+        location: dhaka,
+        now: noonDhaka,
+        method: WaqtCalcMethod.islamicFoundationBd,
+        madhab: AsrMadhab.hanafi,
+        hijriOffsetDays: 0,
+        jamatConfigs: PrayerTimeEngine.defaultJamatConfigs,
+        fridayJumuahConfig: PrayerTimeEngine.defaultFridayJumuahConfig,
+        reminderToggles: {for (final p in PrayerType.values) p: true},
+      );
+      final dhuhr = schedule.prayers[1];
+
+      expect(
+        engine.validateJamat(
+          dhuhr,
+          const JamatConfig(mode: JamatMode.fixed, fixedHour: 11, fixedMinute: 0),
+        ),
+        JamatValidationError.beforeStart,
+      );
+      expect(
+        engine.validateJamat(
+          dhuhr,
+          const JamatConfig(mode: JamatMode.fixed, fixedHour: 16, fixedMinute: 0),
+        ),
+        JamatValidationError.afterEnd,
+      );
+      expect(
+        engine.validateJamat(
+          dhuhr,
+          const JamatConfig(mode: JamatMode.fixed, fixedHour: 13, fixedMinute: 30),
+        ),
+        isNull,
+      );
     });
 
     test('rolls over to next day Fajr after Isha', () {
@@ -144,17 +193,39 @@ void main() {
     });
   });
 
-  group('Localization & Digits', () {
-    test('formats Bangla digits and Friday Jumu\'ah cleanly', () {
+  group('Localization & Formatting', () {
+    test('formats Bangla digits, Friday Jumu\'ah, and time ranges cleanly', () {
+      final en = AppStrings.of(AppLanguage.en);
       final bn = AppStrings.of(AppLanguage.bn);
       expect(bn.formatDigits('05:23'), '০৫:২৩');
       expect(bn.prayerName(PrayerType.fajr), 'ফজর');
       expect(bn.prayerName(PrayerType.dhuhr, isFriday: true), 'জুমআ');
+
+      expect(
+        en.formatTimeRange(
+          DateTime.utc(2026, 12, 25, 6, 38),
+          DateTime.utc(2026, 12, 25, 6, 53),
+        ),
+        '6:38–6:53 AM',
+      );
+      expect(
+        en.formatTimeRange(
+          DateTime.utc(2026, 12, 25, 11, 58),
+          DateTime.utc(2026, 12, 25, 15, 43),
+        ),
+        '11:58 AM – 3:43 PM',
+      );
     });
   });
 
-  testWidgets('Waqt boots in English, toggles to Bangla, and switches tabs',
+  testWidgets(
+      'Waqt boots cleanly at 360x800, toggles EN/BN, opens Waqt Details sheet, and switches tabs',
       (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     SharedPreferences.setMockInitialValues({});
     final state = AppState();
     await state.init(startTicker: false, loadAssets: false);
@@ -168,6 +239,14 @@ void main() {
     expect(find.text('Duas'), findsOneWidget);
     expect(find.text('Tools'), findsOneWidget);
     expect(find.text('বাংলা'), findsOneWidget);
+
+    // Tap Fajr row to open combined Waqt Details + Jam'at sheet
+    await tester.tap(find.text('Fajr').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Waqt Details'), findsOneWidget);
+    expect(find.text('Set Local Jam\'at Time'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
 
     // Toggle to Bangla instantly
     await tester.tap(find.text('বাংলা'));

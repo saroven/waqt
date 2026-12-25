@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'core/models/prayer_schedule.dart';
 import 'core/state/app_state.dart';
@@ -19,10 +19,32 @@ Future<void> main() async {
   runApp(WaqtApp(state: state));
 }
 
-class WaqtApp extends StatelessWidget {
+class WaqtApp extends StatefulWidget {
   final AppState state;
 
   const WaqtApp({super.key, required this.state});
+
+  @override
+  State<WaqtApp> createState() => _WaqtAppState();
+}
+
+class _WaqtAppState extends State<WaqtApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    widget.state.setAppForeground(state == AppLifecycleState.resumed);
+  }
 
   ThemeMode _resolveThemeMode(AppThemePreference pref) {
     return switch (pref) {
@@ -35,15 +57,15 @@ class WaqtApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: state,
+      listenable: widget.state,
       builder: (context, _) {
         return MaterialApp(
-          title: state.s.appName,
+          title: widget.state.s.appName,
           debugShowCheckedModeBanner: false,
           theme: WaqtTheme.light(),
           darkTheme: WaqtTheme.amoledDark(),
-          themeMode: _resolveThemeMode(state.themePreference),
-          home: HomeShell(state: state),
+          themeMode: _resolveThemeMode(widget.state.themePreference),
+          home: HomeShell(state: widget.state),
         );
       },
     );
