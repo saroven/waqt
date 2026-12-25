@@ -81,8 +81,9 @@ class SurahReaderScreen extends StatelessWidget {
                     Text(
                       surah.arabicName,
                       textDirection: TextDirection.rtl,
-                      style: TextStyle(
+                      style: WaqtTheme.arabicStyle(
                         fontSize: 18,
+                        height: 1.4,
                         fontWeight: FontWeight.w600,
                         color: muted,
                       ),
@@ -199,7 +200,7 @@ class _SurahDetailScreenState extends State<_SurahDetailScreen> {
                         ayah.arabic,
                         textDirection: TextDirection.rtl,
                         textAlign: TextAlign.right,
-                        style: TextStyle(
+                        style: WaqtTheme.arabicStyle(
                           fontSize: widget.state.duaArabicSize,
                           height: 2.0,
                           fontWeight: FontWeight.w500,

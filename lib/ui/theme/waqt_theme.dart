@@ -23,6 +23,24 @@ class WaqtColors {
 }
 
 class WaqtTheme {
+  static const String uiFont = 'HindSiliguri';
+  static const String arabicFont = 'NotoNaskhArabic';
+
+  static TextStyle arabicStyle({
+    required double fontSize,
+    double height = 1.9,
+    FontWeight fontWeight = FontWeight.w500,
+    Color? color,
+  }) {
+    return TextStyle(
+      fontFamily: arabicFont,
+      fontSize: fontSize,
+      height: height,
+      fontWeight: fontWeight,
+      color: color,
+    );
+  }
+
   static ThemeData light() {
     const scheme = ColorScheme.light(
       primary: WaqtColors.lightPrimary,
@@ -39,6 +57,8 @@ class WaqtTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
+      fontFamily: uiFont,
+      fontFamilyFallback: const [arabicFont],
       colorScheme: scheme,
       scaffoldBackgroundColor: WaqtColors.lightBg,
       appBarTheme: const AppBarTheme(
@@ -116,6 +136,8 @@ class WaqtTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      fontFamily: uiFont,
+      fontFamilyFallback: const [arabicFont],
       colorScheme: scheme,
       scaffoldBackgroundColor: WaqtColors.darkBg,
       appBarTheme: const AppBarTheme(

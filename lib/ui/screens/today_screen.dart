@@ -1247,7 +1247,7 @@ class _DailyReflectionCardState extends State<_DailyReflectionCard> {
               isAyah ? ayah.arabic : dhikr.arabic,
               textDirection: TextDirection.rtl,
               textAlign: TextAlign.right,
-              style: TextStyle(
+              style: WaqtTheme.arabicStyle(
                 fontSize: widget.state.duaArabicSize,
                 height: 1.85,
                 fontWeight: FontWeight.w500,

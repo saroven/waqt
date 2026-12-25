@@ -114,7 +114,7 @@ class DailyAmlCard extends StatelessWidget {
                 hadith.arabic,
                 textDirection: TextDirection.rtl,
                 textAlign: TextAlign.right,
-                style: TextStyle(
+                style: WaqtTheme.arabicStyle(
                   fontSize: state.duaArabicSize,
                   height: 1.9,
                   fontWeight: FontWeight.w500,

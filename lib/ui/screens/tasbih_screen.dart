@@ -169,7 +169,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                 textAlign: TextAlign.center,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+                style: WaqtTheme.arabicStyle(
                   fontSize: phrase.ar.length > 40 ? 20 : 26,
                   height: 1.5,
                   fontWeight: FontWeight.w600,

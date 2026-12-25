@@ -529,5 +529,5 @@ class AppStrings {
   String get developerLabel => isBn ? 'ডেভেলপার' : 'Developer';
   String get developerSocial => isBn ? 'ফেসবুক' : 'Facebook';
   String get linkCopiedFallback => isBn ? 'লিংক কপি হয়েছে' : 'Profile link copied';
-  String get aboutVersion => isBn ? 'সংস্করণ ০.৫.২' : 'Version 0.5.2';
+  String get aboutVersion => isBn ? 'সংস্করণ ০.৬.০' : 'Version 0.6.0';
 }

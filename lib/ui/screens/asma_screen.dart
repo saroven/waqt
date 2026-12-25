@@ -158,8 +158,9 @@ class _AsmaScreenState extends State<AsmaScreen> {
                           Text(
                             item.arabic,
                             textDirection: TextDirection.rtl,
-                            style: TextStyle(
+                            style: WaqtTheme.arabicStyle(
                               fontSize: 21,
+                              height: 1.4,
                               fontWeight: FontWeight.w600,
                               color: primary,
                             ),

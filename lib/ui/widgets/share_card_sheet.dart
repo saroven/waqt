@@ -169,7 +169,7 @@ class _ShareCardSheetState extends State<_ShareCardSheet> {
                     widget.arabic,
                     textDirection: TextDirection.rtl,
                     textAlign: TextAlign.right,
-                    style: const TextStyle(
+                    style: WaqtTheme.arabicStyle(
                       fontSize: 23,
                       height: 1.9,
                       fontWeight: FontWeight.w600,

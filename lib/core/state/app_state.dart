@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -716,6 +717,79 @@ class AppState extends ChangeNotifier {
       final nextLine =
           '${s.nextLabel}: ${s.prayerName(sch.nextPrayerType, isFriday: isFriday)} ${s.formatTime(sch.nextPrayerTime)}';
 
+      final offset = Duration(minutes: (_location.offsetHours * 60).round());
+      final nowUtc = DateTime.now().toUtc();
+      final locNow = nowUtc.add(offset);
+      final entries = <Map<String, dynamic>>[];
+
+      for (var day = 0; day < 7; day++) {
+        final dayDate = DateTime.utc(locNow.year, locNow.month, locNow.day)
+            .add(Duration(days: day, hours: 12));
+        final dayFri = dayDate.weekday == DateTime.friday;
+        final dSch = engine.computeSchedule(
+          location: _location,
+          now: dayDate,
+          method: _calcMethod,
+          madhab: _madhab,
+          hijriOffsetDays: _hijriOffsetDays,
+          jamatConfigs: _jamatConfigs,
+          fridayJumuahConfig: _fridayJumuahConfig,
+          reminderToggles: _reminderToggles,
+        );
+        final nextDaySch = engine.computeSchedule(
+          location: _location,
+          now: dayDate.add(const Duration(days: 1)),
+          method: _calcMethod,
+          madhab: _madhab,
+          hijriOffsetDays: _hijriOffsetDays,
+          jamatConfigs: _jamatConfigs,
+          fridayJumuahConfig: _fridayJumuahConfig,
+          reminderToggles: _reminderToggles,
+        );
+
+        for (var i = 0; i < dSch.prayers.length; i++) {
+          final p = dSch.prayers[i];
+          final nextP = (i + 1 < dSch.prayers.length)
+              ? dSch.prayers[i + 1]
+              : nextDaySch.prayers[0];
+          final nextIsFri = (i + 1 < dSch.prayers.length)
+              ? dayFri
+              : (dayDate.add(const Duration(days: 1)).weekday == DateTime.friday);
+
+          entries.add({
+            'atMillis': p.startTime.subtract(offset).millisecondsSinceEpoch,
+            'label': s.currentWaqt,
+            'prayer': s.prayerName(p.type, isFriday: dayFri),
+            'time': s.formatTimeRange(p.startTime, p.endTime),
+            'jamat': p.jamatTime != null
+                ? '${s.jamat}: ${s.formatTime(p.jamatTime!)}'
+                : '',
+            'nextLine':
+                '${s.nextLabel}: ${s.prayerName(nextP.type, isFriday: nextIsFri)} ${s.formatTime(nextP.startTime)}',
+          });
+
+          // Between Fajr end (Sunrise) and Dhuhr start, show Next Prayer = Dhuhr/Jumu'ah.
+          if (p.type == PrayerType.fajr) {
+            final dhuhr = dSch.prayers[1];
+            entries.add({
+              'atMillis': dSch.sunrise.subtract(offset).millisecondsSinceEpoch,
+              'label': s.nextPrayer,
+              'prayer': s.prayerName(dhuhr.type, isFriday: dayFri),
+              'time': s.formatTime(dhuhr.startTime),
+              'jamat': dhuhr.jamatTime != null
+                  ? '${s.jamat}: ${s.formatTime(dhuhr.jamatTime!)}'
+                  : '',
+              'nextLine':
+                  '${s.sunrise}: ${s.formatTime(dSch.sunrise)}',
+            });
+          }
+        }
+      }
+
+      entries.sort(
+        (a, b) => (a['atMillis'] as int).compareTo(b['atMillis'] as int),
+      );
+
       await _widgetChannel.invokeMethod('updateWidget', {
         'theme': _widgetTheme.name,
         'location': _location.displayName(s.isBn),
@@ -725,6 +799,7 @@ class AppState extends ChangeNotifier {
         'time': mainTimeRange,
         'jamat': jamatText,
         'nextLine': nextLine,
+        'scheduleJson': jsonEncode(entries),
       });
     } catch (_) {
       // Safe no-op in tests or when widget channel isn't attached.
