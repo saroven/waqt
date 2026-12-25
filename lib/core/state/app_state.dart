@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../calendar/bangla_date.dart';
 import '../data/asset_repository.dart';
 import '../l10n/app_strings.dart';
+import '../models/daily_reflection.dart';
 import '../models/dua_entry.dart';
 import '../models/location_entry.dart';
 import '../models/prayer_schedule.dart';
@@ -57,6 +58,46 @@ class AppState extends ChangeNotifier {
 
   List<DuaEntry> _duas = const [];
   List<DuaEntry> get duas => _duas;
+
+  List<DailyAyah> _dailyAyahs = const [];
+  List<DailyAyah> get dailyAyahs => _dailyAyahs;
+
+  List<DailyDhikr> _dailyDhikr = const [];
+  List<DailyDhikr> get dailyDhikr => _dailyDhikr;
+
+  int _ayahOffset = 0;
+  int _dhikrOffset = 0;
+
+  int _dayIndex(DateTime date, int length, int offset) {
+    final epochDay =
+        DateTime.utc(date.year, date.month, date.day).millisecondsSinceEpoch ~/
+            Duration.millisecondsPerDay;
+    return ((epochDay + offset) % length + length) % length;
+  }
+
+  DailyAyah get todayAyah {
+    if (_dailyAyahs.isEmpty) return DailyAyah.fallback;
+    final idx = _dayIndex(_schedule.date, _dailyAyahs.length, _ayahOffset);
+    return _dailyAyahs[idx];
+  }
+
+  DailyDhikr get todayDhikr {
+    if (_dailyDhikr.isEmpty) return DailyDhikr.fallback;
+    final idx = _dayIndex(_schedule.date, _dailyDhikr.length, _dhikrOffset);
+    return _dailyDhikr[idx];
+  }
+
+  void cycleAyah(int delta) {
+    if (_dailyAyahs.length <= 1) return;
+    _ayahOffset += delta;
+    notifyListeners();
+  }
+
+  void cycleDhikr(int delta) {
+    if (_dailyDhikr.length <= 1) return;
+    _dhikrOffset += delta;
+    notifyListeners();
+  }
 
   LocationEntry _location = LocationEntry.defaultDhaka;
   LocationEntry get location => _location;
@@ -171,9 +212,13 @@ class AppState extends ChangeNotifier {
       final results = await Future.wait([
         repository.loadLocations(),
         repository.loadDuas(),
+        repository.loadDailyAyahs(),
+        repository.loadDailyDhikr(),
       ]);
       _locations = results[0] as List<LocationEntry>;
       _duas = results[1] as List<DuaEntry>;
+      _dailyAyahs = results[2] as List<DailyAyah>;
+      _dailyDhikr = results[3] as List<DailyDhikr>;
 
       final savedLocId = _prefs?.getString('location_id') ?? 'bd_dhaka';
       _location = _locations.firstWhere(

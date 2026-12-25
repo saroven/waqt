@@ -133,28 +133,6 @@ class ToolsScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Icon(Icons.verified_user_outlined, color: primary, size: 20),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      s.privacyNote,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        color: muted,
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
         ],
       ),
     );

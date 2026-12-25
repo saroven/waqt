@@ -8,7 +8,6 @@ class AppStrings {
   factory AppStrings.of(AppLanguage lang) => AppStrings(lang == AppLanguage.bn);
 
   String get appName => isBn ? 'ওয়াক্ত' : 'Waqt';
-  String get tagline => isBn ? 'নামাজ ও জামাতের শান্ত সঙ্গী' : 'Calm prayer & Jam\'at companion';
 
   // Tabs
   String get tabToday => isBn ? 'আজ' : 'Today';
@@ -40,7 +39,13 @@ class AppStrings {
   String get reminderOn => isBn ? 'রিমাইন্ডার চালু' : 'Reminder on';
   String get reminderOff => isBn ? 'রিমাইন্ডার বন্ধ' : 'Reminder off';
   String get otherTimes => isBn ? 'অন্যান্য সময়' : 'Additional Times';
-  String get offlineBadge => isBn ? 'অফলাইন' : 'Offline';
+  String get todaysReflection => isBn ? 'আজকের ভাবনা' : 'Today\'s Reflection';
+  String get dailyAyah => isBn ? 'কুরআনের আয়াত' : 'Daily Ayah';
+  String get dailyDhikr => isBn ? 'দৈনিক জিকির' : 'Daily Dhikr';
+  String get countInTasbih => isBn ? 'তসবিহে গণনা করুন' : 'Count in Tasbih';
+  String get recommendedCount => isBn ? 'প্রস্তাবিত' : 'Suggested';
+  String get previous => isBn ? 'পূর্ববর্তী' : 'Previous';
+  String get nextItem => isBn ? 'পরবর্তী' : 'Next';
   String get makruhTimes => isBn ? 'নিষিদ্ধ (মাকরুহ) সময়' : 'Forbidden (Makruh) Times';
   String get makruhNow => isBn ? 'এখন নামাজ নিষিদ্ধ (মাকরুহ) সময়' : 'Makruh time — avoid Nafl prayer';
   String get makruhSunrise => isBn ? 'সূর্যোদয়' : 'Sunrise';
@@ -153,11 +158,9 @@ class AppStrings {
 
   // Tools
   String get qiblaCompass => isBn ? 'কিবলা কম্পাস' : 'Qibla Compass';
-  String get qiblaSubtitle => isBn ? 'মক্কার সঠিক দিক নির্ণয়' : 'Find direction to the Kaaba';
-  String get tasbihCounter => isBn ? 'ডিজিটাল তসবিহ' : 'Haptic Tasbih';
-  String get tasbihSubtitle => isBn ? 'হালকা ভাইব্রেশনসহ জিকির কাউন্টার' : 'Calm tap-anywhere dhikr counter';
-  String get settings => isBn ? 'সেটিংস ও নির্ভরযোগ্যতা' : 'Settings & Reliability';
-  String get settingsSubtitle => isBn ? 'জেলা, হিসাব পদ্ধতি, হিজরি ও আজান এলার্ম' : 'District, method, Hijri offset & alarms';
+  String get tasbihCounter => isBn ? 'তসবিহ' : 'Tasbih';
+  String get settings => isBn ? 'সেটিংস' : 'Settings';
+  String get settingsSubtitle => isBn ? 'জেলা, হিসাব পদ্ধতি, হিজরি ও অ্যালার্ট' : 'Location, method, Hijri & alerts';
 
   // Qibla
   String get qiblaBearing => isBn ? 'কিবলা কোণ' : 'Qibla Bearing';
@@ -185,8 +188,8 @@ class AppStrings {
   String get globalCities => isBn ? 'বিশ্বের প্রধান শহর' : 'Global Cities';
   String get calcMethod => isBn ? 'হিসাব পদ্ধতি' : 'Calculation Method';
   String get asrMadhab => isBn ? 'আসরের মাজহাব' : 'Asr Madhab';
-  String get hanafi => isBn ? 'হানাফি (বাংলাদেশ প্রচলিত)' : 'Hanafi (Standard in BD)';
-  String get shafi => isBn ? 'শাফেয়ী / মালিকি / হাম্বলি' : 'Shafi / Maliki / Hanbali';
+  String get hanafi => isBn ? 'হানাফি' : 'Hanafi';
+  String get shafi => isBn ? 'শাফেয়ী / অন্যান্য' : 'Shafi / Others';
   String get hijriAdjustment => isBn ? 'হিজরি তারিখ সমন্বয়' : 'Hijri Date Adjustment';
   String get days => isBn ? 'দিন' : 'days';
   String get language => isBn ? 'ভাষা' : 'Language';
@@ -196,8 +199,8 @@ class AppStrings {
   String get themeAmoled => isBn ? 'ডার্ক' : 'Dark';
   String get sectionPrayer => isBn ? 'নামাজ ও অবস্থান' : 'PRAYER & LOCATION';
   String get sectionReminders => isBn ? 'রিমাইন্ডার ও সাউন্ড' : 'REMINDERS & SOUND';
-  String get sectionAppearance => isBn ? 'ভাষা ও থিম' : 'APPEARANCE';
-  String get sectionReliability => isBn ? 'অ্যালার্ট নির্ভরযোগ্যতা' : 'RELIABILITY';
+  String get sectionAppearance => isBn ? 'ভাষা ও থিম' : 'LANGUAGE & THEME';
+  String get sectionReliability => isBn ? 'সমস্যা সমাধান' : 'TROUBLESHOOTING';
   String get fixDelayedAzan => isBn ? 'দেরিতে আজান আসার সমাধান' : 'Fix Delayed Azan Alerts';
   String get fixDelayedAzanDesc => isBn
       ? 'Xiaomi, Realme, Oppo বা Samsung ফোনে ব্যাটারি সেভার আজান নোটিফিকেশন আটকে দিতে পারে।'
@@ -362,8 +365,27 @@ class AppStrings {
     return '$dName, ${formatDigits('${dt.day}')} $mName ${formatDigits('${dt.year}')}';
   }
 
-  String get aboutVersion => isBn ? 'সংস্করণ ০.৪.১ (অফলাইন-ফার্স্ট)' : 'Version 0.4.1 (Offline-First)';
-  String get privacyNote => isBn
-      ? 'কোনো অ্যাকাউন্ট নেই। কোনো বিজ্ঞাপন নেই। সব ডেটা আপনার ফোনেই থাকে।'
-      : 'No account. No ads. All data stays on your device.';
+  // Qibla status & calibration
+  String get qiblaSensorActive => isBn ? 'সেন্সর সক্রিয়' : 'Sensor active';
+  String get qiblaSensorWaiting => isBn ? 'সেন্সর যাচাই হচ্ছে...' : 'Checking sensor...';
+  String get qiblaAccuracyHigh => isBn ? 'নির্ভুলতা: উচ্চ' : 'Accuracy: High';
+  String get qiblaAccuracyMedium => isBn ? 'নির্ভুলতা: মাঝারি' : 'Accuracy: Medium';
+  String get qiblaAccuracyLow => isBn ? 'নির্ভুলতা: কম (ক্যালিব্রেট করুন)' : 'Accuracy: Low (Calibrate)';
+  String get qiblaCalibrationTitle => isBn ? 'কম্পাস ক্যালিব্রেশন নির্দেশিকা' : 'Compass Calibration Guide';
+  String get qiblaCalibrationStep1 => isBn
+      ? '১. ফোনটি হাতে ধরে বাতাসে ৮ (আট) আকৃতিতে ৩–৪ বার ঘোরান।'
+      : '1. Move your phone in a smooth figure-8 pattern 3–4 times.';
+  String get qiblaCalibrationStep2 => isBn
+      ? '২. ম্যাগনেট, ধাতব বস্তু, ল্যাপটপ বা স্পিকার থেকে দূরে রাখুন।'
+      : '2. Keep away from magnets, metal objects, laptops, or speakers.';
+  String get qiblaCalibrationStep3 => isBn
+      ? '৩. নির্ভুল দিকের জন্য ফোনটি মাটির সমান্তরালে (সমতলে) ধরুন।'
+      : '3. Hold the phone flat and level with the ground.';
+  String get qiblaTurnLeft => isBn ? 'বামে ঘোরান' : 'Turn left';
+  String get qiblaTurnRight => isBn ? 'ডানে ঘোরান' : 'Turn right';
+  String get qiblaCalibrateBtn => isBn ? 'ক্যালিব্রেট' : 'Calibrate';
+  String get qiblaGotIt => isBn ? 'বুঝেছি' : 'Got it';
+  String get qiblaDegreeAway => isBn ? 'বাকি' : 'away';
+
+  String get aboutVersion => isBn ? 'সংস্করণ ০.৪.১' : 'Version 0.4.1';
 }

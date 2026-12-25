@@ -3,21 +3,27 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/models/daily_reflection.dart';
 import '../../core/state/app_state.dart';
 import '../theme/waqt_theme.dart';
 
 class TasbihScreen extends StatefulWidget {
   final AppState state;
+  final DailyDhikr? initialDhikr;
 
-  const TasbihScreen({super.key, required this.state});
+  const TasbihScreen({
+    super.key,
+    required this.state,
+    this.initialDhikr,
+  });
 
   @override
   State<TasbihScreen> createState() => _TasbihScreenState();
 }
 
 class _TasbihScreenState extends State<TasbihScreen> {
-  static const List<int> _targets = [33, 99, 100, 0];
-  static const List<({String ar, String en, String bn})> _phrases = [
+  static const List<int> _baseTargets = [33, 99, 100, 0];
+  static const List<({String ar, String en, String bn})> _basePhrases = [
     (ar: 'سُبْحَانَ اللَّهِ', en: 'SubhanAllah', bn: 'সুবহানাল্লাহ'),
     (ar: 'الْحَمْدُ لِلَّهِ', en: 'Alhamdulillah', bn: 'আলহামদুলিল্লাহ'),
     (ar: 'اللَّهُ أَكْبَرُ', en: 'Allahu Akbar', bn: 'আল্লাহু আকবার'),
@@ -25,7 +31,32 @@ class _TasbihScreenState extends State<TasbihScreen> {
     (ar: 'لَا إِلَهَ إِلَّا اللَّهُ', en: 'La ilaha illallah', bn: 'লা ইলাহা ইল্লাল্লাহ'),
   ];
 
+  late final List<({String ar, String en, String bn})> _phrases;
+  late final List<int> _targets;
   int _phraseIdx = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialDhikr;
+    if (initial != null) {
+      _phrases = [
+        (ar: initial.arabic, en: initial.titleEn, bn: initial.titleBn),
+        ..._basePhrases,
+      ];
+      _targets = _baseTargets.contains(initial.targetCount)
+          ? _baseTargets
+          : [initial.targetCount, ..._baseTargets];
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.state.tasbihTarget != initial.targetCount) {
+          widget.state.setTasbihTarget(initial.targetCount);
+        }
+      });
+    } else {
+      _phrases = _basePhrases;
+      _targets = _baseTargets;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -99,40 +130,49 @@ class _TasbihScreenState extends State<TasbihScreen> {
               Text(
                 phrase.ar,
                 textDirection: TextDirection.rtl,
+                textAlign: TextAlign.center,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 26,
+                  fontSize: phrase.ar.length > 40 ? 20 : 26,
+                  height: 1.5,
                   fontWeight: FontWeight.w600,
                   color: primary,
                 ),
               ),
               const SizedBox(height: 10),
               // Target chips
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: _targets.map((t) {
-                  final selected = target == t;
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: ChoiceChip(
-                      label: Text(
-                        t == 0 ? s.freeMode : s.formatDigits('$t'),
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: selected
-                              ? (isDark ? const Color(0xFF00211A) : Colors.white)
-                              : null,
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: _targets.map((t) {
+                    final selected = target == t;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: ChoiceChip(
+                        label: Text(
+                          t == 0 ? s.freeMode : s.formatDigits('$t'),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: selected
+                                ? (isDark
+                                    ? const Color(0xFF00211A)
+                                    : Colors.white)
+                                : null,
+                          ),
                         ),
+                        selected: selected,
+                        selectedColor: primary,
+                        showCheckmark: false,
+                        onSelected: (_) {
+                          HapticFeedback.selectionClick();
+                          widget.state.setTasbihTarget(t);
+                        },
                       ),
-                      selected: selected,
-                      selectedColor: primary,
-                      showCheckmark: false,
-                      onSelected: (_) {
-                        HapticFeedback.selectionClick();
-                        widget.state.setTasbihTarget(t);
-                      },
-                    ),
-                  );
-                }).toList(),
+                    );
+                  }).toList(),
+                ),
               ),
               const SizedBox(height: 10),
               Text(

@@ -5,6 +5,7 @@ import '../../core/models/prayer_schedule.dart';
 import '../../core/state/app_state.dart';
 import '../theme/waqt_theme.dart';
 import '../widgets/location_picker_sheet.dart';
+import 'tasbih_screen.dart';
 
 class TodayScreen extends StatelessWidget {
   final AppState state;
@@ -827,7 +828,7 @@ class TodayScreen extends StatelessWidget {
 
           // Single Compact Sun & Makruh Summary Card
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             sliver: SliverToBoxAdapter(
               child: Card(
                 child: Padding(
@@ -890,7 +891,298 @@ class TodayScreen extends StatelessWidget {
               ),
             ),
           ),
+
+          // Today's Reflection (Daily Quran Ayah | Daily Dhikr)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+            sliver: SliverToBoxAdapter(
+              child: _DailyReflectionCard(
+                state: state,
+                primary: primary,
+                gold: gold,
+                muted: muted,
+              ),
+            ),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+enum _ReflectionTab { ayah, dhikr }
+
+class _DailyReflectionCard extends StatefulWidget {
+  final AppState state;
+  final Color primary;
+  final Color gold;
+  final Color muted;
+
+  const _DailyReflectionCard({
+    required this.state,
+    required this.primary,
+    required this.gold,
+    required this.muted,
+  });
+
+  @override
+  State<_DailyReflectionCard> createState() => _DailyReflectionCardState();
+}
+
+class _DailyReflectionCardState extends State<_DailyReflectionCard> {
+  _ReflectionTab _tab = _ReflectionTab.ayah;
+
+  void _copyCurrent() {
+    final s = widget.state.s;
+    final String text;
+    if (_tab == _ReflectionTab.ayah) {
+      final ayah = widget.state.todayAyah;
+      text =
+          '${ayah.arabic}\n\n${ayah.transliteration}\n\n${ayah.meaning(s.isBn)}\n(${ayah.surah(s.isBn)} ${s.formatDigits(ayah.ayahRef)})';
+    } else {
+      final dhikr = widget.state.todayDhikr;
+      text =
+          '${dhikr.arabic}\n\n${dhikr.transliteration}\n\n${dhikr.meaning(s.isBn)}\n${dhikr.virtue(s.isBn)}\n(${dhikr.reference})';
+    }
+    Clipboard.setData(ClipboardData(text: text));
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(s.copied),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.state.s;
+    final isAyah = _tab == _ReflectionTab.ayah;
+    final ayah = widget.state.todayAyah;
+    final dhikr = widget.state.todayDhikr;
+    final canCycle = isAyah
+        ? widget.state.dailyAyahs.length > 1
+        : widget.state.dailyDhikr.length > 1;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  isAyah ? Icons.auto_stories_rounded : Icons.spa_rounded,
+                  size: 18,
+                  color: widget.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    s.todaysReflection,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                if (canCycle) ...[
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 30,
+                      minHeight: 30,
+                    ),
+                    tooltip: s.previous,
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      if (isAyah) {
+                        widget.state.cycleAyah(-1);
+                      } else {
+                        widget.state.cycleDhikr(-1);
+                      }
+                    },
+                    icon: Icon(
+                      Icons.chevron_left_rounded,
+                      size: 20,
+                      color: widget.muted,
+                    ),
+                  ),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 30,
+                      minHeight: 30,
+                    ),
+                    tooltip: s.nextItem,
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      if (isAyah) {
+                        widget.state.cycleAyah(1);
+                      } else {
+                        widget.state.cycleDhikr(1);
+                      }
+                    },
+                    icon: Icon(
+                      Icons.chevron_right_rounded,
+                      size: 20,
+                      color: widget.muted,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<_ReflectionTab>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: _ReflectionTab.ayah,
+                    label: Text(
+                      s.dailyAyah,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12.5),
+                    ),
+                  ),
+                  ButtonSegment(
+                    value: _ReflectionTab.dhikr,
+                    label: Text(
+                      s.dailyDhikr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12.5),
+                    ),
+                  ),
+                ],
+                selected: {_tab},
+                onSelectionChanged: (sel) {
+                  HapticFeedback.selectionClick();
+                  setState(() => _tab = sel.first);
+                },
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              isAyah ? ayah.arabic : dhikr.arabic,
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                fontSize: widget.state.duaArabicSize,
+                height: 1.85,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              isAyah ? ayah.transliteration : dhikr.transliteration,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontStyle: FontStyle.italic,
+                color: widget.muted,
+                height: 1.45,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              isAyah ? ayah.meaning(s.isBn) : dhikr.meaning(s.isBn),
+              style: const TextStyle(fontSize: 13.5, height: 1.5),
+            ),
+            if (!isAyah) ...[
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: widget.gold.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  dhikr.virtue(s.isBn),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: widget.gold,
+                    height: 1.4,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 10),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                Text(
+                  isAyah
+                      ? '${ayah.surah(s.isBn)} • ${s.formatDigits(ayah.ayahRef)}'
+                      : '${dhikr.reference} • ${s.recommendedCount}: ${s.formatDigits('${dhikr.targetCount}')}${s.times}',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: widget.primary,
+                  ),
+                ),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    TextButton.icon(
+                      onPressed: _copyCurrent,
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      icon: const Icon(Icons.copy_rounded, size: 15),
+                      label: Text(
+                        s.copy,
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ),
+                    if (!isAyah)
+                      FilledButton.tonalIcon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => ListenableBuilder(
+                                listenable: widget.state,
+                                builder: (_, _) => TasbihScreen(
+                                  state: widget.state,
+                                  initialDhikr: dhikr,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                        style: FilledButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                        ),
+                        icon: const Icon(Icons.touch_app_rounded, size: 15),
+                        label: Text(
+                          s.countInTasbih,
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

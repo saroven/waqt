@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:waqt/core/calendar/bangla_date.dart';
 import 'package:waqt/core/l10n/app_strings.dart';
+import 'package:waqt/core/models/daily_reflection.dart';
 import 'package:waqt/core/models/dua_entry.dart';
 import 'package:waqt/core/models/location_entry.dart';
 import 'package:waqt/core/models/prayer_schedule.dart';
@@ -191,6 +192,34 @@ void main() {
         expect(d.reference.isNotEmpty, isTrue);
       }
     });
+
+    test('daily_ayahs.json and daily_dhikr.json parse cleanly with EN/BN content', () {
+      final ayahsRaw = File('assets/data/daily_ayahs.json').readAsStringSync();
+      final ayahs = (jsonDecode(ayahsRaw) as List<dynamic>)
+          .map((e) => DailyAyah.fromJson(e as Map<String, dynamic>))
+          .toList();
+      expect(ayahs.length, greaterThanOrEqualTo(30));
+      for (final a in ayahs) {
+        expect(a.arabic.isNotEmpty, isTrue);
+        expect(a.meaningEn.isNotEmpty, isTrue);
+        expect(a.meaningBn.isNotEmpty, isTrue);
+        expect(a.ayahRef.isNotEmpty, isTrue);
+      }
+
+      final dhikrRaw = File('assets/data/daily_dhikr.json').readAsStringSync();
+      final dhikr = (jsonDecode(dhikrRaw) as List<dynamic>)
+          .map((e) => DailyDhikr.fromJson(e as Map<String, dynamic>))
+          .toList();
+      expect(dhikr.length, greaterThanOrEqualTo(30));
+      for (final d in dhikr) {
+        expect(d.arabic.isNotEmpty, isTrue);
+        expect(d.meaningEn.isNotEmpty, isTrue);
+        expect(d.meaningBn.isNotEmpty, isTrue);
+        expect(d.virtueEn.isNotEmpty, isTrue);
+        expect(d.virtueBn.isNotEmpty, isTrue);
+        expect(d.targetCount, greaterThan(0));
+      }
+    });
   });
 
   group('Localization & Formatting', () {
@@ -259,9 +288,17 @@ void main() {
     expect(find.text('টুলস'), findsOneWidget);
     expect(find.text('EN'), findsOneWidget);
 
-    // Switch back to English and navigate tabs
+    // Switch back to English and verify Today's Reflection card (Ayah -> Dhikr)
     await tester.tap(find.text('EN'));
     await tester.pump();
+    await tester.scrollUntilVisible(find.text('Daily Dhikr'), 300);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -350));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Daily Dhikr'));
+    await tester.pumpAndSettle();
+    expect(find.text('Count in Tasbih'), findsOneWidget);
+
+    // Switch back to English and navigate tabs
     await tester.tap(find.text('Duas'));
     await tester.pump();
     expect(find.text('Translit'), findsOneWidget);
@@ -269,11 +306,25 @@ void main() {
     await tester.tap(find.text('Tools'));
     await tester.pump();
     expect(find.text('Qibla Compass'), findsOneWidget);
-    expect(find.text('Haptic Tasbih'), findsOneWidget);
+    expect(find.text('Tasbih'), findsOneWidget);
+    expect(find.textContaining('No account'), findsNothing);
 
-    await tester.tap(find.text('Settings & Reliability'));
+    // Open Qibla and verify calibration guide & sensor status
+    await tester.tap(find.text('Qibla Compass'));
+    await tester.pumpAndSettle();
+    expect(find.text('Calibrate'), findsOneWidget);
+    await tester.tap(find.text('Calibrate'));
+    await tester.pumpAndSettle();
+    expect(find.text('Compass Calibration Guide'), findsOneWidget);
+    await tester.tap(find.text('Got it'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Send Test Alert'), findsOneWidget);
     expect(find.textContaining('AMOLED'), findsNothing);
+    expect(find.textContaining('No account'), findsNothing);
   });
 }

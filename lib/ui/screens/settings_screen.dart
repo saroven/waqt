@@ -514,23 +514,13 @@ class SettingsScreen extends StatelessWidget {
 
               const SizedBox(height: 22),
               Center(
-                child: Column(
-                  children: [
-                    Text(
-                      '${sNow.appName} • ${sNow.aboutVersion}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: muted,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      sNow.privacyNote,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 11.5, color: muted),
-                    ),
-                  ],
+                child: Text(
+                  '${sNow.appName} • ${sNow.aboutVersion}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: muted,
+                  ),
                 ),
               ),
             ],

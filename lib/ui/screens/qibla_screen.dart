@@ -19,6 +19,128 @@ class QiblaScreen extends StatefulWidget {
 class _QiblaScreenState extends State<QiblaScreen> {
   bool _wasAligned = false;
 
+  Future<void> _showCalibrationGuide() async {
+    final s = widget.state.s;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primary = isDark ? WaqtColors.darkPrimary : WaqtColors.lightPrimary;
+    final muted = isDark ? WaqtColors.darkTextMuted : WaqtColors.lightTextMuted;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: muted.withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: primary.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(Icons.screen_rotation_rounded, color: primary),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      s.qiblaCalibrationTitle,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Text(
+                s.qiblaCalibrationStep1,
+                style: const TextStyle(fontSize: 13.5, height: 1.5),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                s.qiblaCalibrationStep2,
+                style: const TextStyle(fontSize: 13.5, height: 1.5),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                s.qiblaCalibrationStep3,
+                style: const TextStyle(fontSize: 13.5, height: 1.5),
+              ),
+              const SizedBox(height: 18),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => Navigator.of(ctx).pop(),
+                  child: Text(s.qiblaGotIt),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  ({String label, Color color, IconData icon, bool isLow}) _accuracyInfo(
+    double? accuracy,
+    bool hasSensor,
+    Color primary,
+    Color gold,
+    Color muted,
+  ) {
+    final s = widget.state.s;
+    if (!hasSensor) {
+      return (
+        label: s.noSensorTitle,
+        color: gold,
+        icon: Icons.sensors_off_rounded,
+        isLow: false,
+      );
+    }
+    if (accuracy == null || accuracy > 30) {
+      return (
+        label: s.qiblaAccuracyLow,
+        color: const Color(0xFFE07A5F),
+        icon: Icons.warning_amber_rounded,
+        isLow: true,
+      );
+    }
+    if (accuracy > 15) {
+      return (
+        label: s.qiblaAccuracyMedium,
+        color: gold,
+        icon: Icons.gps_fixed_rounded,
+        isLow: false,
+      );
+    }
+    return (
+      label: s.qiblaAccuracyHigh,
+      color: primary,
+      icon: Icons.verified_rounded,
+      isLow: false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = widget.state.s;
@@ -29,18 +151,36 @@ class _QiblaScreenState extends State<QiblaScreen> {
     final muted = isDark ? WaqtColors.darkTextMuted : WaqtColors.lightTextMuted;
 
     return Scaffold(
-      appBar: AppBar(title: Text(s.qiblaCompass)),
+      appBar: AppBar(
+        title: Text(s.qiblaCompass),
+        actions: [
+          TextButton.icon(
+            onPressed: _showCalibrationGuide,
+            icon: const Icon(Icons.tune_rounded, size: 18),
+            label: Text(
+              s.qiblaCalibrateBtn,
+              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: StreamBuilder<CompassEvent>(
           stream: FlutterCompass.events,
           builder: (context, snapshot) {
             final heading = snapshot.data?.heading;
+            final accuracy = snapshot.data?.accuracy;
+            final waiting =
+                snapshot.connectionState == ConnectionState.waiting &&
+                    !snapshot.hasData &&
+                    !snapshot.hasError;
             final hasSensor = heading != null && !snapshot.hasError;
 
             final double diff = hasSensor
                 ? ((bearing - heading + 540) % 360) - 180
                 : bearing;
             final isAligned = hasSensor && diff.abs() <= 5;
+            final acc = _accuracyInfo(accuracy, hasSensor, primary, gold, muted);
 
             if (isAligned && !_wasAligned) {
               _wasAligned = true;
@@ -49,14 +189,26 @@ class _QiblaScreenState extends State<QiblaScreen> {
               _wasAligned = false;
             }
 
+            final String guidanceText;
+            if (!hasSensor) {
+              guidanceText = waiting ? s.qiblaSensorWaiting : s.turnPhone;
+            } else if (isAligned) {
+              guidanceText = s.aligned;
+            } else {
+              final degText = s.formatDigits(diff.abs().toStringAsFixed(0));
+              guidanceText = diff > 0
+                  ? '${s.qiblaTurnRight} $degText°'
+                  : '${s.qiblaTurnLeft} $degText°';
+            }
+
             return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               child: Column(
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
-                      vertical: 10,
+                      vertical: 12,
                     ),
                     decoration: BoxDecoration(
                       color: isAligned
@@ -74,28 +226,55 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              widget.state.location.displayName(s.isBn),
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                widget.state.location.displayName(s.isBn),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                            ),
-                            Text(
-                              isAligned ? s.aligned : s.turnPhone,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: isAligned
-                                    ? FontWeight.w700
-                                    : FontWeight.w400,
-                                color: isAligned ? primary : muted,
+                              const SizedBox(height: 2),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (hasSensor && !isAligned)
+                                    Icon(
+                                      diff > 0
+                                          ? Icons.rotate_right_rounded
+                                          : Icons.rotate_left_rounded,
+                                      size: 15,
+                                      color: gold,
+                                    ),
+                                  if (hasSensor && !isAligned)
+                                    const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      guidanceText,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: isAligned || hasSensor
+                                            ? FontWeight.w700
+                                            : FontWeight.w400,
+                                        color: isAligned
+                                            ? primary
+                                            : (hasSensor ? gold : muted),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
+                        const SizedBox(width: 10),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
@@ -119,12 +298,92 @@ class _QiblaScreenState extends State<QiblaScreen> {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 10),
+                  // Sensor status & accuracy chips
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      _StatusPill(
+                        icon: hasSensor
+                            ? Icons.sensors_rounded
+                            : (waiting
+                                ? Icons.hourglass_top_rounded
+                                : Icons.sensors_off_rounded),
+                        label: hasSensor
+                            ? s.qiblaSensorActive
+                            : (waiting
+                                ? s.qiblaSensorWaiting
+                                : s.noSensorTitle),
+                        color: hasSensor ? primary : muted,
+                      ),
+                      if (hasSensor)
+                        InkWell(
+                          borderRadius: BorderRadius.circular(20),
+                          onTap: _showCalibrationGuide,
+                          child: _StatusPill(
+                            icon: acc.icon,
+                            label: accuracy != null
+                                ? '${acc.label} (±${s.formatDigits(accuracy.toStringAsFixed(0))}°)'
+                                : acc.label,
+                            color: acc.color,
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (hasSensor && acc.isLow) ...[
+                    const SizedBox(height: 10),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: _showCalibrationGuide,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 9,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE07A5F).withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color:
+                                const Color(0xFFE07A5F).withValues(alpha: 0.45),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.screen_rotation_rounded,
+                              size: 18,
+                              color: Color(0xFFE07A5F),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                s.calibrateTip,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFFE07A5F),
+                                ),
+                              ),
+                            ),
+                            const Icon(
+                              Icons.chevron_right_rounded,
+                              size: 18,
+                              color: Color(0xFFE07A5F),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                   Expanded(
                     child: Center(
                       child: AspectRatio(
                         aspectRatio: 1,
                         child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 310),
+                          constraints: const BoxConstraints(maxWidth: 300),
                           child: CustomPaint(
                             painter: _CompassPainter(
                               headingDeg: heading ?? 0,
@@ -158,6 +417,14 @@ class _QiblaScreenState extends State<QiblaScreen> {
                                       ],
                                     ),
                                   ),
+                                  if (hasSensor && !isAligned)
+                                    Text(
+                                      s.qiblaDegreeAway,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: muted,
+                                      ),
+                                    ),
                                 ],
                               ),
                             ),
@@ -166,7 +433,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                       ),
                     ),
                   ),
-                  if (!hasSensor)
+                  if (!hasSensor && !waiting)
                     Card(
                       child: Padding(
                         padding: const EdgeInsets.all(14),
@@ -198,17 +465,64 @@ class _QiblaScreenState extends State<QiblaScreen> {
                       ),
                     )
                   else
-                    Text(
-                      s.calibrateTip,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 12, color: muted),
+                    TextButton.icon(
+                      onPressed: _showCalibrationGuide,
+                      icon: Icon(
+                        Icons.help_outline_rounded,
+                        size: 16,
+                        color: muted,
+                      ),
+                      label: Text(
+                        s.calibrateTip,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 12, color: muted),
+                      ),
                     ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 4),
                 ],
               ),
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+class _StatusPill extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  const _StatusPill({
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: color),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
+        ],
       ),
     );
   }

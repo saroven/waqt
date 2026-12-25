@@ -68,6 +68,8 @@ flutter:
   assets:
     - assets/data/locations.json
     - assets/data/duas.json
+    - assets/data/daily_ayahs.json
+    - assets/data/daily_dhikr.json
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
