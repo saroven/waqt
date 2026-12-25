@@ -4,17 +4,20 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/models/daily_reflection.dart';
+import '../../core/models/prayer_schedule.dart';
 import '../../core/state/app_state.dart';
 import '../theme/waqt_theme.dart';
 
 class TasbihScreen extends StatefulWidget {
   final AppState state;
   final DailyDhikr? initialDhikr;
+  final AmlCategory? amlCategory;
 
   const TasbihScreen({
     super.key,
     required this.state,
     this.initialDhikr,
+    this.amlCategory,
   });
 
   @override
@@ -29,6 +32,11 @@ class _TasbihScreenState extends State<TasbihScreen> {
     (ar: 'اللَّهُ أَكْبَرُ', en: 'Allahu Akbar', bn: 'আল্লাহু আকবার'),
     (ar: 'أَسْتَغْفِرُ اللَّهَ', en: 'Astaghfirullah', bn: 'আস্তাগফিরুল্লাহ'),
     (ar: 'لَا إِلَهَ إِلَّا اللَّهُ', en: 'La ilaha illallah', bn: 'লা ইলাহা ইল্লাল্লাহ'),
+    (
+      ar: 'اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ',
+      en: 'Durood Sharif',
+      bn: 'দরুদ শরিফ',
+    ),
   ];
 
   late final List<({String ar, String en, String bn})> _phrases;
@@ -39,6 +47,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
   void initState() {
     super.initState();
     final initial = widget.initialDhikr;
+    final amlCat = widget.amlCategory;
+
     if (initial != null) {
       _phrases = [
         (ar: initial.arabic, en: initial.titleEn, bn: initial.titleBn),
@@ -52,6 +62,17 @@ class _TasbihScreenState extends State<TasbihScreen> {
           widget.state.setTasbihTarget(initial.targetCount);
         }
       });
+    } else if (amlCat != null) {
+      _phrases = _basePhrases;
+      final amlTarget = widget.state.amlTarget(amlCat);
+      _targets = _baseTargets.contains(amlTarget)
+          ? _baseTargets
+          : [amlTarget, ..._baseTargets];
+      _phraseIdx = switch (amlCat) {
+        AmlCategory.durood => 5,
+        AmlCategory.istighfar => 3,
+        _ => 0,
+      };
     } else {
       _phrases = _basePhrases;
       _targets = _baseTargets;
@@ -66,20 +87,35 @@ class _TasbihScreenState extends State<TasbihScreen> {
     final gold = isDark ? WaqtColors.darkGold : WaqtColors.lightGold;
     final muted = isDark ? WaqtColors.darkTextMuted : WaqtColors.lightTextMuted;
 
-    final count = widget.state.tasbihCount;
-    final target = widget.state.tasbihTarget;
+    final amlCat = widget.amlCategory;
+    final count = amlCat != null
+        ? widget.state.amlCount(widget.state.schedule.date, amlCat)
+        : widget.state.tasbihCount;
+    final target = amlCat != null
+        ? widget.state.amlTarget(amlCat)
+        : widget.state.tasbihTarget;
     final progress = target > 0 ? (count / target).clamp(0.0, 1.0) : 0.0;
     final completed = target > 0 && count >= target;
     final phrase = _phrases[_phraseIdx];
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(s.tasbihCounter),
+        title: Text(
+          amlCat != null ? (s.isBn ? phrase.bn : phrase.en) : s.tasbihCounter,
+        ),
         actions: [
           IconButton(
             onPressed: () {
               HapticFeedback.selectionClick();
-              widget.state.resetTasbih();
+              if (amlCat != null) {
+                final cur =
+                    widget.state.amlCount(widget.state.schedule.date, amlCat);
+                if (cur > 0) {
+                  widget.state.incrementAml(amlCat, delta: -cur);
+                }
+              } else {
+                widget.state.resetTasbih();
+              }
             },
             tooltip: s.reset,
             icon: const Icon(Icons.refresh_rounded),
@@ -167,7 +203,11 @@ class _TasbihScreenState extends State<TasbihScreen> {
                         showCheckmark: false,
                         onSelected: (_) {
                           HapticFeedback.selectionClick();
-                          widget.state.setTasbihTarget(t);
+                          if (amlCat != null && t > 0) {
+                            widget.state.setAmlTarget(amlCat, t);
+                          } else {
+                            widget.state.setTasbihTarget(t);
+                          }
                         },
                       ),
                     );
@@ -189,7 +229,16 @@ class _TasbihScreenState extends State<TasbihScreen> {
                     behavior: HitTestBehavior.opaque,
                     onTap: () async {
                       final hitTarget = await widget.state.incrementTasbih();
-                      if (hitTarget) {
+                      var amlHit = hitTarget;
+                      if (amlCat != null) {
+                        await widget.state.incrementAml(amlCat);
+                        amlHit = widget.state.amlCount(
+                              widget.state.schedule.date,
+                              amlCat,
+                            ) ==
+                            target;
+                      }
+                      if (amlHit) {
                         HapticFeedback.heavyImpact();
                       } else {
                         HapticFeedback.lightImpact();

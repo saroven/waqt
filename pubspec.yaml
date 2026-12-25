@@ -75,6 +75,7 @@ flutter:
     - assets/data/daily_dhikr.json
     - assets/data/asma_ul_husna.json
     - assets/data/surahs.json
+    - assets/data/daily_hadith.json
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

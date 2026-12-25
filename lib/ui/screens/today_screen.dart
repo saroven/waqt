@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/models/prayer_schedule.dart';
 import '../../core/state/app_state.dart';
 import '../theme/waqt_theme.dart';
+import '../widgets/daily_aml_card.dart';
 import '../widgets/location_picker_sheet.dart';
 import '../widgets/share_card_sheet.dart';
 import 'tasbih_screen.dart';
@@ -950,6 +951,14 @@ class TodayScreen extends StatelessWidget {
                 ),
               ),
             ),
+
+          // Daily Aml 5-circle progress card
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            sliver: SliverToBoxAdapter(
+              child: DailyAmlCard(state: state),
+            ),
+          ),
 
           // Today's Reflection (Daily Quran Ayah | Daily Dhikr)
           SliverPadding(

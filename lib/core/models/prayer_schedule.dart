@@ -58,6 +58,14 @@ enum SalahStatus {
   missed,
 }
 
+enum AmlCategory {
+  quran,
+  hadith,
+  durood,
+  istighfar,
+  zikr,
+}
+
 enum MakruhRelation {
   none,
   beforeStart,

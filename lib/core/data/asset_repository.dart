@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
 
+import '../models/daily_hadith.dart';
 import '../models/daily_reflection.dart';
 import '../models/dua_entry.dart';
 import '../models/islamic_content.dart';
@@ -13,6 +14,7 @@ class AssetRepository {
   List<DailyDhikr>? _dhikrCache;
   List<AsmaEntry>? _asmaCache;
   List<SurahEntry>? _surahsCache;
+  List<DailyHadith>? _hadithCache;
 
   Future<List<LocationEntry>> loadLocations() async {
     if (_locationsCache != null) return _locationsCache!;
@@ -72,5 +74,15 @@ class AssetRepository {
         .map((e) => SurahEntry.fromJson(e as Map<String, dynamic>))
         .toList(growable: false);
     return _surahsCache!;
+  }
+
+  Future<List<DailyHadith>> loadDailyHadith() async {
+    if (_hadithCache != null) return _hadithCache!;
+    final raw = await rootBundle.loadString('assets/data/daily_hadith.json');
+    final decoded = jsonDecode(raw) as List<dynamic>;
+    _hadithCache = decoded
+        .map((e) => DailyHadith.fromJson(e as Map<String, dynamic>))
+        .toList(growable: false);
+    return _hadithCache!;
   }
 }

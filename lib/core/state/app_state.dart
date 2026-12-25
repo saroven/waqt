@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../calendar/bangla_date.dart';
 import '../data/asset_repository.dart';
 import '../l10n/app_strings.dart';
+import '../models/daily_hadith.dart';
 import '../models/daily_reflection.dart';
 import '../models/dua_entry.dart';
 import '../models/islamic_content.dart';
@@ -195,7 +196,7 @@ class AppState extends ChangeNotifier {
   int _quranPagesRead = 0;
   int get quranPagesRead => _quranPagesRead;
 
-  int _quranDailyGoal = 4;
+  int _quranDailyGoal = 5;
   int get quranDailyGoal => _quranDailyGoal;
 
   int _quranTodayPages = 0;
@@ -207,6 +208,73 @@ class AppState extends ChangeNotifier {
 
   int get currentQuranJuz => ((_quranPagesRead / 604) * 30).ceil().clamp(1, 30);
   double get quranKhatamProgress => (_quranPagesRead / 604.0).clamp(0.0, 1.0);
+
+  List<DailyHadith> _dailyHadiths = const [];
+  List<DailyHadith> get dailyHadiths => _dailyHadiths;
+
+  DailyHadith get todayHadith {
+    if (_dailyHadiths.isEmpty) return DailyHadith.fallback;
+    final idx = _dayIndex(_schedule.date, _dailyHadiths.length, 0);
+    return _dailyHadiths[idx];
+  }
+
+  final Map<String, int> _amlCounts = {};
+  final Map<AmlCategory, int> _amlTargets = {
+    AmlCategory.quran: 5,
+    AmlCategory.hadith: 1,
+    AmlCategory.durood: 100,
+    AmlCategory.istighfar: 100,
+    AmlCategory.zikr: 33,
+  };
+
+  int amlTarget(AmlCategory cat) =>
+      cat == AmlCategory.quran ? _quranDailyGoal : (_amlTargets[cat] ?? 1);
+
+  int amlCount(DateTime date, AmlCategory cat) {
+    if (cat == AmlCategory.quran) {
+      final key = _dateKey(date);
+      return _quranTodayKey == key ? _quranTodayPages : 0;
+    }
+    return _amlCounts['${_dateKey(date)}_${cat.name}'] ?? 0;
+  }
+
+  bool isAmlDone(DateTime date, AmlCategory cat) =>
+      amlCount(date, cat) >= amlTarget(cat);
+
+  int amlDoneCount(DateTime date) =>
+      AmlCategory.values.where((c) => isAmlDone(date, c)).length;
+
+  AmlCategory? nextIncompleteAml(DateTime date) {
+    for (final c in AmlCategory.values) {
+      if (!isAmlDone(date, c)) return c;
+    }
+    return null;
+  }
+
+  List<({DateTime date, int done})> weeklyAmlCounts(DateTime today) {
+    return List.generate(7, (idx) {
+      final d = today.subtract(Duration(days: 6 - idx));
+      return (date: d, done: amlDoneCount(d));
+    }, growable: false);
+  }
+
+  int amlStreak(DateTime today) {
+    var streak = 0;
+    var check = today;
+    // Allow today to still be in progress if yesterday was active.
+    if (amlDoneCount(check) == 0) {
+      check = check.subtract(const Duration(days: 1));
+    }
+    for (var i = 0; i < 60; i++) {
+      if (amlDoneCount(check) > 0) {
+        streak++;
+        check = check.subtract(const Duration(days: 1));
+      } else {
+        break;
+      }
+    }
+    return streak;
+  }
 
   final Set<String> _favoriteDuaIds = {};
   Set<String> get favoriteDuaIds => Set.unmodifiable(_favoriteDuaIds);
@@ -278,6 +346,7 @@ class AppState extends ChangeNotifier {
         repository.loadDailyDhikr(),
         repository.loadAsma(),
         repository.loadSurahs(),
+        repository.loadDailyHadith(),
       ]);
       _locations = results[0] as List<LocationEntry>;
       _duas = results[1] as List<DuaEntry>;
@@ -285,6 +354,7 @@ class AppState extends ChangeNotifier {
       _dailyDhikr = results[3] as List<DailyDhikr>;
       _asmaList = results[4] as List<AsmaEntry>;
       _surahs = results[5] as List<SurahEntry>;
+      _dailyHadiths = results[6] as List<DailyHadith>;
 
       final savedLocId = _prefs?.getString('location_id') ?? 'bd_dhaka';
       _location = _locations.firstWhere(
@@ -532,9 +602,24 @@ class AppState extends ChangeNotifier {
     }
 
     _quranPagesRead = (p.getInt('quran_pages_read') ?? 0).clamp(0, 604);
-    _quranDailyGoal = (p.getInt('quran_daily_goal') ?? 4).clamp(1, 60);
+    _quranDailyGoal = (p.getInt('quran_daily_goal') ?? 5).clamp(1, 60);
     _quranTodayPages = (p.getInt('quran_today_pages') ?? 0).clamp(0, 604);
     _quranTodayKey = p.getString('quran_today_key') ?? '';
+
+    for (final cat in AmlCategory.values) {
+      final t = p.getInt('aml_target_${cat.name}');
+      if (t != null && t > 0) {
+        _amlTargets[cat] = t.clamp(1, 10000);
+      }
+    }
+    for (final key in p.getKeys()) {
+      if (key.startsWith('aml_c_')) {
+        final v = p.getInt(key);
+        if (v != null && v >= 0) {
+          _amlCounts[key.substring(6)] = v;
+        }
+      }
+    }
   }
 
   void _recomputeSchedule() {
@@ -1016,6 +1101,52 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     await _prefs?.setInt('quran_pages_read', 0);
     await _prefs?.setInt('quran_today_pages', 0);
+  }
+
+  Future<void> incrementAml(
+    AmlCategory cat, {
+    int delta = 1,
+    DateTime? date,
+  }) async {
+    final targetDate = date ?? _schedule.date;
+    if (cat == AmlCategory.quran) {
+      await addQuranPages(delta);
+      return;
+    }
+    final key = '${_dateKey(targetDate)}_${cat.name}';
+    final next = ((_amlCounts[key] ?? 0) + delta).clamp(0, 100000);
+    _amlCounts[key] = next;
+    notifyListeners();
+    await _prefs?.setInt('aml_c_$key', next);
+  }
+
+  Future<void> setAmlTarget(AmlCategory cat, int target) async {
+    final clamped = target.clamp(1, 10000);
+    if (cat == AmlCategory.quran) {
+      await setQuranDailyGoal(clamped.clamp(1, 60));
+      return;
+    }
+    _amlTargets[cat] = clamped;
+    notifyListeners();
+    await _prefs?.setInt('aml_target_${cat.name}', clamped);
+  }
+
+  Future<void> resetTodayAml() async {
+    final today = _schedule.date;
+    final todayKey = _dateKey(today);
+    for (final cat in AmlCategory.values) {
+      if (cat == AmlCategory.quran) {
+        _quranTodayPages = 0;
+        _quranTodayKey = todayKey;
+        await _prefs?.setInt('quran_today_pages', 0);
+        await _prefs?.setString('quran_today_key', todayKey);
+      } else {
+        final key = '${todayKey}_${cat.name}';
+        _amlCounts[key] = 0;
+        await _prefs?.setInt('aml_c_$key', 0);
+      }
+    }
+    notifyListeners();
   }
 
   @override

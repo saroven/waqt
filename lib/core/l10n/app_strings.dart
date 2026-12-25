@@ -486,6 +486,45 @@ class AppStrings {
   String get goalComplete => isBn ? 'মাশাআল্লাহ! আজকের লক্ষ্য পূর্ণ' : 'MashaAllah! Today\'s goal done';
   String get markGoalReset => isBn ? 'অগ্রগতি রিসেট' : 'Reset progress';
 
+  // Daily Aml (5-circle tracker)
+  String get amlHeader => isBn ? 'আজকের আমল' : 'Today\'s Aml';
+  String get amlHeadline =>
+      isBn ? 'হোক অল্প আমল, কিন্তু নিয়মিত' : 'Small deeds, done consistently';
+  String get amlSubtitle => isBn
+      ? 'আল্লাহর সাথে সম্পর্ক হোক আরেকটু গভীর।'
+      : 'Grow a little closer to Allah each day.';
+  String amlName(AmlCategory cat) {
+    return switch (cat) {
+      AmlCategory.quran => isBn ? 'কুরআন' : 'Quran',
+      AmlCategory.hadith => isBn ? 'হাদিস' : 'Hadith',
+      AmlCategory.durood => isBn ? 'দরুদ' : 'Durood',
+      AmlCategory.istighfar => isBn ? 'ইস্তেগফার' : 'Istighfar',
+      AmlCategory.zikr => isBn ? 'যিকির' : 'Zikr',
+    };
+  }
+
+  String amlCta(AmlCategory? next) {
+    if (next == null) {
+      return isBn
+          ? 'মাশাআল্লাহ! আজকের সব আমল সম্পন্ন'
+          : 'MashaAllah! All 5 completed';
+    }
+    return switch (next) {
+      AmlCategory.quran => isBn ? 'কুরআন দিয়ে শুরু করি' : 'Start with Quran',
+      AmlCategory.hadith => isBn ? 'আজকের হাদিস পড়ি' : 'Read Today\'s Hadith',
+      AmlCategory.durood => isBn ? 'দরুদ দিয়ে চালিয়ে যাই' : 'Continue with Durood',
+      AmlCategory.istighfar => isBn ? 'ইস্তেগফার পড়ি' : 'Continue with Istighfar',
+      AmlCategory.zikr => isBn ? 'যিকির দিয়ে শেষ করি' : 'Finish with Zikr',
+    };
+  }
+
+  String get todayHadithLabel => isBn ? 'আজকের হাদিস' : 'Today\'s Hadith';
+  String get markAsRead => isBn ? 'পড়েছি' : 'Mark as Read';
+  String get alreadyRead => isBn ? 'পড়া হয়েছে' : 'Completed';
+  String get amlTargetsTitle => isBn ? 'আমলের লক্ষ্য ও অগ্রগতি' : 'Aml Targets & Progress';
+  String get amlStreakLabel => isBn ? 'দিন ধারাবাহিক' : 'day streak';
+  String get resetTodayAml => isBn ? 'আজকের হিসাব রিসেট' : 'Reset Today';
+
   String get sectionAbout => isBn ? 'পরিচিতি' : 'ABOUT';
   String get developerLabel => isBn ? 'ডেভেলপার' : 'Developer';
   String get developerSocial => isBn ? 'ফেসবুক' : 'Facebook';

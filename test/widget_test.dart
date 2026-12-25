@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:waqt/core/calendar/bangla_date.dart';
 import 'package:waqt/core/l10n/app_strings.dart';
+import 'package:waqt/core/models/daily_hadith.dart';
 import 'package:waqt/core/models/daily_reflection.dart';
 import 'package:waqt/core/models/dua_entry.dart';
 import 'package:waqt/core/models/islamic_content.dart';
@@ -246,6 +247,20 @@ void main() {
       expect(surahs[1].ayahs.length, 83);
       expect(surahs[2].ayahs.length, 30);
     });
+
+    test('daily_hadith.json contains 30 authentic Hadiths with EN/BN content', () {
+      final raw = File('assets/data/daily_hadith.json').readAsStringSync();
+      final list = (jsonDecode(raw) as List<dynamic>)
+          .map((e) => DailyHadith.fromJson(e as Map<String, dynamic>))
+          .toList();
+      expect(list.length, 30);
+      for (final h in list) {
+        expect(h.arabic.isNotEmpty, isTrue);
+        expect(h.meaningEn.isNotEmpty, isTrue);
+        expect(h.meaningBn.isNotEmpty, isTrue);
+        expect(h.reference.isNotEmpty, isTrue);
+      }
+    });
   });
 
   group('Localization & Formatting', () {
@@ -316,9 +331,21 @@ void main() {
     expect(find.text('টুলস'), findsOneWidget);
     expect(find.text('EN'), findsOneWidget);
 
-    // Switch back to English and verify Today's Reflection card (Ayah -> Dhikr)
+    // Switch back to English and verify Daily Aml card + Today's Reflection card
     await tester.tap(find.text('EN'));
     await tester.pump();
+    await tester.scrollUntilVisible(find.text('Start with Quran'), 300);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(find.text('Today\'s Aml • 0/5'), findsOneWidget);
+    expect(find.text('Small deeds, done consistently'), findsOneWidget);
+    await tester.tap(find.text('Hadith'));
+    await tester.pumpAndSettle();
+    expect(find.text('Today\'s Hadith'), findsOneWidget);
+    await tester.tap(find.text('Mark as Read'));
+    await tester.pumpAndSettle();
+    expect(find.text('Today\'s Aml • 1/5'), findsOneWidget);
+
     await tester.scrollUntilVisible(find.text('Daily Dhikr'), 300);
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -350));
     await tester.pumpAndSettle();
@@ -450,5 +477,20 @@ void main() {
     expect(state.quranDailyGoal, 10);
     await state.resetQuranProgress();
     expect(state.quranPagesRead, 0);
+
+    // Daily Aml 5-circle tracker
+    await state.setAmlTarget(AmlCategory.quran, 5);
+    expect(state.nextIncompleteAml(state.schedule.date), AmlCategory.quran);
+    await state.incrementAml(AmlCategory.quran, delta: 5);
+    expect(state.amlDoneCount(state.schedule.date), 1);
+    expect(state.nextIncompleteAml(state.schedule.date), AmlCategory.hadith);
+    await state.incrementAml(AmlCategory.hadith);
+    expect(state.amlDoneCount(state.schedule.date), 2);
+    expect(state.amlStreak(state.schedule.date), 1);
+    await state.setAmlTarget(AmlCategory.zikr, 33);
+    await state.incrementAml(AmlCategory.zikr, delta: 33);
+    expect(state.amlDoneCount(state.schedule.date), 3);
+    await state.resetTodayAml();
+    expect(state.amlDoneCount(state.schedule.date), 0);
   });
 }
