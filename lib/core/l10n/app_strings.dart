@@ -269,7 +269,7 @@ class AppStrings {
     final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
     final min = dt.minute.toString().padLeft(2, '0');
     final isPm = dt.hour >= 12;
-    final period = isBn ? (isPm ? 'অপরা.' : 'পূর্ব.') : (isPm ? 'PM' : 'AM');
+    final period = isBn ? (isPm ? 'অপরাহ্ণ' : 'পূর্বাহ্ণ') : (isPm ? 'PM' : 'AM');
     return '${formatDigits('$hour12:$min')} $period';
   }
 

@@ -963,7 +963,7 @@ class _PrayerRow extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
         decoration: BoxDecoration(
           color: highlighted
               ? primary.withValues(alpha: 0.09)
@@ -986,7 +986,7 @@ class _PrayerRow extends StatelessWidget {
                 color: highlighted ? primary : muted,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1042,22 +1042,25 @@ class _PrayerRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
             Text(
               s.formatTime(item.startTime),
               style: TextStyle(
-                fontSize: 15,
+                fontSize: 14,
                 fontWeight: highlighted ? FontWeight.w700 : FontWeight.w600,
                 color: highlighted ? primary : null,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: 2),
             IconButton(
               onPressed: onToggleBell,
               visualDensity: VisualDensity.compact,
-              padding: const EdgeInsets.only(left: 4),
-              constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+              padding: EdgeInsets.zero,
+              style: IconButton.styleFrom(
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
               tooltip: item.reminderEnabled ? s.reminderOn : s.reminderOff,
               icon: Icon(
                 item.reminderEnabled

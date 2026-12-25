@@ -198,6 +198,8 @@ void main() {
       final en = AppStrings.of(AppLanguage.en);
       final bn = AppStrings.of(AppLanguage.bn);
       expect(bn.formatDigits('05:23'), '০৫:২৩');
+      expect(bn.formatTime(DateTime.utc(2026, 12, 25, 5, 12)), '৫:১২ পূর্বাহ্ণ');
+      expect(bn.formatTime(DateTime.utc(2026, 12, 25, 15, 40)), '৩:৪০ অপরাহ্ণ');
       expect(bn.prayerName(PrayerType.fajr), 'ফজর');
       expect(bn.prayerName(PrayerType.dhuhr, isFriday: true), 'জুমআ');
 
