@@ -110,26 +110,118 @@ class AzanScheduler {
   }
 
   NotificationDetails _buildDetails(NotificationSoundMode soundMode) {
-    final bool useChime = soundMode == NotificationSoundMode.azanChime;
+    final String channelId;
+    final String channelName;
+    final bool playSound;
+    final String? rawName;
+    final String? iosSound;
+    final Importance importance;
+    final Priority priority;
+
+    switch (soundMode) {
+      case NotificationSoundMode.silent:
+        channelId = 'waqt_prayers_silent_v2';
+        channelName = 'Prayer Reminders (Silent)';
+        playSound = false;
+        rawName = null;
+        iosSound = null;
+        importance = Importance.defaultImportance;
+        priority = Priority.defaultPriority;
+      case NotificationSoundMode.system:
+        channelId = 'waqt_prayers_sys_v2';
+        channelName = 'Prayer Reminders (System)';
+        playSound = true;
+        rawName = null;
+        iosSound = null;
+        importance = Importance.high;
+        priority = Priority.high;
+      case NotificationSoundMode.azanChime:
+        channelId = 'waqt_prayers_chime_v2';
+        channelName = 'Prayer Reminders (Takbir)';
+        playSound = true;
+        rawName = 'azan_chime';
+        iosSound = 'azan_chime.wav';
+        importance = Importance.high;
+        priority = Priority.high;
+      case NotificationSoundMode.shortAzan:
+        channelId = 'waqt_prayers_short_v2';
+        channelName = 'Prayer Reminders (Short Azan)';
+        playSound = true;
+        rawName = 'short_azan';
+        iosSound = 'short_azan.wav';
+        importance = Importance.high;
+        priority = Priority.high;
+    }
+
     return NotificationDetails(
       android: AndroidNotificationDetails(
-        useChime ? 'waqt_prayers_chime_v2' : 'waqt_prayers_sys_v2',
-        useChime ? 'Prayer Reminders (Takbir)' : 'Prayer Reminders (System)',
+        channelId,
+        channelName,
         channelDescription:
             'Exact prayer start, Jam\'at & Sehri/Iftar notifications',
-        importance: Importance.high,
-        priority: Priority.high,
-        sound: useChime
-            ? const RawResourceAndroidNotificationSound('azan_chime')
+        importance: importance,
+        priority: priority,
+        playSound: playSound,
+        sound: rawName != null
+            ? RawResourceAndroidNotificationSound(rawName)
             : null,
       ),
       iOS: DarwinNotificationDetails(
         presentAlert: true,
         presentBadge: false,
-        presentSound: true,
-        sound: useChime ? 'azan_chime.wav' : null,
+        presentSound: playSound,
+        sound: iosSound,
       ),
     );
+  }
+
+  static const int ongoingNotificationId = 8888;
+
+  Future<void> showOngoingWaqt({
+    required String title,
+    required String body,
+  }) async {
+    if (kIsWeb) return;
+    try {
+      await initialize();
+      final details = NotificationDetails(
+        android: AndroidNotificationDetails(
+          'waqt_ongoing_v1',
+          'Current Waqt Status',
+          channelDescription:
+              'Persistent status bar notification showing current Waqt & next prayer',
+          importance: Importance.low,
+          priority: Priority.low,
+          ongoing: true,
+          autoCancel: false,
+          onlyAlertOnce: true,
+          playSound: false,
+          showWhen: false,
+          visibility: NotificationVisibility.public,
+        ),
+        iOS: const DarwinNotificationDetails(
+          presentAlert: false,
+          presentBadge: false,
+          presentSound: false,
+        ),
+      );
+      await _plugin.show(
+        id: ongoingNotificationId,
+        title: title,
+        body: body,
+        notificationDetails: details,
+      );
+    } catch (e) {
+      debugPrint('Waqt ongoing notification error: $e');
+    }
+  }
+
+  Future<void> cancelOngoingWaqt() async {
+    if (kIsWeb) return;
+    try {
+      await initialize();
+      await _plugin.cancel(id: ongoingNotificationId);
+    } catch (_) {}
   }
 
   Future<int> pendingCount() async {
@@ -167,7 +259,6 @@ class AzanScheduler {
           notificationDetails: _buildDetails(soundMode),
         );
       } catch (_) {
-        // Fallback to system sound if raw sound fails for any reason.
         await _plugin.show(
           id: 9999,
           title: title,
@@ -195,13 +286,20 @@ class AzanScheduler {
     required Map<PrayerType, bool> reminderToggles,
     required AppLanguage language,
     required NotificationSoundMode soundMode,
+    Map<PrayerType, NotificationSoundMode>? prayerSounds,
     required int preJamatMinutes,
     required bool sehriIftarAlerts,
   }) async {
     if (kIsWeb) return 0;
     try {
       await initialize();
-      await _plugin.cancelAllPendingNotifications();
+      // Keep the ongoing Waqt notification intact while rescheduling prayer alerts.
+      final pending = await _plugin.pendingNotificationRequests();
+      for (final req in pending) {
+        if (req.id != ongoingNotificationId) {
+          await _plugin.cancel(id: req.id);
+        }
+      }
 
       final strings = AppStrings.of(language);
       final targetTz = tz.getLocation(location.tz);
@@ -213,15 +311,16 @@ class AzanScheduler {
       var scheduleMode = exactAllowed
           ? AndroidScheduleMode.exactAllowWhileIdle
           : AndroidScheduleMode.inexactAllowWhileIdle;
-      var details = _buildDetails(soundMode);
 
       Future<void> scheduleOne({
         required int id,
         required String title,
         required String body,
         required DateTime utcTime,
+        required NotificationSoundMode mode,
       }) async {
         final tzTime = tz.TZDateTime.from(utcTime, targetTz);
+        final details = _buildDetails(mode);
         try {
           await _plugin.zonedSchedule(
             id: id,
@@ -232,15 +331,13 @@ class AzanScheduler {
             androidScheduleMode: scheduleMode,
           );
         } catch (_) {
-          // Recover automatically from exact-alarm denial or missing raw sound.
           scheduleMode = AndroidScheduleMode.inexactAllowWhileIdle;
-          details = _buildDetails(NotificationSoundMode.system);
           await _plugin.zonedSchedule(
             id: id,
             title: title,
             body: body,
             scheduledDate: tzTime,
-            notificationDetails: details,
+            notificationDetails: _buildDetails(NotificationSoundMode.system),
             androidScheduleMode: scheduleMode,
           );
         }
@@ -264,6 +361,7 @@ class AzanScheduler {
         for (final prayer in schedule.prayers) {
           if (!prayer.reminderEnabled) continue;
           final pName = strings.prayerName(prayer.type, isFriday: isFriday);
+          final pSound = prayerSounds?[prayer.type] ?? soundMode;
 
           final startUtc = prayer.startTime.subtract(offset);
           if (startUtc.isAfter(nowUtc)) {
@@ -275,6 +373,7 @@ class AzanScheduler {
                   ? '${strings.jamat}: ${strings.formatTime(prayer.jamatTime!)} • ${location.displayName(strings.isBn)}'
                   : location.displayName(strings.isBn),
               utcTime: startUtc,
+              mode: pSound,
             );
           }
 
@@ -291,6 +390,9 @@ class AzanScheduler {
                 body:
                     '${strings.jamat}: ${strings.formatTime(prayer.jamatTime!)} • ${location.displayName(strings.isBn)}',
                 utcTime: jamatAlertUtc,
+                mode: pSound == NotificationSoundMode.silent
+                    ? NotificationSoundMode.silent
+                    : NotificationSoundMode.system,
               );
             }
           }
@@ -309,6 +411,7 @@ class AzanScheduler {
               body:
                   '${strings.sehriEnds}: ${strings.formatTime(schedule.sehriEnds)} • ${location.displayName(strings.isBn)}',
               utcTime: sehriAlertUtc,
+              mode: soundMode,
             );
           }
 
@@ -321,6 +424,7 @@ class AzanScheduler {
               body:
                   '${strings.iftar}: ${strings.formatTime(schedule.iftar)} • ${location.displayName(strings.isBn)}',
               utcTime: iftarUtc,
+              mode: soundMode,
             );
           }
         }

@@ -41,6 +41,21 @@ enum JamatMode {
 enum NotificationSoundMode {
   system,
   azanChime,
+  silent,
+  shortAzan,
+}
+
+enum WidgetThemeMode {
+  emerald,
+  light,
+  dark,
+}
+
+enum SalahStatus {
+  none,
+  offered,
+  jamat,
+  missed,
 }
 
 enum MakruhRelation {

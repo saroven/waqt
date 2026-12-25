@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +18,8 @@ import '../prayer/prayer_time_engine.dart';
 class AppState extends ChangeNotifier {
   static const MethodChannel _widgetChannel =
       MethodChannel('com.waqt.app/widget');
+  static const MethodChannel _locationChannel =
+      MethodChannel('com.waqt.app/location');
 
   final AssetRepository repository;
   final PrayerTimeEngine engine;
@@ -145,6 +148,35 @@ class AppState extends ChangeNotifier {
   };
   Map<PrayerType, bool> get reminderToggles =>
       Map.unmodifiable(_reminderToggles);
+
+  final Map<PrayerType, NotificationSoundMode> _prayerSounds = {};
+  NotificationSoundMode soundModeFor(PrayerType type) =>
+      _prayerSounds[type] ?? _soundMode;
+
+  WidgetThemeMode _widgetTheme = WidgetThemeMode.emerald;
+  WidgetThemeMode get widgetTheme => _widgetTheme;
+
+  bool _ongoingWaqtNotif = false;
+  bool get ongoingWaqtNotif => _ongoingWaqtNotif;
+
+  final Set<String> _fastingDates = {};
+  bool isFastingOn(DateTime date) => _fastingDates.contains(_dateKey(date));
+  int fastedCountForDates(Iterable<DateTime> dates) =>
+      dates.where(isFastingOn).length;
+
+  final Map<String, SalahStatus> _salahLogs = {};
+  SalahStatus salahStatus(DateTime date, PrayerType prayer) =>
+      _salahLogs['${_dateKey(date)}_${prayer.name}'] ?? SalahStatus.none;
+
+  final Map<PrayerType, int> _qazaCounts = {
+    for (final p in PrayerType.values) p: 0,
+  };
+  int qazaCount(PrayerType prayer) => _qazaCounts[prayer] ?? 0;
+  int get totalQazaCount =>
+      _qazaCounts.values.fold(0, (sum, count) => sum + count);
+
+  static String _dateKey(DateTime dt) =>
+      '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
 
   final Set<String> _favoriteDuaIds = {};
   Set<String> get favoriteDuaIds => Set.unmodifiable(_favoriteDuaIds);
@@ -423,6 +455,40 @@ class AppState extends ChangeNotifier {
     _tasbihCount = p.getInt('tasbih_count') ?? 0;
     _tasbihTarget = p.getInt('tasbih_target') ?? 33;
     _tasbihTotal = p.getInt('tasbih_total') ?? 0;
+
+    final wtIdx = p.getInt('widget_theme');
+    if (wtIdx != null &&
+        wtIdx >= 0 &&
+        wtIdx < WidgetThemeMode.values.length) {
+      _widgetTheme = WidgetThemeMode.values[wtIdx];
+    }
+    _ongoingWaqtNotif = p.getBool('ongoing_waqt_notif') ?? false;
+
+    for (final prayer in PrayerType.values) {
+      final psIdx = p.getInt('sound_${prayer.name}');
+      if (psIdx != null &&
+          psIdx >= 0 &&
+          psIdx < NotificationSoundMode.values.length) {
+        _prayerSounds[prayer] = NotificationSoundMode.values[psIdx];
+      }
+      _qazaCounts[prayer] = (p.getInt('qaza_${prayer.name}') ?? 0).clamp(0, 99999);
+    }
+
+    final fastList = p.getStringList('fasting_dates');
+    if (fastList != null) {
+      _fastingDates
+        ..clear()
+        ..addAll(fastList);
+    }
+
+    for (final key in p.getKeys()) {
+      if (key.startsWith('salah_')) {
+        final raw = p.getInt(key);
+        if (raw != null && raw >= 0 && raw < SalahStatus.values.length) {
+          _salahLogs[key.substring(6)] = SalahStatus.values[raw];
+        }
+      }
+    }
   }
 
   void _recomputeSchedule() {
@@ -441,6 +507,9 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _syncNotifications() async {
+    final prayerSoundMap = {
+      for (final p in PrayerType.values) p: soundModeFor(p),
+    };
     final count = await AzanScheduler.instance.rescheduleWeek(
       engine: engine,
       location: _location,
@@ -452,13 +521,43 @@ class AppState extends ChangeNotifier {
       reminderToggles: _reminderToggles,
       language: _language,
       soundMode: _soundMode,
+      prayerSounds: prayerSoundMap,
       preJamatMinutes: _preJamatMinutes,
       sehriIftarAlerts: _sehriIftarAlerts,
     );
+    unawaited(_syncOngoingNotification());
     if (_scheduledNotificationsCount != count) {
       _scheduledNotificationsCount = count;
       notifyListeners();
     }
+  }
+
+  Future<void> _syncOngoingNotification() async {
+    if (!_ongoingWaqtNotif) {
+      await AzanScheduler.instance.cancelOngoingWaqt();
+      return;
+    }
+    final sch = _schedule;
+    final isFriday = sch.date.weekday == DateTime.friday;
+    final currentType = sch.currentPrayerType;
+    final currentItem = currentType == null
+        ? null
+        : sch.prayers.firstWhere((p) => p.type == currentType);
+    final hasCurrent = currentItem != null;
+    final title = hasCurrent
+        ? '${s.prayerName(currentItem.type, isFriday: isFriday)} • ${s.formatTimeRange(currentItem.startTime, currentItem.endTime)}'
+        : '${s.nextLabel}: ${s.prayerName(sch.nextPrayerType, isFriday: isFriday)} ${s.formatTime(sch.nextPrayerTime)}';
+    final parts = <String>[];
+    if (hasCurrent && currentItem.jamatTime != null) {
+      parts.add('${s.jamat}: ${s.formatTime(currentItem.jamatTime!)}');
+    }
+    parts.add(
+      '${s.nextLabel}: ${s.prayerName(sch.nextPrayerType, isFriday: isFriday)} ${s.formatTime(sch.nextPrayerTime)}',
+    );
+    await AzanScheduler.instance.showOngoingWaqt(
+      title: title,
+      body: parts.join(' • '),
+    );
   }
 
   Future<void> _syncHomeWidget() async {
@@ -487,6 +586,7 @@ class AppState extends ChangeNotifier {
           '${s.nextLabel}: ${s.prayerName(sch.nextPrayerType, isFriday: isFriday)} ${s.formatTime(sch.nextPrayerTime)}';
 
       await _widgetChannel.invokeMethod('updateWidget', {
+        'theme': _widgetTheme.name,
         'location': _location.displayName(s.isBn),
         'hijri': s.formatHijri(sch.hijriDay, sch.hijriMonth, sch.hijriYear),
         'label': hasCurrent ? s.currentWaqt : s.nextPrayer,
@@ -700,6 +800,135 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     await _prefs?.setInt('tasbih_target', target);
     await _prefs?.setInt('tasbih_count', _tasbihCount);
+  }
+
+  Future<void> setPrayerSoundMode(
+    PrayerType type,
+    NotificationSoundMode mode,
+  ) async {
+    _prayerSounds[type] = mode;
+    notifyListeners();
+    await _prefs?.setInt('sound_${type.name}', mode.index);
+    unawaited(_syncNotifications());
+  }
+
+  Future<void> setWidgetTheme(WidgetThemeMode mode) async {
+    if (_widgetTheme == mode) return;
+    _widgetTheme = mode;
+    notifyListeners();
+    await _prefs?.setInt('widget_theme', mode.index);
+    unawaited(_syncHomeWidget());
+  }
+
+  Future<void> setOngoingWaqtNotif(bool enabled) async {
+    _ongoingWaqtNotif = enabled;
+    notifyListeners();
+    await _prefs?.setBool('ongoing_waqt_notif', enabled);
+    await _syncOngoingNotification();
+  }
+
+  Future<void> toggleFasting(DateTime date) async {
+    final key = _dateKey(date);
+    if (_fastingDates.contains(key)) {
+      _fastingDates.remove(key);
+    } else {
+      _fastingDates.add(key);
+    }
+    notifyListeners();
+    await _prefs?.setStringList('fasting_dates', _fastingDates.toList());
+  }
+
+  Future<void> setSalahStatus(
+    DateTime date,
+    PrayerType prayer,
+    SalahStatus status,
+  ) async {
+    final key = '${_dateKey(date)}_${prayer.name}';
+    final prev = _salahLogs[key] ?? SalahStatus.none;
+    if (prev == status) return;
+    _salahLogs[key] = status;
+    // Automatically track Qaza count when marking/unmarking a prayer as missed.
+    if (prev != SalahStatus.missed && status == SalahStatus.missed) {
+      _qazaCounts[prayer] = (_qazaCounts[prayer] ?? 0) + 1;
+      await _prefs?.setInt('qaza_${prayer.name}', _qazaCounts[prayer]!);
+    } else if (prev == SalahStatus.missed && status != SalahStatus.missed) {
+      final dec = (_qazaCounts[prayer] ?? 0) - 1;
+      _qazaCounts[prayer] = dec < 0 ? 0 : dec;
+      await _prefs?.setInt('qaza_${prayer.name}', _qazaCounts[prayer]!);
+    }
+    notifyListeners();
+    await _prefs?.setInt('salah_$key', status.index);
+  }
+
+  Future<void> adjustQaza(PrayerType prayer, int delta) async {
+    final next = ((_qazaCounts[prayer] ?? 0) + delta).clamp(0, 99999);
+    _qazaCounts[prayer] = next;
+    notifyListeners();
+    await _prefs?.setInt('qaza_${prayer.name}', next);
+  }
+
+  /// Returns (offeredOrJamatCount, jamatCount, totalTrackedSlots) across the last 7 days.
+  ({int offered, int jamat, int total}) weeklySalahSummary(DateTime today) {
+    var offered = 0;
+    var jamat = 0;
+    for (var i = 0; i < 7; i++) {
+      final d = today.subtract(Duration(days: i));
+      for (final p in PrayerType.values) {
+        final st = salahStatus(d, p);
+        if (st == SalahStatus.offered) {
+          offered++;
+        } else if (st == SalahStatus.jamat) {
+          offered++;
+          jamat++;
+        }
+      }
+    }
+    return (offered: offered, jamat: jamat, total: 35);
+  }
+
+  /// Uses native Android LocationManager (no extra plugin) to pick the nearest district/city offline.
+  /// Returns the matched LocationEntry, or null on error/unsupported platform.
+  Future<LocationEntry?> detectNearestLocationWithGps() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
+    try {
+      final res =
+          await _locationChannel.invokeMapMethod<String, dynamic>('getCurrentLocation');
+      if (res == null) return null;
+      final lat = (res['lat'] as num?)?.toDouble();
+      final lon = (res['lon'] as num?)?.toDouble();
+      if (lat == null || lon == null) return null;
+
+      LocationEntry nearest = _locations.first;
+      var bestDist = double.infinity;
+      for (final loc in _locations) {
+        final d = _haversineKm(lat, lon, loc.lat, loc.lon);
+        if (d < bestDist) {
+          bestDist = d;
+          nearest = loc;
+        }
+      }
+      await setLocation(nearest);
+      return nearest;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static double _haversineKm(
+    double lat1,
+    double lon1,
+    double lat2,
+    double lon2,
+  ) {
+    const r = 6371.0;
+    final dLat = (lat2 - lat1) * math.pi / 180.0;
+    final dLon = (lon2 - lon1) * math.pi / 180.0;
+    final a = math.sin(dLat / 2) * math.sin(dLat / 2) +
+        math.cos(lat1 * math.pi / 180.0) *
+            math.cos(lat2 * math.pi / 180.0) *
+            math.sin(dLon / 2) *
+            math.sin(dLon / 2);
+    return r * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
   }
 
   @override

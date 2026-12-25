@@ -2,7 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/state/app_state.dart';
 import '../theme/waqt_theme.dart';
+import 'monthly_timetable_screen.dart';
 import 'qibla_screen.dart';
+import 'ramadan_screen.dart';
+import 'salah_tracker_screen.dart';
 import 'settings_screen.dart';
 import 'tasbih_screen.dart';
 
@@ -70,6 +73,96 @@ class ToolsScreen extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 14),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: primary.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Icon(Icons.nightlight_round, color: primary, size: 20),
+                  ),
+                  title: Text(
+                    s.ramadanTracker,
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                  ),
+                  subtitle: Text(
+                    s.ramadanTrackerSub,
+                    style: TextStyle(fontSize: 12, color: muted),
+                  ),
+                  trailing: Icon(Icons.chevron_right_rounded, color: muted),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ListenableBuilder(
+                        listenable: state,
+                        builder: (_, _) => RamadanScreen(state: state),
+                      ),
+                    ),
+                  ),
+                ),
+                const Divider(),
+                ListTile(
+                  leading: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: gold.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Icon(Icons.fact_check_outlined, color: gold, size: 20),
+                  ),
+                  title: Text(
+                    s.salahTracker,
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                  ),
+                  subtitle: Text(
+                    s.salahTrackerSub,
+                    style: TextStyle(fontSize: 12, color: muted),
+                  ),
+                  trailing: Icon(Icons.chevron_right_rounded, color: muted),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ListenableBuilder(
+                        listenable: state,
+                        builder: (_, _) => SalahTrackerScreen(state: state),
+                      ),
+                    ),
+                  ),
+                ),
+                const Divider(),
+                ListTile(
+                  leading: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: primary.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Icon(Icons.calendar_month_rounded, color: primary, size: 20),
+                  ),
+                  title: Text(
+                    s.monthlyTimetable,
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                  ),
+                  subtitle: Text(
+                    s.monthlyTimetableSub,
+                    style: TextStyle(fontSize: 12, color: muted),
+                  ),
+                  trailing: Icon(Icons.chevron_right_rounded, color: muted),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => MonthlyTimetableScreen(state: state),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 14),
           Card(

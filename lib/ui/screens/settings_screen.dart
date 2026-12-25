@@ -1,4 +1,6 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/models/prayer_schedule.dart';
 import '../../core/state/app_state.dart';
@@ -6,9 +8,36 @@ import '../theme/waqt_theme.dart';
 import '../widgets/location_picker_sheet.dart';
 
 class SettingsScreen extends StatelessWidget {
+  static const String _developerName = 'Mohammad Shah Alam';
+  static const String _developerFacebookUrl =
+      'https://www.facebook.com/shahalam.roven';
+
   final AppState state;
 
   const SettingsScreen({super.key, required this.state});
+
+  Future<void> _openDeveloperProfile(BuildContext context) async {
+    final s = state.s;
+    final uri = Uri.parse(_developerFacebookUrl);
+    var launched = false;
+    try {
+      launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      launched = false;
+    }
+    if (!launched) {
+      await Clipboard.setData(
+        const ClipboardData(text: _developerFacebookUrl),
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(s.linkCopiedFallback)),
+          );
+      }
+    }
+  }
 
   Future<void> _pickMethod(BuildContext context) async {
     final s = state.s;
@@ -195,34 +224,37 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      SizedBox(
-                        width: double.infinity,
-                        child: SegmentedButton<NotificationSoundMode>(
-                          showSelectedIcon: false,
-                          segments: [
-                            ButtonSegment(
-                              value: NotificationSoundMode.system,
-                              label: Text(
-                                sNow.soundSystem,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 12),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          NotificationSoundMode.silent,
+                          NotificationSoundMode.system,
+                          NotificationSoundMode.azanChime,
+                          NotificationSoundMode.shortAzan,
+                        ].map((m) {
+                          final selected = state.soundMode == m;
+                          return ChoiceChip(
+                            label: Text(
+                              sNow.soundLabel(m),
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight:
+                                    selected ? FontWeight.w700 : FontWeight.w500,
+                                color: selected
+                                    ? (isDark
+                                        ? const Color(0xFF00211A)
+                                        : Colors.white)
+                                    : null,
                               ),
                             ),
-                            ButtonSegment(
-                              value: NotificationSoundMode.azanChime,
-                              label: Text(
-                                sNow.soundAzanChime,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 12),
-                              ),
-                            ),
-                          ],
-                          selected: {state.soundMode},
-                          onSelectionChanged: (sel) =>
-                              state.setSoundMode(sel.first),
-                        ),
+                            selected: selected,
+                            selectedColor: primary,
+                            showCheckmark: false,
+                            visualDensity: VisualDensity.compact,
+                            onSelected: (_) => state.setSoundMode(m),
+                          );
+                        }).toList(),
                       ),
                       const SizedBox(height: 14),
                       Text(
@@ -276,6 +308,16 @@ class SettingsScreen extends StatelessWidget {
                         ),
                         value: state.sehriIftarAlerts,
                         onChanged: state.setSehriIftarAlerts,
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(sNow.ongoingWaqtLabel),
+                        subtitle: Text(
+                          sNow.ongoingWaqtDesc,
+                          style: TextStyle(fontSize: 12, color: muted),
+                        ),
+                        value: state.ongoingWaqtNotif,
+                        onChanged: state.setOngoingWaqtNotif,
                       ),
                       const Divider(),
                       const SizedBox(height: 10),
@@ -440,6 +482,34 @@ class SettingsScreen extends StatelessWidget {
                               state.setThemePreference(sel.first),
                         ),
                       ),
+                      const SizedBox(height: 14),
+                      Text(
+                        sNow.widgetThemeLabel,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<WidgetThemeMode>(
+                          showSelectedIcon: false,
+                          segments: WidgetThemeMode.values.map((m) {
+                            return ButtonSegment(
+                              value: m,
+                              label: Text(
+                                sNow.widgetThemeName(m),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            );
+                          }).toList(),
+                          selected: {state.widgetTheme},
+                          onSelectionChanged: (sel) =>
+                              state.setWidgetTheme(sel.first),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -512,15 +582,34 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 22),
-              Center(
-                child: Text(
-                  '${sNow.appName} • ${sNow.aboutVersion}',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: muted,
-                  ),
+              _SectionTitle(label: sNow.sectionAbout, muted: muted),
+              Card(
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: Icon(Icons.info_outline_rounded, color: primary),
+                      title: Text(sNow.appName),
+                      trailing: Text(
+                        sNow.aboutVersion,
+                        style: TextStyle(fontSize: 12.5, color: muted),
+                      ),
+                    ),
+                    const Divider(),
+                    ListTile(
+                      leading: Icon(Icons.person_outline_rounded, color: primary),
+                      title: const Text(_developerName),
+                      subtitle: Text(
+                        '${sNow.developerLabel} • ${sNow.developerSocial}',
+                        style: TextStyle(fontSize: 12, color: muted),
+                      ),
+                      trailing: Icon(
+                        Icons.open_in_new_rounded,
+                        size: 18,
+                        color: muted,
+                      ),
+                      onTap: () => _openDeveloperProfile(context),
+                    ),
+                  ],
                 ),
               ),
             ],

@@ -31,11 +31,37 @@ class _LocationPickerSheet extends StatefulWidget {
 class _LocationPickerSheetState extends State<_LocationPickerSheet> {
   final TextEditingController _controller = TextEditingController();
   String _query = '';
+  bool _detectingGps = false;
 
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _useGps() async {
+    if (_detectingGps) return;
+    setState(() => _detectingGps = true);
+    final s = widget.state.s;
+    final matched = await widget.state.detectNearestLocationWithGps();
+    if (!mounted) return;
+    setState(() => _detectingGps = false);
+    if (matched != null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              '${s.gpsUpdatedPrefix} ${matched.displayName(s.isBn)}',
+            ),
+          ),
+        );
+      Navigator.of(context).pop();
+    } else {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(s.gpsFailed)));
+    }
   }
 
   @override
@@ -86,7 +112,7 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -97,7 +123,24 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _detectingGps ? null : _useGps,
+                      icon: _detectingGps
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.my_location_rounded, size: 18),
+                      label: Text(
+                        _detectingGps ? s.detectingLocation : s.useGpsLocation,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
                   TextField(
                     controller: _controller,
                     onChanged: (v) => setState(() => _query = v),

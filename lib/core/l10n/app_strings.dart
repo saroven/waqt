@@ -219,7 +219,7 @@ class AppStrings {
   String get notifSettings => isBn ? 'রিমাইন্ডার ও সাউন্ড' : 'Reminders & Sound';
   String get notifSound => isBn ? 'নোটিফিকেশন সাউন্ড' : 'Notification Sound';
   String get soundSystem => isBn ? 'সিস্টেম টোন' : 'System Chime';
-  String get soundAzanChime => isBn ? 'তাকবীর / আজান' : 'Takbir / Chime';
+  String get soundAzanChime => isBn ? 'তাকবীর টোন' : 'Takbir Chime';
   String get preJamatReminder => isBn ? 'জামাতের আগে রিমাইন্ডার' : 'Pre-Jam\'at Reminder';
   String get sehriIftarAlerts => isBn ? 'সেহরি ও ইফতার অ্যালার্ট' : 'Sehri & Iftar Alerts';
   String get sehriIftarDesc => isBn
@@ -387,5 +387,69 @@ class AppStrings {
   String get qiblaGotIt => isBn ? 'বুঝেছি' : 'Got it';
   String get qiblaDegreeAway => isBn ? 'বাকি' : 'away';
 
-  String get aboutVersion => isBn ? 'সংস্করণ ০.৪.১' : 'Version 0.4.1';
+  // Per-prayer sound modes
+  String get alertSoundLabel => isBn ? 'অ্যালার্ট সাউন্ড' : 'Alert Sound';
+  String soundLabel(NotificationSoundMode mode) {
+    return switch (mode) {
+      NotificationSoundMode.silent => isBn ? 'নীরব' : 'Silent',
+      NotificationSoundMode.system => isBn ? 'সিস্টেম' : 'System',
+      NotificationSoundMode.azanChime => isBn ? 'তাকবীর' : 'Takbir',
+      NotificationSoundMode.shortAzan => isBn ? 'সংক্ষিপ্ত আজান' : 'Short Azan',
+    };
+  }
+
+  // Widget theme & ongoing notification
+  String get widgetThemeLabel => isBn ? 'হোম উইজেট থিম' : 'Home Widget Theme';
+  String widgetThemeName(WidgetThemeMode mode) {
+    return switch (mode) {
+      WidgetThemeMode.emerald => isBn ? 'এমেরাল্ড' : 'Emerald',
+      WidgetThemeMode.light => isBn ? 'লাইট' : 'Light',
+      WidgetThemeMode.dark => isBn ? 'ডার্ক' : 'Dark',
+    };
+  }
+
+  String get ongoingWaqtLabel => isBn ? 'স্থায়ী ওয়াক্ত নোটিফিকেশন' : 'Ongoing Waqt Notification';
+  String get ongoingWaqtDesc => isBn
+      ? 'নোটিফিকেশন বারে বর্তমান ওয়াক্ত ও পরবর্তী নামাজ দেখান'
+      : 'Pin current Waqt & next prayer in status bar';
+
+  // GPS auto-location
+  String get useGpsLocation => isBn ? 'GPS দিয়ে অবস্থান খুঁজুন' : 'Use GPS Location';
+  String get detectingLocation => isBn ? 'অবস্থান নির্ণয় হচ্ছে...' : 'Detecting location...';
+  String get gpsUpdatedPrefix => isBn ? 'নিকটস্থ শহর:' : 'Nearest city:';
+  String get gpsFailed => isBn
+      ? 'GPS অবস্থান পাওয়া যায়নি — তালিকা থেকে শহর বাছুন।'
+      : 'Could not detect GPS location — pick a city below.';
+
+  // Ramadan & Fasting Tracker
+  String get ramadanTracker => isBn ? 'রমজান ও রোজা' : 'Ramadan & Fasting';
+  String get ramadanTrackerSub => isBn ? 'কাউন্টডাউন, সেহরি-ইফতার ও রোজার লগ' : 'Countdown, calendar & fasting log';
+  String get daysToRamadan => isBn ? 'রমজান শুরু হতে বাকি' : 'Days until Ramadan';
+  String get ramadanDayLabel => isBn ? 'রমজানের দিন' : 'Ramadan Day';
+  String get fastedLabel => isBn ? 'রোজা রেখেছেন' : 'Fasted';
+  String get dayCol => isBn ? 'দিন' : 'Day';
+  String get dateCol => isBn ? 'তারিখ' : 'Date';
+
+  // Salah & Qaza Tracker
+  String get salahTracker => isBn ? 'নামাজ ও কাজা' : 'Salah & Qaza';
+  String get salahTrackerSub => isBn ? 'দৈনিক ৫ ওয়াক্ত ও সাপ্তাহিক সারাংশ' : 'Daily checklist & weekly summary';
+  String get weeklyConsistency => isBn ? 'গত ৭ দিনের ধারাবাহিকতা' : 'Last 7 days consistency';
+  String get statusNone => isBn ? '—' : '—';
+  String get statusOffered => isBn ? 'আদায়' : 'Offered';
+  String get statusJamat => isBn ? 'জামাত' : 'Jam\'at';
+  String get statusMissed => isBn ? 'মিস' : 'Missed';
+  String get qazaCounterTitle => isBn ? 'কাজা হিসাব' : 'Qaza Counter';
+  String get offerOneQaza => isBn ? '১ কাজা আদায়' : 'Pray 1';
+
+  // Monthly Timetable
+  String get monthlyTimetable => isBn ? 'মাসিক সময়সূচি' : 'Monthly Timetable';
+  String get monthlyTimetableSub => isBn ? 'পূর্ণ মাসের তালিকা ও এক্সপোর্ট' : 'Full month table & export';
+  String get exportCsv => isBn ? 'এক্সপোর্ট' : 'Export';
+  String get exportedCopied => isBn ? 'মাসিক সময়সূচি কপি হয়েছে' : 'Monthly timetable copied to clipboard';
+
+  String get sectionAbout => isBn ? 'পরিচিতি' : 'ABOUT';
+  String get developerLabel => isBn ? 'ডেভেলপার' : 'Developer';
+  String get developerSocial => isBn ? 'ফেসবুক' : 'Facebook';
+  String get linkCopiedFallback => isBn ? 'লিংক কপি হয়েছে' : 'Profile link copied';
+  String get aboutVersion => isBn ? 'সংস্করণ ০.৫.০' : 'Version 0.5.0';
 }

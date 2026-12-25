@@ -271,11 +271,13 @@ void main() {
     expect(find.text('Tools'), findsOneWidget);
     expect(find.text('বাংলা'), findsOneWidget);
 
-    // Tap Fajr row to open combined Waqt Details + Jam'at sheet
+    // Tap Fajr row to open combined Waqt Details + Jam'at + Sound sheet
     await tester.tap(find.text('Fajr').first);
     await tester.pumpAndSettle();
     expect(find.text('Waqt Details'), findsOneWidget);
     expect(find.text('Set Local Jam\'at Time'), findsOneWidget);
+    expect(find.text('Alert Sound'), findsOneWidget);
+    expect(find.text('Short Azan'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 
@@ -298,16 +300,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Count in Tasbih'), findsOneWidget);
 
-    // Switch back to English and navigate tabs
+    // Switch to Duas tab
     await tester.tap(find.text('Duas'));
     await tester.pump();
     expect(find.text('Translit'), findsOneWidget);
 
+    // Switch to Tools tab and check new tools
     await tester.tap(find.text('Tools'));
     await tester.pump();
     expect(find.text('Qibla Compass'), findsOneWidget);
     expect(find.text('Tasbih'), findsOneWidget);
+    expect(find.text('Ramadan & Fasting'), findsOneWidget);
+    expect(find.text('Salah & Qaza'), findsOneWidget);
+    expect(find.text('Monthly Timetable'), findsOneWidget);
     expect(find.textContaining('No account'), findsNothing);
+
+    // Open Ramadan screen
+    await tester.tap(find.text('Ramadan & Fasting'));
+    await tester.pumpAndSettle();
+    expect(find.text('Days until Ramadan'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Open Salah & Qaza screen
+    await tester.tap(find.text('Salah & Qaza'));
+    await tester.pumpAndSettle();
+    expect(find.text('Last 7 days consistency'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Open Monthly Timetable screen
+    await tester.tap(find.text('Monthly Timetable'));
+    await tester.pumpAndSettle();
+    expect(find.text('Export'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
     // Open Qibla and verify calibration guide & sensor status
     await tester.tap(find.text('Qibla Compass'));
@@ -324,7 +351,41 @@ void main() {
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Send Test Alert'), findsOneWidget);
+    expect(find.text('Ongoing Waqt Notification'), findsOneWidget);
     expect(find.textContaining('AMOLED'), findsNothing);
     expect(find.textContaining('No account'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Home Widget Theme'), 300);
+    expect(find.text('Home Widget Theme'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Mohammad Shah Alam'), 300);
+    expect(find.text('Mohammad Shah Alam'), findsOneWidget);
+  });
+
+  test('AppState tracks per-prayer sound, fasting log, Salah/Qaza, and widget theme', () async {
+    SharedPreferences.setMockInitialValues({});
+    final state = AppState();
+    await state.init(startTicker: false, loadAssets: false);
+
+    final day = DateTime.utc(2026, 12, 25);
+    await state.setPrayerSoundMode(PrayerType.fajr, NotificationSoundMode.shortAzan);
+    await state.setPrayerSoundMode(PrayerType.dhuhr, NotificationSoundMode.silent);
+    expect(state.soundModeFor(PrayerType.fajr), NotificationSoundMode.shortAzan);
+    expect(state.soundModeFor(PrayerType.dhuhr), NotificationSoundMode.silent);
+
+    await state.setWidgetTheme(WidgetThemeMode.dark);
+    expect(state.widgetTheme, WidgetThemeMode.dark);
+
+    await state.toggleFasting(day);
+    expect(state.isFastingOn(day), isTrue);
+    expect(state.fastedCountForDates([day]), 1);
+
+    await state.setSalahStatus(day, PrayerType.fajr, SalahStatus.jamat);
+    await state.setSalahStatus(day, PrayerType.asr, SalahStatus.missed);
+    expect(state.qazaCount(PrayerType.asr), 1);
+    final summary = state.weeklySalahSummary(day);
+    expect(summary.offered, 1);
+    expect(summary.jamat, 1);
+
+    await state.setSalahStatus(day, PrayerType.asr, SalahStatus.offered);
+    expect(state.qazaCount(PrayerType.asr), 0);
   });
 }

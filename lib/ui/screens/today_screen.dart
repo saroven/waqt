@@ -37,6 +37,7 @@ class TodayScreen extends StatelessWidget {
       hour: existing.fixedHour,
       minute: existing.fixedMinute,
     );
+    NotificationSoundMode selectedSound = state.soundModeFor(item.type);
 
     await showModalBottomSheet<void>(
       context: context,
@@ -336,6 +337,48 @@ class TodayScreen extends StatelessWidget {
                       ),
                     ],
                   ],
+                  const SizedBox(height: 14),
+                  Text(
+                    s.alertSoundLabel,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      NotificationSoundMode.silent,
+                      NotificationSoundMode.system,
+                      NotificationSoundMode.azanChime,
+                      NotificationSoundMode.shortAzan,
+                    ].map((m) {
+                      final selected = selectedSound == m;
+                      return ChoiceChip(
+                        label: Text(
+                          s.soundLabel(m),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight:
+                                selected ? FontWeight.w700 : FontWeight.w500,
+                            color: selected
+                                ? (isDark
+                                    ? const Color(0xFF00211A)
+                                    : Colors.white)
+                                : null,
+                          ),
+                        ),
+                        selected: selected,
+                        selectedColor: primary,
+                        showCheckmark: false,
+                        visualDensity: VisualDensity.compact,
+                        onSelected: (_) =>
+                            setModalState(() => selectedSound = m),
+                      );
+                    }).toList(),
+                  ),
                   const SizedBox(height: 16),
                   Row(
                     children: [
@@ -354,6 +397,7 @@ class TodayScreen extends StatelessWidget {
                               previewConfig,
                               isFridayJumuah: isFridayJumuah,
                             );
+                            state.setPrayerSoundMode(item.type, selectedSound);
                             Navigator.of(ctx).pop();
                           },
                           child: Text(s.save),
