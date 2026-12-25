@@ -27,7 +27,7 @@ flutter build appbundle --release
 flutter build ios --release
 ```
 
-## Notes Before Store Release
-- Replace the debug signing configuration in `android/app/build.gradle.kts` with your release keystore before uploading to Google Play.
-- Replace the default launcher icons in `android/app/src/main/res/` and `ios/Runner/Assets.xcassets/` with your Waqt brand icon.
-- Confirm your unique bundle/application ID (`com.waqt.app.waqt` currently set as starter ID).
+## Android Release Signing (Persistent)
+- GitHub Actions signs every release APK using the repository secrets `WAQT_KEYSTORE_BASE64`, `WAQT_KEYSTORE_PASSWORD`, `WAQT_KEY_ALIAS`, and `WAQT_KEY_PASSWORD` (no keystore or password is ever committed to git).
+- For local signed builds, place your keystore at `android/app/waqt-release.jks` and create `android/key.properties` (both are gitignored).
+- Replace the default application/bundle ID (`com.waqt.app.waqt`) before Play Store submission if you want a custom ID.

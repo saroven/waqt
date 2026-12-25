@@ -347,7 +347,7 @@ class AppStrings {
     return '$dName, ${formatDigits('${dt.day}')} $mName ${formatDigits('${dt.year}')}';
   }
 
-  String get aboutVersion => isBn ? 'সংস্করণ ০.৩.০ (অফলাইন-ফার্স্ট)' : 'Version 0.3.0 (Offline-First)';
+  String get aboutVersion => isBn ? 'সংস্করণ ০.৩.১ (অফলাইন-ফার্স্ট)' : 'Version 0.3.1 (Offline-First)';
   String get privacyNote => isBn
       ? 'কোনো অ্যাকাউন্ট নেই। কোনো বিজ্ঞাপন নেই। সব ডেটা আপনার ফোনেই থাকে।'
       : 'No account. No ads. All data stays on your device.';

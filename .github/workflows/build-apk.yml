@@ -38,8 +38,36 @@ jobs:
       - name: Run tests
         run: flutter test
 
+      - name: Configure persistent Android signing
+        env:
+          WAQT_KEYSTORE_BASE64: ${{ secrets.WAQT_KEYSTORE_BASE64 }}
+          WAQT_KEYSTORE_PASSWORD: ${{ secrets.WAQT_KEYSTORE_PASSWORD }}
+          WAQT_KEY_ALIAS: ${{ secrets.WAQT_KEY_ALIAS }}
+          WAQT_KEY_PASSWORD: ${{ secrets.WAQT_KEY_PASSWORD }}
+        run: |
+          if [ -z "$WAQT_KEYSTORE_BASE64" ] || [ -z "$WAQT_KEYSTORE_PASSWORD" ] || [ -z "$WAQT_KEY_ALIAS" ] || [ -z "$WAQT_KEY_PASSWORD" ]; then
+            echo "::error::Missing Waqt release signing secrets (WAQT_KEYSTORE_BASE64 / WAQT_KEYSTORE_PASSWORD / WAQT_KEY_ALIAS / WAQT_KEY_PASSWORD)."
+            exit 1
+          fi
+          echo "$WAQT_KEYSTORE_BASE64" | base64 --decode > android/app/waqt-release.jks
+          cat > android/key.properties <<EOF
+          storePassword=$WAQT_KEYSTORE_PASSWORD
+          keyPassword=$WAQT_KEY_PASSWORD
+          keyAlias=$WAQT_KEY_ALIAS
+          storeFile=waqt-release.jks
+          EOF
+
       - name: Build split-per-ABI release APKs
         run: flutter build apk --release --split-per-abi
+
+      - name: Clean up signing files
+        if: always()
+        run: rm -f android/app/waqt-release.jks android/key.properties
+
+      - name: Verify APK signing certificate
+        run: |
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
+          "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 
       - name: Upload APKs as workflow artifact
         uses: actions/upload-artifact@v4
@@ -51,4 +79,11 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          body: |
+            **Which file should I install?**
+            - Most modern Android phones (64-bit): **`app-arm64-v8a-release.apk`**
+            - Older 32-bit Android phones: `app-armeabi-v7a-release.apk`
+            - Emulators / x86_64: `app-x86_64-release.apk`
+
+            Signed with Waqt's persistent release key so future updates install in-place without uninstalling.
           files: build/app/outputs/flutter-apk/*.apk
