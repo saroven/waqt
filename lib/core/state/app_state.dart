@@ -82,6 +82,15 @@ class AppState extends ChangeNotifier {
     return diff.isNegative ? Duration.zero : diff;
   }
 
+  Duration get timeToCurrentPrayerEnd {
+    final locNow = engine.locationNow(_location, _now);
+    final endTime = _schedule.currentPrayerType == PrayerType.fajr
+        ? _schedule.sunrise
+        : _schedule.nextPrayerTime;
+    final diff = endTime.difference(locNow);
+    return diff.isNegative ? Duration.zero : diff;
+  }
+
   Future<void> init({bool startTicker = true, bool loadAssets = true}) async {
     _recomputeSchedule();
 

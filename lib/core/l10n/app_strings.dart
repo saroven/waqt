@@ -16,8 +16,11 @@ class AppStrings {
   String get tabTools => isBn ? 'টুলস' : 'Tools';
 
   // Home / Today
+  String get currentWaqt => isBn ? 'বর্তমান ওয়াক্ত' : 'CURRENT WAQT';
   String get nextPrayer => isBn ? 'পরবর্তী নামাজ' : 'NEXT PRAYER';
   String get startsIn => isBn ? 'বাকি' : 'Starts in';
+  String get endsIn => isBn ? 'শেষ হতে বাকি' : 'Ends in';
+  String get nextLabel => isBn ? 'পরবর্তী' : 'Next';
   String get jamat => isBn ? 'জামাত' : 'Jam\'at';
   String get sehriEnds => isBn ? 'সেহরির শেষ' : 'Sehri Ends';
   String get iftar => isBn ? 'ইফতার' : 'Iftar';
@@ -39,11 +42,12 @@ class AppStrings {
   String get otherTimes => isBn ? 'অন্যান্য সময়' : 'Additional Times';
   String get offlineBadge => isBn ? 'অফলাইন' : 'Offline';
 
-  String prayerName(PrayerType type) {
+  String prayerName(PrayerType type, {bool isFriday = false}) {
     switch (type) {
       case PrayerType.fajr:
         return isBn ? 'ফজর' : 'Fajr';
       case PrayerType.dhuhr:
+        if (isFriday) return isBn ? 'জুমআ' : 'Jumu\'ah';
         return isBn ? 'যোহর' : 'Dhuhr';
       case PrayerType.asr:
         return isBn ? 'আসর' : 'Asr';

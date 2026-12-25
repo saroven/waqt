@@ -148,6 +148,26 @@ class TodayScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = state.s;
     final sch = state.schedule;
+    final isFriday = sch.date.weekday == DateTime.friday;
+    final currentType = sch.currentPrayerType;
+    final currentItem = currentType == null
+        ? null
+        : sch.prayers.firstWhere((p) => p.type == currentType);
+    final hasCurrent = currentItem != null;
+    final heroHeader = hasCurrent ? s.currentWaqt : s.nextPrayer;
+    final heroTitle = s.prayerName(
+      hasCurrent ? currentItem.type : sch.nextPrayerType,
+      isFriday: isFriday,
+    );
+    final heroSubtitle = hasCurrent
+        ? '${s.formatTime(currentItem.startTime)} • ${s.nextLabel}: ${s.prayerName(sch.nextPrayerType, isFriday: isFriday)} (${s.formatTime(sch.nextPrayerTime)})'
+        : s.formatTime(sch.nextPrayerTime);
+    final heroCountdownLabel = hasCurrent ? s.endsIn : s.startsIn;
+    final heroCountdown =
+        hasCurrent ? state.timeToCurrentPrayerEnd : state.timeToNextPrayer;
+    final heroJamat = hasCurrent
+        ? (currentItem.jamatTime ?? sch.nextJamatTime)
+        : sch.nextJamatTime;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final primary = isDark ? WaqtColors.darkPrimary : WaqtColors.lightPrimary;
     final gold = isDark ? WaqtColors.darkGold : WaqtColors.lightGold;
@@ -271,7 +291,7 @@ class TodayScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          s.nextPrayer,
+                          heroHeader,
                           style: TextStyle(
                             fontSize: 11,
                             letterSpacing: 1.2,
@@ -319,7 +339,7 @@ class TodayScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                s.prayerName(sch.nextPrayerType),
+                                heroTitle,
                                 style: const TextStyle(
                                   fontSize: 30,
                                   fontWeight: FontWeight.w800,
@@ -329,9 +349,11 @@ class TodayScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                s.formatTime(sch.nextPrayerTime),
+                                heroSubtitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 15,
+                                  fontSize: 13.5,
                                   fontWeight: FontWeight.w500,
                                   color: Colors.white.withValues(alpha: 0.85),
                                 ),
@@ -339,18 +361,19 @@ class TodayScreen extends StatelessWidget {
                             ],
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Text(
-                              s.startsIn,
+                              heroCountdownLabel,
                               style: TextStyle(
                                 fontSize: 11,
                                 color: Colors.white.withValues(alpha: 0.7),
                               ),
                             ),
                             Text(
-                              s.formatDuration(state.timeToNextPrayer),
+                              s.formatDuration(heroCountdown),
                               style: const TextStyle(
                                 fontSize: 28,
                                 fontWeight: FontWeight.w700,
@@ -391,7 +414,7 @@ class TodayScreen extends StatelessWidget {
                               value: s.formatTime(sch.iftar),
                             ),
                           ),
-                          if (sch.nextJamatTime != null) ...[
+                          if (heroJamat != null) ...[
                             Container(
                               width: 1,
                               height: 24,
@@ -400,7 +423,7 @@ class TodayScreen extends StatelessWidget {
                             Expanded(
                               child: _HeroStat(
                                 label: s.jamat,
-                                value: s.formatTime(sch.nextJamatTime!),
+                                value: s.formatTime(heroJamat),
                                 accent: isDark
                                     ? WaqtColors.darkGold
                                     : const Color(0xFFF3CF87),
@@ -623,7 +646,10 @@ class _PrayerRow extends StatelessWidget {
                   Row(
                     children: [
                       Text(
-                        s.prayerName(item.type),
+                        s.prayerName(
+                          item.type,
+                          isFriday: state.schedule.date.weekday == DateTime.friday,
+                        ),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight:
