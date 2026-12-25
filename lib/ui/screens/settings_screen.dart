@@ -57,7 +57,6 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = state.s;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final primary = isDark ? WaqtColors.darkPrimary : WaqtColors.lightPrimary;
     final gold = isDark ? WaqtColors.darkGold : WaqtColors.lightGold;
@@ -136,7 +135,10 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     const Divider(),
                     ListTile(
-                      leading: Icon(Icons.calendar_month_outlined, color: primary),
+                      leading: Icon(
+                        Icons.calendar_month_outlined,
+                        color: primary,
+                      ),
                       title: Text(sNow.hijriAdjustment),
                       subtitle: Text(
                         '${state.hijriOffsetDays >= 0 ? '+' : ''}${sNow.formatDigits('${state.hijriOffsetDays}')} ${sNow.days}',
@@ -161,7 +163,117 @@ class SettingsScreen extends StatelessWidget {
                         ],
                       ),
                     ),
+                    const Divider(),
+                    SwitchListTile(
+                      secondary: Icon(Icons.event_note_outlined, color: primary),
+                      title: Text(sNow.showBanglaDate),
+                      value: state.showBanglaDate,
+                      onChanged: state.setShowBanglaDate,
+                    ),
                   ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        sNow.notifSettings,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        sNow.notifSound,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<NotificationSoundMode>(
+                          segments: [
+                            ButtonSegment(
+                              value: NotificationSoundMode.system,
+                              label: Text(
+                                sNow.soundSystem,
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ),
+                            ButtonSegment(
+                              value: NotificationSoundMode.azanChime,
+                              label: Text(
+                                sNow.soundAzanChime,
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ),
+                          ],
+                          selected: {state.soundMode},
+                          onSelectionChanged: (sel) =>
+                              state.setSoundMode(sel.first),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        sNow.preJamatReminder,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<int>(
+                          segments: [
+                            ButtonSegment(
+                              value: 0,
+                              label: Text(sNow.off),
+                            ),
+                            ButtonSegment(
+                              value: 5,
+                              label: Text(
+                                '${sNow.formatDigits('5')} ${sNow.minutesShort}',
+                              ),
+                            ),
+                            ButtonSegment(
+                              value: 10,
+                              label: Text(
+                                '${sNow.formatDigits('10')} ${sNow.minutesShort}',
+                              ),
+                            ),
+                            ButtonSegment(
+                              value: 15,
+                              label: Text(
+                                '${sNow.formatDigits('15')} ${sNow.minutesShort}',
+                              ),
+                            ),
+                          ],
+                          selected: {state.preJamatMinutes},
+                          onSelectionChanged: (sel) =>
+                              state.setPreJamatMinutes(sel.first),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(sNow.sehriIftarAlerts),
+                        subtitle: Text(
+                          sNow.sehriIftarDesc,
+                          style: TextStyle(fontSize: 12, color: muted),
+                        ),
+                        value: state.sehriIftarAlerts,
+                        onChanged: state.setSehriIftarAlerts,
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 14),
@@ -274,7 +386,7 @@ class SettingsScreen extends StatelessWidget {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text(s.permissionRequested),
+                                  content: Text(sNow.permissionRequested),
                                 ),
                               );
                             }

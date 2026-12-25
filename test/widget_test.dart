@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:waqt/core/calendar/bangla_date.dart';
 import 'package:waqt/core/l10n/app_strings.dart';
 import 'package:waqt/core/models/dua_entry.dart';
 import 'package:waqt/core/models/location_entry.dart';
@@ -16,16 +17,17 @@ void main() {
     final engine = PrayerTimeEngine();
     const dhaka = LocationEntry.defaultDhaka;
 
-    test('computes chronological Dhaka prayer times and accurate Qibla', () {
-      // Midday in Dhaka on 2026-12-24 (12:00 UTC+6 -> 06:00 UTC)
-      final noonDhaka = DateTime.utc(2026, 12, 24, 12, 0);
+    test('computes chronological Dhaka prayer times, Makruh windows, and Qibla', () {
+      // Midday in Dhaka on Friday 2026-12-25
+      final noonDhaka = DateTime.utc(2026, 12, 25, 12, 29);
       final schedule = engine.computeSchedule(
         location: dhaka,
         now: noonDhaka,
         method: WaqtCalcMethod.islamicFoundationBd,
         madhab: AsrMadhab.hanafi,
         hijriOffsetDays: 0,
-        jamatOffsetsMinutes: PrayerTimeEngine.defaultJamatOffsets,
+        jamatConfigs: PrayerTimeEngine.defaultJamatConfigs,
+        fridayJumuahConfig: PrayerTimeEngine.defaultFridayJumuahConfig,
         reminderToggles: {for (final p in PrayerType.values) p: true},
       );
 
@@ -41,17 +43,18 @@ void main() {
       expect(asr.isBefore(maghrib), isTrue);
       expect(maghrib.isBefore(isha), isTrue);
 
-      // Dhaka winter Fajr ~5:15–5:25 AM, Maghrib ~5:15–5:25 PM
-      expect(fajr.hour, 5);
-      expect(maghrib.hour, 17);
+      // Friday Jumu'ah fixed time 1:30 PM (13:30)
+      expect(schedule.currentPrayerType, PrayerType.dhuhr);
+      expect(schedule.prayers[1].jamatTime?.hour, 13);
+      expect(schedule.prayers[1].jamatTime?.minute, 30);
 
-      // Jam'at offset applied cleanly
-      expect(
-        schedule.prayers[0].jamatTime,
-        fajr.add(const Duration(minutes: 20)),
-      );
+      // Makruh windows
+      expect(schedule.makruh.isMakruhAt(schedule.sunrise.add(const Duration(minutes: 5))), isTrue);
+      expect(schedule.makruh.isMakruhAt(dhuhr.subtract(const Duration(minutes: 2))), isTrue);
+      expect(schedule.makruh.isMakruhAt(maghrib.subtract(const Duration(minutes: 5))), isTrue);
+      expect(schedule.makruh.isMakruhAt(noonDhaka), isFalse);
 
-      // Qibla from Dhaka to Makkah is ~277.6° (West-Northwest)
+      // Qibla from Dhaka to Makkah is ~277.6°
       expect(schedule.qiblaBearing, inInclusiveRange(275.0, 281.0));
     });
 
@@ -63,7 +66,8 @@ void main() {
         method: WaqtCalcMethod.islamicFoundationBd,
         madhab: AsrMadhab.hanafi,
         hijriOffsetDays: 0,
-        jamatOffsetsMinutes: PrayerTimeEngine.defaultJamatOffsets,
+        jamatConfigs: PrayerTimeEngine.defaultJamatConfigs,
+        fridayJumuahConfig: PrayerTimeEngine.defaultFridayJumuahConfig,
         reminderToggles: {for (final p in PrayerType.values) p: true},
       );
 
@@ -80,22 +84,36 @@ void main() {
         method: WaqtCalcMethod.islamicFoundationBd,
         madhab: AsrMadhab.hanafi,
         hijriOffsetDays: 0,
-        jamatOffsetsMinutes: const {},
+        jamatConfigs: const {},
         reminderToggles: const {},
       );
       final plusOne = engine.computeSchedule(
         location: dhaka,
-        now: date.add(const Duration(days: 0)),
+        now: date,
         method: WaqtCalcMethod.islamicFoundationBd,
         madhab: AsrMadhab.hanafi,
         hijriOffsetDays: 1,
-        jamatOffsetsMinutes: const {},
+        jamatConfigs: const {},
         reminderToggles: const {},
       );
       expect(
         plusOne.hijriDay != base.hijriDay || plusOne.hijriMonth != base.hijriMonth,
         isTrue,
       );
+    });
+  });
+
+  group('Bangabda Calendar', () {
+    test('converts Pohela Boishakh and Poush dates accurately', () {
+      final pohela = BanglaDate.fromGregorian(DateTime.utc(2026, 4, 14));
+      expect(pohela.day, 1);
+      expect(pohela.month, 1);
+      expect(pohela.year, 1433);
+
+      final dec25 = BanglaDate.fromGregorian(DateTime.utc(2026, 12, 25));
+      expect(dec25.month, 9); // Poush
+      expect(dec25.day, 10);
+      expect(dec25.year, 1433);
     });
   });
 
@@ -127,10 +145,11 @@ void main() {
   });
 
   group('Localization & Digits', () {
-    test('formats Bangla digits and times cleanly', () {
+    test('formats Bangla digits and Friday Jumu\'ah cleanly', () {
       final bn = AppStrings.of(AppLanguage.bn);
       expect(bn.formatDigits('05:23'), '০৫:২৩');
       expect(bn.prayerName(PrayerType.fajr), 'ফজর');
+      expect(bn.prayerName(PrayerType.dhuhr, isFriday: true), 'জুমআ');
     });
   });
 

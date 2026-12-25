@@ -5,13 +5,19 @@ import '../models/location_entry.dart';
 import '../models/prayer_schedule.dart';
 
 class PrayerTimeEngine {
-  static const Map<PrayerType, int> defaultJamatOffsets = {
-    PrayerType.fajr: 20,
-    PrayerType.dhuhr: 15,
-    PrayerType.asr: 15,
-    PrayerType.maghrib: 7,
-    PrayerType.isha: 15,
+  static const Map<PrayerType, JamatConfig> defaultJamatConfigs = {
+    PrayerType.fajr: JamatConfig(mode: JamatMode.offset, offsetMinutes: 20),
+    PrayerType.dhuhr: JamatConfig(mode: JamatMode.offset, offsetMinutes: 15),
+    PrayerType.asr: JamatConfig(mode: JamatMode.offset, offsetMinutes: 15),
+    PrayerType.maghrib: JamatConfig(mode: JamatMode.offset, offsetMinutes: 7),
+    PrayerType.isha: JamatConfig(mode: JamatMode.offset, offsetMinutes: 15),
   };
+
+  static const JamatConfig defaultFridayJumuahConfig = JamatConfig(
+    mode: JamatMode.fixed,
+    fixedHour: 13,
+    fixedMinute: 30,
+  );
 
   CalculationParameters buildParams(WaqtCalcMethod method, AsrMadhab madhab) {
     final params = switch (method) {
@@ -44,6 +50,19 @@ class PrayerTimeEngine {
     return baseUtc.add(offset);
   }
 
+  DateTime? _resolveJamat({
+    required PrayerType type,
+    required DateTime startTime,
+    required bool isFriday,
+    required Map<PrayerType, JamatConfig> jamatConfigs,
+    required JamatConfig? fridayJumuahConfig,
+  }) {
+    if (isFriday && type == PrayerType.dhuhr && fridayJumuahConfig != null) {
+      return fridayJumuahConfig.resolve(startTime);
+    }
+    return jamatConfigs[type]?.resolve(startTime);
+  }
+
   /// Computes a full daily schedule 100% offline using astronomical math.
   DailyPrayerSchedule computeSchedule({
     required LocationEntry location,
@@ -51,7 +70,8 @@ class PrayerTimeEngine {
     required WaqtCalcMethod method,
     required AsrMadhab madhab,
     required int hijriOffsetDays,
-    required Map<PrayerType, int?> jamatOffsetsMinutes,
+    required Map<PrayerType, JamatConfig> jamatConfigs,
+    JamatConfig? fridayJumuahConfig,
     required Map<PrayerType, bool> reminderToggles,
   }) {
     final coordinates = Coordinates(location.lat, location.lon);
@@ -75,6 +95,9 @@ class PrayerTimeEngine {
       utcOffset: utcOffset,
     );
 
+    final isFriday = locNow.weekday == DateTime.friday;
+    final isTomorrowFriday = tomorrow.weekday == DateTime.friday;
+
     final startMap = <PrayerType, DateTime>{
       PrayerType.fajr: times.fajr,
       PrayerType.dhuhr: times.dhuhr,
@@ -83,7 +106,6 @@ class PrayerTimeEngine {
       PrayerType.isha: times.isha,
     };
 
-    // Determine current & next prayer
     PrayerType? currentType;
     PrayerType nextType = PrayerType.fajr;
     DateTime nextTime = tomorrowTimes.fajr;
@@ -96,8 +118,13 @@ class PrayerTimeEngine {
       if (locNow.isBefore(start)) {
         nextType = type;
         nextTime = start;
-        final off = jamatOffsetsMinutes[type];
-        nextJamat = off != null ? start.add(Duration(minutes: off)) : null;
+        nextJamat = _resolveJamat(
+          type: type,
+          startTime: start,
+          isFriday: isFriday,
+          jamatConfigs: jamatConfigs,
+          fridayJumuahConfig: fridayJumuahConfig,
+        );
         if (i > 0) {
           currentType = ordered[i - 1];
         }
@@ -107,20 +134,30 @@ class PrayerTimeEngine {
         currentType = PrayerType.isha;
         nextType = PrayerType.fajr;
         nextTime = tomorrowTimes.fajr;
-        final off = jamatOffsetsMinutes[PrayerType.fajr];
-        nextJamat = off != null ? tomorrowTimes.fajr.add(Duration(minutes: off)) : null;
+        nextJamat = _resolveJamat(
+          type: PrayerType.fajr,
+          startTime: tomorrowTimes.fajr,
+          isFriday: isTomorrowFriday,
+          jamatConfigs: jamatConfigs,
+          fridayJumuahConfig: fridayJumuahConfig,
+        );
       }
     }
 
-    // Special case: between sunrise and dhuhr, Fajr has ended
+    // Between sunrise and Dhuhr, Fajr has ended.
     if (currentType == PrayerType.fajr && !locNow.isBefore(times.sunrise)) {
       currentType = null;
     }
 
     final prayers = ordered.map((type) {
       final start = startMap[type]!;
-      final offsetMin = jamatOffsetsMinutes[type];
-      final jamat = offsetMin != null ? start.add(Duration(minutes: offsetMin)) : null;
+      final jamat = _resolveJamat(
+        type: type,
+        startTime: start,
+        isFriday: isFriday,
+        jamatConfigs: jamatConfigs,
+        fridayJumuahConfig: fridayJumuahConfig,
+      );
       return PrayerItem(
         type: type,
         startTime: start,
@@ -138,7 +175,17 @@ class PrayerTimeEngine {
       Duration(seconds: (nightDuration.inSeconds * 2) ~/ 3),
     );
 
-    // Adjusted Hijri date
+    // Makruh (forbidden) prayer windows:
+    // 1. Sunrise to +15m, 2. Zawal (~6m before Dhuhr), 3. Sunset (~15m before Maghrib).
+    final makruh = MakruhWindow(
+      sunriseStart: times.sunrise,
+      sunriseEnd: times.sunrise.add(const Duration(minutes: 15)),
+      zawalStart: times.dhuhr.subtract(const Duration(minutes: 6)),
+      zawalEnd: times.dhuhr,
+      sunsetStart: times.maghrib.subtract(const Duration(minutes: 15)),
+      sunsetEnd: times.maghrib,
+    );
+
     final hijriSourceDate = locNow.add(Duration(days: hijriOffsetDays));
     final hijri = HijriCalendar.fromDate(hijriSourceDate);
 
@@ -150,6 +197,7 @@ class PrayerTimeEngine {
       tahajjudTime: tahajjudTime,
       sehriEnds: times.fajr,
       iftar: times.maghrib,
+      makruh: makruh,
       nextPrayerType: nextType,
       nextPrayerTime: nextTime,
       nextJamatTime: nextJamat,

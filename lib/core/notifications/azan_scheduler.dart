@@ -60,16 +60,20 @@ class AzanScheduler {
     return false;
   }
 
-  /// Schedules a rolling 7-day window of prayer & Jam'at reminders offline.
+  /// Schedules a rolling 7-day window of prayer, pre-Jam'at, and Sehri/Iftar reminders offline.
   Future<void> rescheduleWeek({
     required PrayerTimeEngine engine,
     required LocationEntry location,
     required WaqtCalcMethod method,
     required AsrMadhab madhab,
     required int hijriOffsetDays,
-    required Map<PrayerType, int?> jamatOffsetsMinutes,
+    required Map<PrayerType, JamatConfig> jamatConfigs,
+    required JamatConfig fridayJumuahConfig,
     required Map<PrayerType, bool> reminderToggles,
     required AppLanguage language,
+    required NotificationSoundMode soundMode,
+    required int preJamatMinutes,
+    required bool sehriIftarAlerts,
   }) async {
     if (kIsWeb) return;
     try {
@@ -82,57 +86,111 @@ class AzanScheduler {
       final nowUtc = DateTime.now().toUtc();
       final locNow = nowUtc.add(offset);
 
-      const details = NotificationDetails(
+      final bool useChime = soundMode == NotificationSoundMode.azanChime;
+      final details = NotificationDetails(
         android: AndroidNotificationDetails(
-          'waqt_prayers',
-          'Prayer Reminders',
-          channelDescription: 'Exact prayer start and local Jam\'at notifications',
+          useChime ? 'waqt_prayers_chime' : 'waqt_prayers_sys',
+          useChime ? 'Prayer Reminders (Takbir)' : 'Prayer Reminders (System)',
+          channelDescription: 'Exact prayer start, Jam\'at & Sehri/Iftar notifications',
           importance: Importance.high,
           priority: Priority.high,
+          sound: useChime
+              ? const RawResourceAndroidNotificationSound('azan_chime')
+              : null,
         ),
         iOS: DarwinNotificationDetails(
           presentAlert: true,
           presentBadge: false,
           presentSound: true,
+          sound: useChime ? 'azan_chime.wav' : null,
         ),
       );
 
       var notifId = 100;
       for (var day = 0; day < 7; day++) {
         final dayDate = locNow.add(Duration(days: day));
+        final isFriday = dayDate.weekday == DateTime.friday;
         final schedule = engine.computeSchedule(
           location: location,
           now: dayDate,
           method: method,
           madhab: madhab,
           hijriOffsetDays: hijriOffsetDays,
-          jamatOffsetsMinutes: jamatOffsetsMinutes,
+          jamatConfigs: jamatConfigs,
+          fridayJumuahConfig: fridayJumuahConfig,
           reminderToggles: reminderToggles,
         );
 
         for (final prayer in schedule.prayers) {
           if (!prayer.reminderEnabled) continue;
+          final pName = strings.prayerName(prayer.type, isFriday: isFriday);
 
-          // Prayer start time converted to real UTC instant
           final startUtc = prayer.startTime.subtract(offset);
           if (startUtc.isAfter(nowUtc)) {
-            final scheduled = tz.TZDateTime.from(startUtc, targetTz);
-            final pName = strings.prayerName(prayer.type);
             await _plugin.zonedSchedule(
               id: notifId++,
               title: strings.isBn ? '$pName-এর ওয়াক্ত শুরু' : '$pName Prayer Time',
               body: prayer.jamatTime != null
                   ? '${strings.jamat}: ${strings.formatTime(prayer.jamatTime!)} • ${location.displayName(strings.isBn)}'
                   : location.displayName(strings.isBn),
-              scheduledDate: scheduled,
+              scheduledDate: tz.TZDateTime.from(startUtc, targetTz),
+              notificationDetails: details,
+              androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+            );
+          }
+
+          if (preJamatMinutes > 0 && prayer.jamatTime != null) {
+            final jamatAlertUtc = prayer.jamatTime!
+                .subtract(Duration(minutes: preJamatMinutes))
+                .subtract(offset);
+            if (jamatAlertUtc.isAfter(nowUtc)) {
+              await _plugin.zonedSchedule(
+                id: notifId++,
+                title: strings.isBn
+                    ? '$pName জামাত আর ${strings.formatDigits('$preJamatMinutes')} মি. পর'
+                    : '$pName Jam\'at in $preJamatMinutes min',
+                body:
+                    '${strings.jamat}: ${strings.formatTime(prayer.jamatTime!)} • ${location.displayName(strings.isBn)}',
+                scheduledDate: tz.TZDateTime.from(jamatAlertUtc, targetTz),
+                notificationDetails: details,
+                androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+              );
+            }
+          }
+        }
+
+        if (sehriIftarAlerts) {
+          final sehriAlertUtc = schedule.sehriEnds
+              .subtract(const Duration(minutes: 15))
+              .subtract(offset);
+          if (sehriAlertUtc.isAfter(nowUtc)) {
+            await _plugin.zonedSchedule(
+              id: notifId++,
+              title: strings.isBn ? 'সেহরি শেষ হতে ১৫ মিনিট বাকি' : 'Sehri ends in 15 minutes',
+              body:
+                  '${strings.sehriEnds}: ${strings.formatTime(schedule.sehriEnds)} • ${location.displayName(strings.isBn)}',
+              scheduledDate: tz.TZDateTime.from(sehriAlertUtc, targetTz),
+              notificationDetails: details,
+              androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+            );
+          }
+
+          final iftarUtc = schedule.iftar.subtract(offset);
+          if (iftarUtc.isAfter(nowUtc)) {
+            await _plugin.zonedSchedule(
+              id: notifId++,
+              title: strings.isBn ? 'ইফতারের সময় হয়েছে' : 'It\'s Iftar Time',
+              body:
+                  '${strings.iftar}: ${strings.formatTime(schedule.iftar)} • ${location.displayName(strings.isBn)}',
+              scheduledDate: tz.TZDateTime.from(iftarUtc, targetTz),
               notificationDetails: details,
               androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
             );
           }
         }
       }
-    } catch (e) {
-      debugPrint('Waqt notification scheduling skipped: $e');
+    } catch (_) {
+      // Safe no-op in headless widget/unit tests where native plugin isn't bound.
     }
   }
 }

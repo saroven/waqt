@@ -32,6 +32,72 @@ enum AppThemePreference {
   amoled,
 }
 
+enum JamatMode {
+  off,
+  offset,
+  fixed,
+}
+
+enum NotificationSoundMode {
+  system,
+  azanChime,
+}
+
+class JamatConfig {
+  final JamatMode mode;
+  final int offsetMinutes;
+  final int fixedHour;
+  final int fixedMinute;
+
+  const JamatConfig({
+    required this.mode,
+    this.offsetMinutes = 15,
+    this.fixedHour = 13,
+    this.fixedMinute = 30,
+  });
+
+  DateTime? resolve(DateTime startTime) {
+    switch (mode) {
+      case JamatMode.off:
+        return null;
+      case JamatMode.offset:
+        return startTime.add(Duration(minutes: offsetMinutes));
+      case JamatMode.fixed:
+        return DateTime.utc(
+          startTime.year,
+          startTime.month,
+          startTime.day,
+          fixedHour,
+          fixedMinute,
+        );
+    }
+  }
+}
+
+class MakruhWindow {
+  final DateTime sunriseStart;
+  final DateTime sunriseEnd;
+  final DateTime zawalStart;
+  final DateTime zawalEnd;
+  final DateTime sunsetStart;
+  final DateTime sunsetEnd;
+
+  const MakruhWindow({
+    required this.sunriseStart,
+    required this.sunriseEnd,
+    required this.zawalStart,
+    required this.zawalEnd,
+    required this.sunsetStart,
+    required this.sunsetEnd,
+  });
+
+  bool isMakruhAt(DateTime t) {
+    return (!t.isBefore(sunriseStart) && t.isBefore(sunriseEnd)) ||
+        (!t.isBefore(zawalStart) && t.isBefore(zawalEnd)) ||
+        (!t.isBefore(sunsetStart) && t.isBefore(sunsetEnd));
+  }
+}
+
 class PrayerItem {
   final PrayerType type;
   final DateTime startTime;
@@ -58,6 +124,7 @@ class DailyPrayerSchedule {
   final DateTime tahajjudTime;
   final DateTime sehriEnds;
   final DateTime iftar;
+  final MakruhWindow makruh;
   final PrayerType nextPrayerType;
   final DateTime nextPrayerTime;
   final DateTime? nextJamatTime;
@@ -75,6 +142,7 @@ class DailyPrayerSchedule {
     required this.tahajjudTime,
     required this.sehriEnds,
     required this.iftar,
+    required this.makruh,
     required this.nextPrayerType,
     required this.nextPrayerTime,
     required this.nextJamatTime,

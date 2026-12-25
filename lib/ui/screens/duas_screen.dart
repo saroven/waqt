@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/models/dua_entry.dart';
 import '../../core/state/app_state.dart';
@@ -17,6 +17,7 @@ class DuasScreen extends StatefulWidget {
 class _DuasScreenState extends State<DuasScreen> {
   static const List<String> _categories = [
     'all',
+    'favorites',
     'morning_evening',
     'salah',
     'sleep',
@@ -57,9 +58,13 @@ class _DuasScreenState extends State<DuasScreen> {
     final gold = isDark ? WaqtColors.darkGold : WaqtColors.lightGold;
     final muted = isDark ? WaqtColors.darkTextMuted : WaqtColors.lightTextMuted;
     final q = _query.trim().toLowerCase();
+    final favs = widget.state.favoriteDuaIds;
 
     final filtered = widget.state.duas.where((dua) {
-      if (_selectedCategory != 'all' && dua.category != _selectedCategory) {
+      if (_selectedCategory == 'favorites') {
+        if (!favs.contains(dua.id)) return false;
+      } else if (_selectedCategory != 'all' &&
+          dua.category != _selectedCategory) {
         return false;
       }
       if (q.isEmpty) return true;
@@ -77,13 +82,42 @@ class _DuasScreenState extends State<DuasScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
-            child: Text(
-              s.tabDuas,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-              ),
+            padding: const EdgeInsets.fromLTRB(20, 14, 16, 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  s.tabDuas,
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Row(
+                  children: [
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: '${s.arabicSize} -',
+                      onPressed: widget.state.duaArabicSize > 18
+                          ? () => widget.state.setDuaArabicSize(
+                                widget.state.duaArabicSize - 2,
+                              )
+                          : null,
+                      icon: const Icon(Icons.text_decrease_rounded, size: 18),
+                    ),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: '${s.arabicSize} +',
+                      onPressed: widget.state.duaArabicSize < 32
+                          ? () => widget.state.setDuaArabicSize(
+                                widget.state.duaArabicSize + 2,
+                              )
+                          : null,
+                      icon: const Icon(Icons.text_increase_rounded, size: 18),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
           Padding(
@@ -171,6 +205,7 @@ class _DuasScreenState extends State<DuasScreen> {
                       final dua = filtered[index];
                       final doneCount = _recitedCounts[dua.id] ?? 0;
                       final isDone = doneCount >= dua.count;
+                      final isFav = favs.contains(dua.id);
 
                       return Card(
                         child: Padding(
@@ -179,7 +214,7 @@ class _DuasScreenState extends State<DuasScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   Expanded(
                                     child: Text(
@@ -190,7 +225,21 @@ class _DuasScreenState extends State<DuasScreen> {
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    onPressed: () {
+                                      HapticFeedback.selectionClick();
+                                      widget.state.toggleFavoriteDua(dua.id);
+                                    },
+                                    icon: Icon(
+                                      isFav
+                                          ? Icons.bookmark_rounded
+                                          : Icons.bookmark_outline_rounded,
+                                      size: 20,
+                                      color: isFav ? gold : muted,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
                                   InkWell(
                                     borderRadius: BorderRadius.circular(10),
                                     onTap: () {
@@ -230,8 +279,8 @@ class _DuasScreenState extends State<DuasScreen> {
                                 dua.arabic,
                                 textDirection: TextDirection.rtl,
                                 textAlign: TextAlign.right,
-                                style: const TextStyle(
-                                  fontSize: 22,
+                                style: TextStyle(
+                                  fontSize: widget.state.duaArabicSize,
                                   height: 1.9,
                                   fontWeight: FontWeight.w500,
                                 ),

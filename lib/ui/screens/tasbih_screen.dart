@@ -1,30 +1,45 @@
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/state/app_state.dart';
 import '../theme/waqt_theme.dart';
 
-class TasbihScreen extends StatelessWidget {
+class TasbihScreen extends StatefulWidget {
   final AppState state;
 
   const TasbihScreen({super.key, required this.state});
 
+  @override
+  State<TasbihScreen> createState() => _TasbihScreenState();
+}
+
+class _TasbihScreenState extends State<TasbihScreen> {
   static const List<int> _targets = [33, 99, 100, 0];
+  static const List<({String ar, String en, String bn})> _phrases = [
+    (ar: 'سُبْحَانَ اللَّهِ', en: 'SubhanAllah', bn: 'সুবহানাল্লাহ'),
+    (ar: 'الْحَمْدُ لِلَّهِ', en: 'Alhamdulillah', bn: 'আলহামদুলিল্লাহ'),
+    (ar: 'اللَّهُ أَكْبَرُ', en: 'Allahu Akbar', bn: 'আল্লাহু আকবার'),
+    (ar: 'أَسْتَغْفِرُ اللَّهَ', en: 'Astaghfirullah', bn: 'আস্তাগফিরুল্লাহ'),
+    (ar: 'لَا إِلَهَ إِلَّا اللَّهُ', en: 'La ilaha illallah', bn: 'লা ইলাহা ইল্লাল্লাহ'),
+  ];
+
+  int _phraseIdx = 0;
 
   @override
   Widget build(BuildContext context) {
-    final s = state.s;
+    final s = widget.state.s;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final primary = isDark ? WaqtColors.darkPrimary : WaqtColors.lightPrimary;
     final gold = isDark ? WaqtColors.darkGold : WaqtColors.lightGold;
     final muted = isDark ? WaqtColors.darkTextMuted : WaqtColors.lightTextMuted;
 
-    final count = state.tasbihCount;
-    final target = state.tasbihTarget;
+    final count = widget.state.tasbihCount;
+    final target = widget.state.tasbihTarget;
     final progress = target > 0 ? (count / target).clamp(0.0, 1.0) : 0.0;
     final completed = target > 0 && count >= target;
+    final phrase = _phrases[_phraseIdx];
 
     return Scaffold(
       appBar: AppBar(
@@ -33,7 +48,7 @@ class TasbihScreen extends StatelessWidget {
           IconButton(
             onPressed: () {
               HapticFeedback.selectionClick();
-              state.resetTasbih();
+              widget.state.resetTasbih();
             },
             tooltip: s.reset,
             icon: const Icon(Icons.refresh_rounded),
@@ -42,9 +57,55 @@ class TasbihScreen extends StatelessWidget {
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           child: Column(
             children: [
+              // Dhikr phrase chips
+              SizedBox(
+                height: 36,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: _phrases.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
+                  itemBuilder: (_, idx) {
+                    final selected = idx == _phraseIdx;
+                    final p = _phrases[idx];
+                    return ChoiceChip(
+                      label: Text(
+                        s.isBn ? p.bn : p.en,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight:
+                              selected ? FontWeight.w700 : FontWeight.w500,
+                          color: selected
+                              ? (isDark
+                                  ? const Color(0xFF00211A)
+                                  : Colors.white)
+                              : null,
+                        ),
+                      ),
+                      selected: selected,
+                      selectedColor: primary,
+                      showCheckmark: false,
+                      onSelected: (_) {
+                        HapticFeedback.selectionClick();
+                        setState(() => _phraseIdx = idx);
+                      },
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                phrase.ar,
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w600,
+                  color: primary,
+                ),
+              ),
+              const SizedBox(height: 10),
               // Target chips
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -67,15 +128,15 @@ class TasbihScreen extends StatelessWidget {
                       showCheckmark: false,
                       onSelected: (_) {
                         HapticFeedback.selectionClick();
-                        state.setTasbihTarget(t);
+                        widget.state.setTasbihTarget(t);
                       },
                     ),
                   );
                 }).toList(),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               Text(
-                '${s.totalToday}: ${s.formatDigits('${state.tasbihTotal}')}',
+                '${s.totalToday}: ${s.formatDigits('${widget.state.tasbihTotal}')}',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -87,7 +148,7 @@ class TasbihScreen extends StatelessWidget {
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () async {
-                      final hitTarget = await state.incrementTasbih();
+                      final hitTarget = await widget.state.incrementTasbih();
                       if (hitTarget) {
                         HapticFeedback.heavyImpact();
                       } else {
@@ -95,8 +156,8 @@ class TasbihScreen extends StatelessWidget {
                       }
                     },
                     child: SizedBox(
-                      width: 268,
-                      height: 268,
+                      width: 256,
+                      height: 256,
                       child: CustomPaint(
                         painter: _TasbihRingPainter(
                           progress: target > 0 ? progress : 1.0,
@@ -115,7 +176,7 @@ class TasbihScreen extends StatelessWidget {
                               Text(
                                 s.formatDigits('$count'),
                                 style: TextStyle(
-                                  fontSize: 64,
+                                  fontSize: 60,
                                   fontWeight: FontWeight.w800,
                                   color: completed ? gold : primary,
                                   fontFeatures: const [
@@ -153,7 +214,7 @@ class TasbihScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
             ],
           ),
         ),

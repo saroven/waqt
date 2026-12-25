@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../calendar/bangla_date.dart';
 import '../data/asset_repository.dart';
 import '../l10n/app_strings.dart';
 import '../models/dua_entry.dart';
@@ -12,6 +14,9 @@ import '../notifications/azan_scheduler.dart';
 import '../prayer/prayer_time_engine.dart';
 
 class AppState extends ChangeNotifier {
+  static const MethodChannel _widgetChannel =
+      MethodChannel('com.waqt.app/widget');
+
   final AssetRepository repository;
   final PrayerTimeEngine engine;
 
@@ -52,16 +57,39 @@ class AppState extends ChangeNotifier {
   int _hijriOffsetDays = 0;
   int get hijriOffsetDays => _hijriOffsetDays;
 
-  final Map<PrayerType, int?> _jamatOffsets = {
-    for (final entry in PrayerTimeEngine.defaultJamatOffsets.entries)
+  bool _showBanglaDate = true;
+  bool get showBanglaDate => _showBanglaDate;
+
+  NotificationSoundMode _soundMode = NotificationSoundMode.azanChime;
+  NotificationSoundMode get soundMode => _soundMode;
+
+  int _preJamatMinutes = 10;
+  int get preJamatMinutes => _preJamatMinutes;
+
+  bool _sehriIftarAlerts = false;
+  bool get sehriIftarAlerts => _sehriIftarAlerts;
+
+  final Map<PrayerType, JamatConfig> _jamatConfigs = {
+    for (final entry in PrayerTimeEngine.defaultJamatConfigs.entries)
       entry.key: entry.value,
   };
-  Map<PrayerType, int?> get jamatOffsets => Map.unmodifiable(_jamatOffsets);
+  Map<PrayerType, JamatConfig> get jamatConfigs =>
+      Map.unmodifiable(_jamatConfigs);
+
+  JamatConfig _fridayJumuahConfig = PrayerTimeEngine.defaultFridayJumuahConfig;
+  JamatConfig get fridayJumuahConfig => _fridayJumuahConfig;
 
   final Map<PrayerType, bool> _reminderToggles = {
     for (final p in PrayerType.values) p: true,
   };
-  Map<PrayerType, bool> get reminderToggles => Map.unmodifiable(_reminderToggles);
+  Map<PrayerType, bool> get reminderToggles =>
+      Map.unmodifiable(_reminderToggles);
+
+  final Set<String> _favoriteDuaIds = {};
+  Set<String> get favoriteDuaIds => Set.unmodifiable(_favoriteDuaIds);
+
+  double _duaArabicSize = 22.0;
+  double get duaArabicSize => _duaArabicSize;
 
   int _tasbihCount = 0;
   int get tasbihCount => _tasbihCount;
@@ -76,6 +104,8 @@ class AppState extends ChangeNotifier {
   late DailyPrayerSchedule _schedule;
   DailyPrayerSchedule get schedule => _schedule;
 
+  BanglaDate get banglaDate => BanglaDate.fromGregorian(_schedule.date);
+
   Duration get timeToNextPrayer {
     final locNow = engine.locationNow(_location, _now);
     final diff = _schedule.nextPrayerTime.difference(locNow);
@@ -89,6 +119,23 @@ class AppState extends ChangeNotifier {
         : _schedule.nextPrayerTime;
     final diff = endTime.difference(locNow);
     return diff.isNegative ? Duration.zero : diff;
+  }
+
+  /// Fraction [0.0..1.0] elapsed in the current active Waqt, or null if between prayers.
+  double? get currentWaqtProgress {
+    final currentType = _schedule.currentPrayerType;
+    if (currentType == null) return null;
+    final currentItem =
+        _schedule.prayers.firstWhere((p) => p.type == currentType);
+    final start = currentItem.startTime;
+    final end = currentType == PrayerType.fajr
+        ? _schedule.sunrise
+        : _schedule.nextPrayerTime;
+    final totalMs = end.difference(start).inMilliseconds;
+    if (totalMs <= 0) return null;
+    final locNow = engine.locationNow(_location, _now);
+    final elapsedMs = locNow.difference(start).inMilliseconds;
+    return (elapsedMs / totalMs).clamp(0.0, 1.0);
   }
 
   Future<void> init({bool startTicker = true, bool loadAssets = true}) async {
@@ -115,6 +162,7 @@ class AppState extends ChangeNotifier {
     _recomputeSchedule();
     _isReady = true;
     notifyListeners();
+    unawaited(_syncHomeWidget());
 
     if (startTicker) {
       _ticker?.cancel();
@@ -122,7 +170,8 @@ class AppState extends ChangeNotifier {
         final prevMinute = _now.minute;
         _now = DateTime.now();
         final locNow = engine.locationNow(_location, _now);
-        if (_now.minute != prevMinute || !locNow.isBefore(_schedule.nextPrayerTime)) {
+        if (_now.minute != prevMinute ||
+            !locNow.isBefore(_schedule.nextPrayerTime)) {
           _recomputeSchedule();
         }
         notifyListeners();
@@ -138,34 +187,89 @@ class AppState extends ChangeNotifier {
     if (langCode == 'bn') _language = AppLanguage.bn;
 
     final themeIdx = p.getInt('theme_pref');
-    if (themeIdx != null && themeIdx >= 0 && themeIdx < AppThemePreference.values.length) {
+    if (themeIdx != null &&
+        themeIdx >= 0 &&
+        themeIdx < AppThemePreference.values.length) {
       _themePreference = AppThemePreference.values[themeIdx];
     }
 
     final methodIdx = p.getInt('calc_method');
-    if (methodIdx != null && methodIdx >= 0 && methodIdx < WaqtCalcMethod.values.length) {
+    if (methodIdx != null &&
+        methodIdx >= 0 &&
+        methodIdx < WaqtCalcMethod.values.length) {
       _calcMethod = WaqtCalcMethod.values[methodIdx];
     }
 
     final madhabIdx = p.getInt('madhab');
-    if (madhabIdx != null && madhabIdx >= 0 && madhabIdx < AsrMadhab.values.length) {
+    if (madhabIdx != null &&
+        madhabIdx >= 0 &&
+        madhabIdx < AsrMadhab.values.length) {
       _madhab = AsrMadhab.values[madhabIdx];
     }
 
     _hijriOffsetDays = (p.getInt('hijri_offset') ?? 0).clamp(-2, 2);
+    _showBanglaDate = p.getBool('show_bangla_date') ?? true;
+
+    final soundIdx = p.getInt('notif_sound');
+    if (soundIdx != null &&
+        soundIdx >= 0 &&
+        soundIdx < NotificationSoundMode.values.length) {
+      _soundMode = NotificationSoundMode.values[soundIdx];
+    }
+
+    _preJamatMinutes = p.getInt('pre_jamat_min') ?? 10;
+    _sehriIftarAlerts = p.getBool('sehri_iftar_alerts') ?? false;
 
     for (final prayer in PrayerType.values) {
-      final keyOff = 'jamat_${prayer.name}';
-      if (p.containsKey(keyOff)) {
-        final val = p.getInt(keyOff);
-        _jamatOffsets[prayer] = (val == null || val < 0) ? null : val;
+      final modeIdx = p.getInt('jamat_mode_${prayer.name}');
+      if (modeIdx != null &&
+          modeIdx >= 0 &&
+          modeIdx < JamatMode.values.length) {
+        _jamatConfigs[prayer] = JamatConfig(
+          mode: JamatMode.values[modeIdx],
+          offsetMinutes: p.getInt('jamat_off_${prayer.name}') ??
+              (PrayerTimeEngine.defaultJamatConfigs[prayer]?.offsetMinutes ??
+                  15),
+          fixedHour: p.getInt('jamat_fh_${prayer.name}') ?? 13,
+          fixedMinute: p.getInt('jamat_fm_${prayer.name}') ?? 30,
+        );
+      } else {
+        // Migrate v0.1.0 integer offset if present
+        final legacyKey = 'jamat_${prayer.name}';
+        if (p.containsKey(legacyKey)) {
+          final val = p.getInt(legacyKey);
+          _jamatConfigs[prayer] = (val == null || val < 0)
+              ? const JamatConfig(mode: JamatMode.off)
+              : JamatConfig(mode: JamatMode.offset, offsetMinutes: val);
+        }
       }
+
       final keyRem = 'rem_${prayer.name}';
       if (p.containsKey(keyRem)) {
         _reminderToggles[prayer] = p.getBool(keyRem) ?? true;
       }
     }
 
+    final jumuahModeIdx = p.getInt('jumuah_mode');
+    if (jumuahModeIdx != null &&
+        jumuahModeIdx >= 0 &&
+        jumuahModeIdx < JamatMode.values.length) {
+      _fridayJumuahConfig = JamatConfig(
+        mode: JamatMode.values[jumuahModeIdx],
+        offsetMinutes: p.getInt('jumuah_off') ?? 30,
+        fixedHour: p.getInt('jumuah_fh') ?? 13,
+        fixedMinute: p.getInt('jumuah_fm') ?? 30,
+      );
+    }
+
+    final favs = p.getStringList('fav_duas');
+    if (favs != null) {
+      _favoriteDuaIds
+        ..clear()
+        ..addAll(favs);
+    }
+
+    _duaArabicSize = (p.getDouble('dua_arabic_size') ?? 22.0).clamp(18.0, 32.0);
     _tasbihCount = p.getInt('tasbih_count') ?? 0;
     _tasbihTarget = p.getInt('tasbih_target') ?? 33;
     _tasbihTotal = p.getInt('tasbih_total') ?? 0;
@@ -179,7 +283,8 @@ class AppState extends ChangeNotifier {
       method: _calcMethod,
       madhab: _madhab,
       hijriOffsetDays: _hijriOffsetDays,
-      jamatOffsetsMinutes: _jamatOffsets,
+      jamatConfigs: _jamatConfigs,
+      fridayJumuahConfig: _fridayJumuahConfig,
       reminderToggles: _reminderToggles,
     );
   }
@@ -191,10 +296,53 @@ class AppState extends ChangeNotifier {
       method: _calcMethod,
       madhab: _madhab,
       hijriOffsetDays: _hijriOffsetDays,
-      jamatOffsetsMinutes: _jamatOffsets,
+      jamatConfigs: _jamatConfigs,
+      fridayJumuahConfig: _fridayJumuahConfig,
       reminderToggles: _reminderToggles,
       language: _language,
+      soundMode: _soundMode,
+      preJamatMinutes: _preJamatMinutes,
+      sehriIftarAlerts: _sehriIftarAlerts,
     );
+  }
+
+  Future<void> _syncHomeWidget() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      final sch = _schedule;
+      final isFriday = sch.date.weekday == DateTime.friday;
+      final currentType = sch.currentPrayerType;
+      final currentItem = currentType == null
+          ? null
+          : sch.prayers.firstWhere((p) => p.type == currentType);
+      final hasCurrent = currentItem != null;
+      final mainPrayer = s.prayerName(
+        hasCurrent ? currentItem.type : sch.nextPrayerType,
+        isFriday: isFriday,
+      );
+      final mainTime = s.formatTime(
+        hasCurrent ? currentItem.startTime : sch.nextPrayerTime,
+      );
+      final jamatDt = hasCurrent
+          ? (currentItem.jamatTime ?? sch.nextJamatTime)
+          : sch.nextJamatTime;
+      final jamatText =
+          jamatDt != null ? '${s.jamat}: ${s.formatTime(jamatDt)}' : '';
+      final nextLine =
+          '${s.nextLabel}: ${s.prayerName(sch.nextPrayerType, isFriday: isFriday)} ${s.formatTime(sch.nextPrayerTime)}';
+
+      await _widgetChannel.invokeMethod('updateWidget', {
+        'location': _location.displayName(s.isBn),
+        'hijri': s.formatHijri(sch.hijriDay, sch.hijriMonth, sch.hijriYear),
+        'label': hasCurrent ? s.currentWaqt : s.nextPrayer,
+        'prayer': mainPrayer,
+        'time': mainTime,
+        'jamat': jamatText,
+        'nextLine': nextLine,
+      });
+    } catch (_) {
+      // Safe no-op in tests or when widget channel isn't attached.
+    }
   }
 
   Future<void> setLanguage(AppLanguage lang) async {
@@ -202,6 +350,7 @@ class AppState extends ChangeNotifier {
     _language = lang;
     notifyListeners();
     await _prefs?.setString('language', lang.name);
+    unawaited(_syncHomeWidget());
     unawaited(_syncNotifications());
   }
 
@@ -215,11 +364,21 @@ class AppState extends ChangeNotifier {
     await _prefs?.setInt('theme_pref', pref.index);
   }
 
+  Future<void> cycleTheme() {
+    final next = switch (_themePreference) {
+      AppThemePreference.system => AppThemePreference.amoled,
+      AppThemePreference.amoled => AppThemePreference.light,
+      AppThemePreference.light => AppThemePreference.system,
+    };
+    return setThemePreference(next);
+  }
+
   Future<void> setLocation(LocationEntry loc) async {
     _location = loc;
     _recomputeSchedule();
     notifyListeners();
     await _prefs?.setString('location_id', loc.id);
+    unawaited(_syncHomeWidget());
     unawaited(_syncNotifications());
   }
 
@@ -228,6 +387,7 @@ class AppState extends ChangeNotifier {
     _recomputeSchedule();
     notifyListeners();
     await _prefs?.setInt('calc_method', method.index);
+    unawaited(_syncHomeWidget());
     unawaited(_syncNotifications());
   }
 
@@ -236,6 +396,7 @@ class AppState extends ChangeNotifier {
     _recomputeSchedule();
     notifyListeners();
     await _prefs?.setInt('madhab', madhab.index);
+    unawaited(_syncHomeWidget());
     unawaited(_syncNotifications());
   }
 
@@ -245,13 +406,66 @@ class AppState extends ChangeNotifier {
     _recomputeSchedule();
     notifyListeners();
     await _prefs?.setInt('hijri_offset', clamped);
+    unawaited(_syncHomeWidget());
   }
 
-  Future<void> setJamatOffset(PrayerType type, int? minutes) async {
-    _jamatOffsets[type] = minutes;
-    _recomputeSchedule();
+  Future<void> setShowBanglaDate(bool show) async {
+    _showBanglaDate = show;
     notifyListeners();
-    await _prefs?.setInt('jamat_${type.name}', minutes ?? -1);
+    await _prefs?.setBool('show_bangla_date', show);
+  }
+
+  Future<void> setSoundMode(NotificationSoundMode mode) async {
+    _soundMode = mode;
+    notifyListeners();
+    await _prefs?.setInt('notif_sound', mode.index);
+    unawaited(_syncNotifications());
+  }
+
+  Future<void> setPreJamatMinutes(int minutes) async {
+    _preJamatMinutes = minutes;
+    notifyListeners();
+    await _prefs?.setInt('pre_jamat_min', minutes);
+    unawaited(_syncNotifications());
+  }
+
+  Future<void> setSehriIftarAlerts(bool enabled) async {
+    _sehriIftarAlerts = enabled;
+    notifyListeners();
+    await _prefs?.setBool('sehri_iftar_alerts', enabled);
+    unawaited(_syncNotifications());
+  }
+
+  JamatConfig jamatConfigFor(PrayerType type, {required bool isFriday}) {
+    if (isFriday && type == PrayerType.dhuhr) {
+      return _fridayJumuahConfig;
+    }
+    return _jamatConfigs[type] ?? const JamatConfig(mode: JamatMode.off);
+  }
+
+  Future<void> setJamatConfig(
+    PrayerType type,
+    JamatConfig config, {
+    bool isFridayJumuah = false,
+  }) async {
+    if (isFridayJumuah && type == PrayerType.dhuhr) {
+      _fridayJumuahConfig = config;
+      _recomputeSchedule();
+      notifyListeners();
+      await _prefs?.setInt('jumuah_mode', config.mode.index);
+      await _prefs?.setInt('jumuah_off', config.offsetMinutes);
+      await _prefs?.setInt('jumuah_fh', config.fixedHour);
+      await _prefs?.setInt('jumuah_fm', config.fixedMinute);
+    } else {
+      _jamatConfigs[type] = config;
+      _recomputeSchedule();
+      notifyListeners();
+      await _prefs?.setInt('jamat_mode_${type.name}', config.mode.index);
+      await _prefs?.setInt('jamat_off_${type.name}', config.offsetMinutes);
+      await _prefs?.setInt('jamat_fh_${type.name}', config.fixedHour);
+      await _prefs?.setInt('jamat_fm_${type.name}', config.fixedMinute);
+    }
+    unawaited(_syncHomeWidget());
     unawaited(_syncNotifications());
   }
 
@@ -262,6 +476,22 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     await _prefs?.setBool('rem_${type.name}', next);
     unawaited(_syncNotifications());
+  }
+
+  Future<void> toggleFavoriteDua(String id) async {
+    if (_favoriteDuaIds.contains(id)) {
+      _favoriteDuaIds.remove(id);
+    } else {
+      _favoriteDuaIds.add(id);
+    }
+    notifyListeners();
+    await _prefs?.setStringList('fav_duas', _favoriteDuaIds.toList());
+  }
+
+  Future<void> setDuaArabicSize(double size) async {
+    _duaArabicSize = size.clamp(18.0, 32.0);
+    notifyListeners();
+    await _prefs?.setDouble('dua_arabic_size', _duaArabicSize);
   }
 
   Future<bool> requestNotificationPermissions() async {

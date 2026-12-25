@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/models/prayer_schedule.dart';
 import '../../core/state/app_state.dart';
@@ -21,21 +21,44 @@ class TodayScreen extends StatelessWidget {
     };
   }
 
+  IconData _themeIcon(AppThemePreference pref) {
+    return switch (pref) {
+      AppThemePreference.system => Icons.brightness_auto_rounded,
+      AppThemePreference.amoled => Icons.dark_mode_rounded,
+      AppThemePreference.light => Icons.light_mode_rounded,
+    };
+  }
+
   Future<void> _showJamatEditor(BuildContext context, PrayerItem item) async {
     final s = state.s;
-    final currentOffset = state.jamatOffsets[item.type];
-    int sliderValue = (currentOffset ?? 15).clamp(0, 60);
-    bool enabled = currentOffset != null;
+    final isFriday = state.schedule.date.weekday == DateTime.friday;
+    final isFridayJumuah = isFriday && item.type == PrayerType.dhuhr;
+    final existing = state.jamatConfigFor(item.type, isFriday: isFriday);
+
+    JamatMode mode = existing.mode;
+    int offsetMin = existing.offsetMinutes.clamp(0, 60);
+    TimeOfDay fixedTime = TimeOfDay(
+      hour: existing.fixedHour,
+      minute: existing.fixedMinute,
+    );
 
     await showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
-            final previewTime = item.startTime.add(Duration(minutes: sliderValue));
+            final previewConfig = JamatConfig(
+              mode: mode,
+              offsetMinutes: offsetMin,
+              fixedHour: fixedTime.hour,
+              fixedMinute: fixedTime.minute,
+            );
+            final previewTime = previewConfig.resolve(item.startTime);
+
             return SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(22, 18, 22, 20),
@@ -52,34 +75,92 @@ class TodayScreen extends StatelessWidget {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            '${s.prayerName(item.type)} — ${s.editJamatTitle}',
+                            '${s.prayerName(item.type, isFriday: isFriday)} — ${s.editJamatTitle}',
                             style: const TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
-                        Switch(
-                          value: enabled,
-                          onChanged: (v) => setModalState(() => enabled = v),
-                        ),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    if (enabled) ...[
+                    if (isFridayJumuah) ...[
+                      const SizedBox(height: 6),
                       Text(
-                        '${s.jamatOffsetLabel}: +${s.formatDigits('$sliderValue')} ${s.minutesShort}',
+                        s.fridayJumuahNote,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Theme.of(ctx).colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<JamatMode>(
+                        segments: [
+                          ButtonSegment(
+                            value: JamatMode.offset,
+                            label: Text(
+                              s.jamatModeOffset,
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ),
+                          ButtonSegment(
+                            value: JamatMode.fixed,
+                            label: Text(
+                              s.jamatModeFixed,
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ),
+                          ButtonSegment(
+                            value: JamatMode.off,
+                            label: Text(
+                              s.jamatModeOff,
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ),
+                        ],
+                        selected: {mode},
+                        onSelectionChanged: (sel) =>
+                            setModalState(() => mode = sel.first),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    if (mode == JamatMode.offset) ...[
+                      Text(
+                        '${s.jamatOffsetLabel}: +${s.formatDigits('$offsetMin')} ${s.minutesShort}',
                         style: const TextStyle(fontWeight: FontWeight.w500),
                       ),
-                      const SizedBox(height: 6),
                       Slider(
-                        value: sliderValue.toDouble(),
+                        value: offsetMin.toDouble(),
                         min: 0,
                         max: 60,
                         divisions: 60,
-                        label: '+$sliderValue ${s.minutesShort}',
-                        onChanged: (v) => setModalState(() => sliderValue = v.round()),
+                        label: '+$offsetMin ${s.minutesShort}',
+                        onChanged: (v) =>
+                            setModalState(() => offsetMin = v.round()),
                       ),
+                    ] else if (mode == JamatMode.fixed) ...[
+                      Center(
+                        child: OutlinedButton.icon(
+                          onPressed: () async {
+                            final picked = await showTimePicker(
+                              context: ctx,
+                              initialTime: fixedTime,
+                            );
+                            if (picked != null) {
+                              setModalState(() => fixedTime = picked);
+                            }
+                          },
+                          icon: const Icon(Icons.access_time_rounded),
+                          label: Text(s.pickFixedTime),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    if (previewTime != null)
                       Center(
                         child: Container(
                           padding: const EdgeInsets.symmetric(
@@ -87,7 +168,10 @@ class TodayScreen extends StatelessWidget {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: Theme.of(ctx).colorScheme.primary.withValues(alpha: 0.1),
+                            color: Theme.of(ctx)
+                                .colorScheme
+                                .primary
+                                .withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
@@ -99,10 +183,10 @@ class TodayScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-                      ),
-                    ] else
+                      )
+                    else
                       Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
                         child: Center(
                           child: Text(
                             '${s.jamat}: ${s.off}',
@@ -110,7 +194,7 @@ class TodayScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 18),
                     Row(
                       children: [
                         Expanded(
@@ -123,9 +207,10 @@ class TodayScreen extends StatelessWidget {
                         Expanded(
                           child: FilledButton(
                             onPressed: () {
-                              state.setJamatOffset(
+                              state.setJamatConfig(
                                 item.type,
-                                enabled ? sliderValue : null,
+                                previewConfig,
+                                isFridayJumuah: isFridayJumuah,
                               );
                               Navigator.of(ctx).pop();
                             },
@@ -154,6 +239,7 @@ class TodayScreen extends StatelessWidget {
         ? null
         : sch.prayers.firstWhere((p) => p.type == currentType);
     final hasCurrent = currentItem != null;
+
     final heroHeader = hasCurrent ? s.currentWaqt : s.nextPrayer;
     final heroTitle = s.prayerName(
       hasCurrent ? currentItem.type : sch.nextPrayerType,
@@ -168,6 +254,16 @@ class TodayScreen extends StatelessWidget {
     final heroJamat = hasCurrent
         ? (currentItem.jamatTime ?? sch.nextJamatTime)
         : sch.nextJamatTime;
+    final waqtProgress = state.currentWaqtProgress;
+
+    final locNow = state.engine.locationNow(state.location);
+    final isMakruhNow = sch.makruh.isMakruhAt(locNow);
+
+    final banglaDate = state.banglaDate;
+    final dateLine = state.showBanglaDate
+        ? '${s.formatHijri(sch.hijriDay, sch.hijriMonth, sch.hijriYear)} • ${s.formatBanglaDate(banglaDate.day, banglaDate.month, banglaDate.year)} • ${s.formatGregorian(sch.date)}'
+        : '${s.formatHijri(sch.hijriDay, sch.hijriMonth, sch.hijriYear)} • ${s.formatGregorian(sch.date)}';
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final primary = isDark ? WaqtColors.darkPrimary : WaqtColors.lightPrimary;
     final gold = isDark ? WaqtColors.darkGold : WaqtColors.lightGold;
@@ -222,17 +318,39 @@ class TodayScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${s.formatHijri(sch.hijriDay, sch.hijriMonth, sch.hijriYear)} • ${s.formatGregorian(sch.date)}',
+                              dateLine,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 12, color: muted),
+                              style: TextStyle(fontSize: 11.5, color: muted),
                             ),
                           ],
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
+                  // Quick theme switcher
+                  InkWell(
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      state.cycleTheme();
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(
+                        color: surface,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: border),
+                      ),
+                      child: Icon(
+                        _themeIcon(state.themePreference),
+                        size: 16,
+                        color: muted,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
                   // Instant EN / বাংলা toggle chip
                   InkWell(
                     borderRadius: BorderRadius.circular(20),
@@ -385,7 +503,23 @@ class TodayScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    if (waqtProgress != null) ...[
+                      const SizedBox(height: 12),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: waqtProgress,
+                          minHeight: 4,
+                          backgroundColor: Colors.white.withValues(alpha: 0.16),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            isDark
+                                ? WaqtColors.darkGold
+                                : const Color(0xFFF3CF87),
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 14),
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
@@ -439,6 +573,40 @@ class TodayScreen extends StatelessWidget {
             ),
           ),
 
+          if (isMakruhNow)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              sliver: SliverToBoxAdapter(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: gold.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: gold.withValues(alpha: 0.45)),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.warning_amber_rounded, color: gold, size: 18),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          s.makruhNow,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: gold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
           // Section header
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 6, 20, 8),
@@ -473,6 +641,7 @@ class TodayScreen extends StatelessWidget {
                       if (i > 0) const Divider(),
                       _PrayerRow(
                         item: sch.prayers[i],
+                        hasCurrentPrayer: hasCurrent,
                         icon: _prayerIcon(sch.prayers[i].type),
                         primary: primary,
                         gold: gold,
@@ -505,7 +674,7 @@ class TodayScreen extends StatelessWidget {
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             sliver: SliverToBoxAdapter(
               child: Row(
                 children: [
@@ -536,6 +705,68 @@ class TodayScreen extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+            ),
+          ),
+
+          // Forbidden (Makruh) Windows
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
+            sliver: SliverToBoxAdapter(
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.block_rounded, size: 15, color: gold),
+                          const SizedBox(width: 6),
+                          Text(
+                            s.makruhTimes,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _MakruhSlot(
+                              label: s.makruhSunrise,
+                              range:
+                                  '${s.formatTimeShort(sch.makruh.sunriseStart)}–${s.formatTimeShort(sch.makruh.sunriseEnd)}',
+                              muted: muted,
+                            ),
+                          ),
+                          Expanded(
+                            child: _MakruhSlot(
+                              label: s.makruhZawal,
+                              range:
+                                  '${s.formatTimeShort(sch.makruh.zawalStart)}–${s.formatTimeShort(sch.makruh.zawalEnd)}',
+                              muted: muted,
+                            ),
+                          ),
+                          Expanded(
+                            child: _MakruhSlot(
+                              label: s.makruhSunset,
+                              range:
+                                  '${s.formatTimeShort(sch.makruh.sunsetStart)}–${s.formatTimeShort(sch.makruh.sunsetEnd)}',
+                              muted: muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -587,6 +818,7 @@ class _HeroStat extends StatelessWidget {
 
 class _PrayerRow extends StatelessWidget {
   final PrayerItem item;
+  final bool hasCurrentPrayer;
   final IconData icon;
   final Color primary;
   final Color gold;
@@ -597,6 +829,7 @@ class _PrayerRow extends StatelessWidget {
 
   const _PrayerRow({
     required this.item,
+    required this.hasCurrentPrayer,
     required this.icon,
     required this.primary,
     required this.gold,
@@ -609,7 +842,8 @@ class _PrayerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = state.s;
-    final highlighted = item.isNext || item.isCurrent;
+    final highlighted =
+        item.isCurrent || (!hasCurrentPrayer && item.isNext);
 
     return InkWell(
       onTap: onTap,
@@ -617,8 +851,8 @@ class _PrayerRow extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         decoration: BoxDecoration(
-          color: item.isNext
-              ? primary.withValues(alpha: 0.08)
+          color: highlighted
+              ? primary.withValues(alpha: 0.09)
               : Colors.transparent,
         ),
         child: Row(
@@ -628,7 +862,7 @@ class _PrayerRow extends StatelessWidget {
               height: 34,
               decoration: BoxDecoration(
                 color: highlighted
-                    ? primary.withValues(alpha: 0.14)
+                    ? primary.withValues(alpha: 0.16)
                     : muted.withValues(alpha: 0.09),
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -648,7 +882,8 @@ class _PrayerRow extends StatelessWidget {
                       Text(
                         s.prayerName(
                           item.type,
-                          isFriday: state.schedule.date.weekday == DateTime.friday,
+                          isFriday:
+                              state.schedule.date.weekday == DateTime.friday,
                         ),
                         style: TextStyle(
                           fontSize: 15,
@@ -664,7 +899,7 @@ class _PrayerRow extends StatelessWidget {
                             vertical: 1,
                           ),
                           decoration: BoxDecoration(
-                            color: primary.withValues(alpha: 0.15),
+                            color: primary.withValues(alpha: 0.16),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
@@ -710,7 +945,9 @@ class _PrayerRow extends StatelessWidget {
                     ? Icons.notifications_active_rounded
                     : Icons.notifications_off_outlined,
                 size: 20,
-                color: item.reminderEnabled ? primary : muted.withValues(alpha: 0.55),
+                color: item.reminderEnabled
+                    ? primary
+                    : muted.withValues(alpha: 0.55),
               ),
             ),
           ],
@@ -761,6 +998,43 @@ class _MiniTimeCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _MakruhSlot extends StatelessWidget {
+  final String label;
+  final String range;
+  final Color muted;
+
+  const _MakruhSlot({
+    required this.label,
+    required this.range,
+    required this.muted,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: 10.5, color: muted),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          range,
+          maxLines: 1,
+          style: const TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+            fontFeatures: [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
     );
   }
 }

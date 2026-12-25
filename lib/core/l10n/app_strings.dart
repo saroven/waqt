@@ -41,6 +41,16 @@ class AppStrings {
   String get reminderOff => isBn ? 'রিমাইন্ডার বন্ধ' : 'Reminder off';
   String get otherTimes => isBn ? 'অন্যান্য সময়' : 'Additional Times';
   String get offlineBadge => isBn ? 'অফলাইন' : 'Offline';
+  String get makruhTimes => isBn ? 'নিষিদ্ধ (মাকরুহ) সময়' : 'Forbidden (Makruh) Times';
+  String get makruhNow => isBn ? 'এখন নামাজ নিষিদ্ধ (মাকরুহ) সময়' : 'Makruh time — avoid Nafl prayer';
+  String get makruhSunrise => isBn ? 'সূর্যোদয়' : 'Sunrise';
+  String get makruhZawal => isBn ? 'জাওয়াল (দুপুর)' : 'Zawal (Zenith)';
+  String get makruhSunset => isBn ? 'সূর্যাস্ত' : 'Sunset';
+  String get jamatModeOffset => isBn ? 'আজান + মিনিট' : 'After Azan';
+  String get jamatModeFixed => isBn ? 'নির্দিষ্ট সময়' : 'Fixed Time';
+  String get jamatModeOff => isBn ? 'বন্ধ' : 'Off';
+  String get pickFixedTime => isBn ? 'নির্দিষ্ট সময় বাছুন' : 'Pick clock time';
+  String get fridayJumuahNote => isBn ? 'শুক্রবারের জুমার জামাতের জন্য সংরক্ষিত হবে' : 'Saved specifically for Friday Jumu\'ah';
 
   String prayerName(PrayerType type, {bool isFriday = false}) {
     switch (type) {
@@ -65,11 +75,14 @@ class AppStrings {
   String get copy => isBn ? 'কপি' : 'Copy';
   String get recite => isBn ? 'পড়ুন' : 'Recite';
   String get times => isBn ? 'বার' : 'x';
+  String get arabicSize => isBn ? 'আরবি ফন্ট' : 'Arabic size';
 
   String duaCategoryName(String key) {
     switch (key) {
       case 'all':
         return isBn ? 'সব' : 'All';
+      case 'favorites':
+        return isBn ? 'প্রিয়' : 'Favorites';
       case 'morning_evening':
         return isBn ? 'সকাল-সন্ধ্যা' : 'Morning & Evening';
       case 'salah':
@@ -145,6 +158,16 @@ class AppStrings {
       : '3. Enable "Auto-start" on Xiaomi / Realme / Vivo devices.';
   String get requestPermission => isBn ? 'নোটিফিকেশন অনুমতি দিন' : 'Enable Notification Permission';
   String get permissionRequested => isBn ? 'অনুমতি যাচাই করা হয়েছে' : 'Permissions refreshed';
+  String get notifSettings => isBn ? 'রিমাইন্ডার ও সাউন্ড' : 'Reminders & Sound';
+  String get notifSound => isBn ? 'নোটিফিকেশন সাউন্ড' : 'Notification Sound';
+  String get soundSystem => isBn ? 'সিস্টেম টোন' : 'System Chime';
+  String get soundAzanChime => isBn ? 'তাকবীর / আজান' : 'Takbir / Chime';
+  String get preJamatReminder => isBn ? 'জামাতের আগে রিমাইন্ডার' : 'Pre-Jam\'at Reminder';
+  String get sehriIftarAlerts => isBn ? 'সেহরি ও ইফতার অ্যালার্ট' : 'Sehri & Iftar Alerts';
+  String get sehriIftarDesc => isBn
+      ? 'সেহরি শেষের ১৫ মিনিট আগে এবং ইফতারের সময় রিমাইন্ডার'
+      : '15 min before Sehri ends & at Iftar time';
+  String get showBanglaDate => isBn ? 'বাংলা তারিখ দেখান' : 'Show Bangla Date';
 
   String methodLabel(WaqtCalcMethod method) {
     switch (method) {
@@ -182,6 +205,12 @@ class AppStrings {
     final isPm = dt.hour >= 12;
     final period = isBn ? (isPm ? 'অপরা.' : 'পূর্ব.') : (isPm ? 'PM' : 'AM');
     return '${formatDigits('$hour12:$min')} $period';
+  }
+
+  String formatTimeShort(DateTime dt) {
+    final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
+    final min = dt.minute.toString().padLeft(2, '0');
+    return formatDigits('$hour12:$min');
   }
 
   String formatDuration(Duration d) {
@@ -228,6 +257,20 @@ class AppStrings {
     return '${formatDigits('$day')} $mName ${formatDigits('$year')}';
   }
 
+  String formatBanglaDate(int day, int month, int year) {
+    const enMonths = [
+      'Boishakh', 'Joishtho', 'Asharh', 'Srabon', 'Bhadro', 'Ashwin',
+      'Kartik', 'Agrahayan', 'Poush', 'Magh', 'Falgun', 'Chaitra',
+    ];
+    const bnMonths = [
+      'বৈশাখ', 'জ্যৈষ্ঠ', 'আষাঢ়', 'শ্রাবণ', 'ভাদ্র', 'আশ্বিন',
+      'কার্তিক', 'অগ্রহায়ণ', 'পৌষ', 'মাঘ', 'ফাল্গুন', 'চৈত্র',
+    ];
+    final idx = (month - 1).clamp(0, 11);
+    final mName = isBn ? bnMonths[idx] : enMonths[idx];
+    return '${formatDigits('$day')} $mName ${formatDigits('$year')}';
+  }
+
   String formatGregorian(DateTime dt) {
     const enDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const bnDays = ['সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি', 'রবি'];
@@ -244,7 +287,7 @@ class AppStrings {
     return '$dName, ${formatDigits('${dt.day}')} $mName ${formatDigits('${dt.year}')}';
   }
 
-  String get aboutVersion => isBn ? 'সংস্করণ ০.১.০ (অফলাইন-ফার্স্ট)' : 'Version 0.1.0 (Offline-First)';
+  String get aboutVersion => isBn ? 'সংস্করণ ০.২.০ (অফলাইন-ফার্স্ট)' : 'Version 0.2.0 (Offline-First)';
   String get privacyNote => isBn
       ? 'কোনো অ্যাকাউন্ট নেই। কোনো বিজ্ঞাপন নেই। সব ডেটা আপনার ফোনেই থাকে।'
       : 'No account. No ads. All data stays on your device.';
