@@ -136,7 +136,7 @@ class AzanScheduler {
         importance = Importance.high;
         priority = Priority.high;
       case NotificationSoundMode.azanChime:
-        channelId = 'waqt_prayers_chime_v2';
+        channelId = 'waqt_prayers_chime_v3';
         channelName = 'Prayer Reminders (Takbir)';
         playSound = true;
         rawName = 'azan_chime';
@@ -144,7 +144,7 @@ class AzanScheduler {
         importance = Importance.high;
         priority = Priority.high;
       case NotificationSoundMode.shortAzan:
-        channelId = 'waqt_prayers_short_v2';
+        channelId = 'waqt_prayers_short_v3';
         channelName = 'Prayer Reminders (Short Azan)';
         playSound = true;
         rawName = 'short_azan';
