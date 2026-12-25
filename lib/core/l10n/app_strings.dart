@@ -180,7 +180,7 @@ class AppStrings {
   String get tapToCount => isBn ? 'গণনা করতে যেকোনো জায়গায় ট্যাপ করুন' : 'Tap anywhere inside the circle';
   String get target => isBn ? 'লক্ষ্য' : 'Target';
   String get cycleComplete => isBn ? 'মাশাআল্লাহ! একটি চক্র সম্পন্ন' : 'MashaAllah! Cycle complete';
-  String get totalToday => isBn ? 'মোট' : 'Total';
+  String get lifetimeTotal => isBn ? 'সর্বমোট' : 'Lifetime total';
   String get freeMode => isBn ? 'মুক্ত' : 'Free';
 
   // Settings
@@ -523,11 +523,31 @@ class AppStrings {
   String get alreadyRead => isBn ? 'পড়া হয়েছে' : 'Completed';
   String get amlTargetsTitle => isBn ? 'আমলের লক্ষ্য ও অগ্রগতি' : 'Aml Targets & Progress';
   String get amlStreakLabel => isBn ? 'দিন ধারাবাহিক' : 'day streak';
+  String todayAmlSubtitle(AmlCategory cat) =>
+      isBn ? 'আজকের ${amlName(cat)}' : "Today's ${amlName(cat)}";
+  String get amlStreakNote => isBn
+      ? 'অন্তত ১টি আমল পূর্ণ হলেই দিনটি ধারাবাহিকতায় গণনা হয়।'
+      : 'Any day with at least 1 completed aml counts toward your streak.';
   String get resetTodayAml => isBn ? 'আজকের হিসাব রিসেট' : 'Reset Today';
+  String get resetTodayAmlConfirmTitle =>
+      isBn ? 'আজকের আমল রিসেট করবেন?' : "Reset today's Aml?";
+  String get resetTodayAmlConfirmBody => isBn
+      ? 'আজকের ৫টি আমলের গণনা শূন্য হবে। আগের দিনের ইতিহাস ও মোট কুরআন খতম অগ্রগতি নিরাপদ থাকবে।'
+      : "This clears today's 5 Aml counters. Previous days and overall Quran Khatam progress stay safe.";
+  String resetAmlCatConfirmBody(AmlCategory cat) => isBn
+      ? 'আজকের ${amlName(cat)} গণনা শূন্য করবেন?'
+      : "Reset today's ${amlName(cat)} count to zero?";
+  String get resetQuranConfirmTitle =>
+      isBn ? 'কুরআন অগ্রগতি রিসেট করবেন?' : 'Reset Quran progress?';
+  String get resetQuranConfirmBody => isBn
+      ? 'এতে আপনার মোট পঠিত পৃষ্ঠা এবং আজকের লক্ষ্য গণনা শূন্য হয়ে যাবে।'
+      : "This will reset your total pages read and today's goal count to zero.";
+  String setTargetTitle(AmlCategory cat) =>
+      isBn ? '${amlName(cat)} লক্ষ্য নির্ধারণ' : 'Set ${amlName(cat)} target';
 
   String get sectionAbout => isBn ? 'পরিচিতি' : 'ABOUT';
   String get developerLabel => isBn ? 'ডেভেলপার' : 'Developer';
   String get developerSocial => isBn ? 'ফেসবুক' : 'Facebook';
   String get linkCopiedFallback => isBn ? 'লিংক কপি হয়েছে' : 'Profile link copied';
-  String get aboutVersion => isBn ? 'সংস্করণ ০.৬.০' : 'Version 0.6.0';
+  String get aboutVersion => isBn ? 'সংস্করণ ০.৬.১' : 'Version 0.6.1';
 }

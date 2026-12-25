@@ -63,16 +63,23 @@ class _TasbihScreenState extends State<TasbihScreen> {
         }
       });
     } else if (amlCat != null) {
-      _phrases = _basePhrases;
-      final amlTarget = widget.state.amlTarget(amlCat);
-      _targets = _baseTargets.contains(amlTarget)
-          ? _baseTargets
-          : [amlTarget, ..._baseTargets];
-      _phraseIdx = switch (amlCat) {
-        AmlCategory.durood => 5,
-        AmlCategory.istighfar => 3,
-        _ => 0,
+      _phrases = switch (amlCat) {
+        AmlCategory.durood => [_basePhrases[5]],
+        AmlCategory.istighfar => [_basePhrases[3]],
+        AmlCategory.zikr => [
+            _basePhrases[0],
+            _basePhrases[1],
+            _basePhrases[2],
+            _basePhrases[4],
+          ],
+        _ => _basePhrases,
       };
+      final amlTarget = widget.state.amlTarget(amlCat);
+      final amlBaseTargets = _baseTargets.where((t) => t > 0).toList();
+      _targets = amlBaseTargets.contains(amlTarget)
+          ? amlBaseTargets
+          : ([amlTarget, ...amlBaseTargets]..sort());
+      _phraseIdx = 0;
     } else {
       _phrases = _basePhrases;
       _targets = _baseTargets;
@@ -101,20 +108,38 @@ class _TasbihScreenState extends State<TasbihScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          amlCat != null ? (s.isBn ? phrase.bn : phrase.en) : s.tasbihCounter,
+          amlCat != null ? s.amlName(amlCat) : s.tasbihCounter,
         ),
         actions: [
           IconButton(
-            onPressed: () {
+            onPressed: () async {
               HapticFeedback.selectionClick();
               if (amlCat != null) {
                 final cur =
                     widget.state.amlCount(widget.state.schedule.date, amlCat);
-                if (cur > 0) {
-                  widget.state.incrementAml(amlCat, delta: -cur);
+                if (cur <= 0) return;
+                final ok = await showDialog<bool>(
+                  context: context,
+                  builder: (dCtx) => AlertDialog(
+                    title: Text(s.reset),
+                    content: Text(s.resetAmlCatConfirmBody(amlCat)),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(dCtx).pop(false),
+                        child: Text(s.cancel),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.of(dCtx).pop(true),
+                        child: Text(s.reset),
+                      ),
+                    ],
+                  ),
+                );
+                if (ok == true) {
+                  await widget.state.incrementAml(amlCat, delta: -cur);
                 }
               } else {
-                widget.state.resetTasbih();
+                await widget.state.resetTasbih();
               }
             },
             tooltip: s.reset,
@@ -127,41 +152,51 @@ class _TasbihScreenState extends State<TasbihScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           child: Column(
             children: [
-              // Dhikr phrase chips
-              SizedBox(
-                height: 36,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: _phrases.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 8),
-                  itemBuilder: (_, idx) {
-                    final selected = idx == _phraseIdx;
-                    final p = _phrases[idx];
-                    return ChoiceChip(
-                      label: Text(
-                        s.isBn ? p.bn : p.en,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight:
-                              selected ? FontWeight.w700 : FontWeight.w500,
-                          color: selected
-                              ? (isDark
-                                  ? const Color(0xFF00211A)
-                                  : Colors.white)
-                              : null,
+              // Dhikr phrase chips (only shown when multiple phrases apply)
+              if (_phrases.length > 1)
+                SizedBox(
+                  height: 36,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: _phrases.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
+                    itemBuilder: (_, idx) {
+                      final selected = idx == _phraseIdx;
+                      final p = _phrases[idx];
+                      return ChoiceChip(
+                        label: Text(
+                          s.isBn ? p.bn : p.en,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight:
+                                selected ? FontWeight.w700 : FontWeight.w500,
+                            color: selected
+                                ? (isDark
+                                    ? const Color(0xFF00211A)
+                                    : Colors.white)
+                                : null,
+                          ),
                         ),
-                      ),
-                      selected: selected,
-                      selectedColor: primary,
-                      showCheckmark: false,
-                      onSelected: (_) {
-                        HapticFeedback.selectionClick();
-                        setState(() => _phraseIdx = idx);
-                      },
-                    );
-                  },
+                        selected: selected,
+                        selectedColor: primary,
+                        showCheckmark: false,
+                        onSelected: (_) {
+                          HapticFeedback.selectionClick();
+                          setState(() => _phraseIdx = idx);
+                        },
+                      );
+                    },
+                  ),
+                )
+              else
+                Text(
+                  s.isBn ? phrase.bn : phrase.en,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: muted,
+                  ),
                 ),
-              ),
               const SizedBox(height: 12),
               Text(
                 phrase.ar,
@@ -203,7 +238,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                         showCheckmark: false,
                         onSelected: (_) {
                           HapticFeedback.selectionClick();
-                          if (amlCat != null && t > 0) {
+                          if (amlCat != null) {
                             widget.state.setAmlTarget(amlCat, t);
                           } else {
                             widget.state.setTasbihTarget(t);
@@ -216,7 +251,9 @@ class _TasbihScreenState extends State<TasbihScreen> {
               ),
               const SizedBox(height: 10),
               Text(
-                '${s.totalToday}: ${s.formatDigits('${widget.state.tasbihTotal}')}',
+                amlCat != null
+                    ? s.todayAmlSubtitle(amlCat)
+                    : '${s.lifetimeTotal}: ${s.formatDigits('${widget.state.tasbihTotal}')}',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -228,17 +265,18 @@ class _TasbihScreenState extends State<TasbihScreen> {
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () async {
-                      final hitTarget = await widget.state.incrementTasbih();
-                      var amlHit = hitTarget;
+                      bool hitTarget;
                       if (amlCat != null) {
                         await widget.state.incrementAml(amlCat);
-                        amlHit = widget.state.amlCount(
+                        hitTarget = widget.state.amlCount(
                               widget.state.schedule.date,
                               amlCat,
                             ) ==
                             target;
+                      } else {
+                        hitTarget = await widget.state.incrementTasbih();
                       }
-                      if (amlHit) {
+                      if (hitTarget) {
                         HapticFeedback.heavyImpact();
                       } else {
                         HapticFeedback.lightImpact();

@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:waqt/core/calendar/bangla_date.dart';
@@ -14,7 +13,9 @@ import 'package:waqt/core/models/location_entry.dart';
 import 'package:waqt/core/models/prayer_schedule.dart';
 import 'package:waqt/core/prayer/prayer_time_engine.dart';
 import 'package:waqt/core/state/app_state.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:waqt/main.dart';
+import 'package:waqt/ui/screens/tasbih_screen.dart';
 
 void main() {
   group('PrayerTimeEngine (Offline)', () {
@@ -492,5 +493,92 @@ void main() {
     expect(state.amlDoneCount(state.schedule.date), 3);
     await state.resetTodayAml();
     expect(state.amlDoneCount(state.schedule.date), 0);
+  });
+
+  testWidgets('TasbihScreen isolates Aml mode phrases, targets, and counters',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final state = AppState();
+    await state.init(startTicker: false, loadAssets: false);
+
+    // Durood Aml mode
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ListenableBuilder(
+          listenable: state,
+          builder: (_, _) => TasbihScreen(
+            key: const ValueKey('durood'),
+            state: state,
+            amlCategory: AmlCategory.durood,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Durood Sharif'), findsOneWidget);
+    expect(find.text('SubhanAllah'), findsNothing);
+    expect(find.text('Astaghfirullah'), findsNothing);
+    expect(find.text('Free'), findsNothing);
+    expect(find.text("Today's Durood"), findsOneWidget);
+
+    await tester.tap(find.text('0'));
+    await tester.pump();
+
+    expect(state.amlCount(state.schedule.date, AmlCategory.durood), 1);
+    expect(state.tasbihCount, 0);
+    expect(state.tasbihTotal, 0);
+
+    // Reset requires confirmation
+    await tester.tap(find.byTooltip('Reset'));
+    await tester.pumpAndSettle();
+    expect(find.text("Reset today's Durood count to zero?"), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(state.amlCount(state.schedule.date, AmlCategory.durood), 1);
+
+    await tester.tap(find.byTooltip('Reset'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Reset'));
+    await tester.pumpAndSettle();
+    expect(state.amlCount(state.schedule.date, AmlCategory.durood), 0);
+
+    // Zikr Aml mode only shows Zikr phrases
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ListenableBuilder(
+          listenable: state,
+          builder: (_, _) => TasbihScreen(
+            key: const ValueKey('zikr'),
+            state: state,
+            amlCategory: AmlCategory.zikr,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('SubhanAllah'), findsOneWidget);
+    expect(find.text('Alhamdulillah'), findsOneWidget);
+    expect(find.text('Durood Sharif'), findsNothing);
+    expect(find.text('Astaghfirullah'), findsNothing);
+    expect(find.text('Free'), findsNothing);
+
+    // Standalone Tasbih mode keeps Free & Lifetime total
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ListenableBuilder(
+          listenable: state,
+          builder: (_, _) => TasbihScreen(
+            key: const ValueKey('standalone'),
+            state: state,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Free'), findsOneWidget);
+    expect(find.text('Lifetime total: 0'), findsOneWidget);
   });
 }

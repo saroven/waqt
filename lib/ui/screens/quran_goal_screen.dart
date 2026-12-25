@@ -31,9 +31,28 @@ class QuranGoalScreen extends StatelessWidget {
           IconButton(
             tooltip: s.markGoalReset,
             onPressed: totalRead > 0
-                ? () {
+                ? () async {
                     HapticFeedback.selectionClick();
-                    state.resetQuranProgress();
+                    final ok = await showDialog<bool>(
+                      context: context,
+                      builder: (dCtx) => AlertDialog(
+                        title: Text(s.resetQuranConfirmTitle),
+                        content: Text(s.resetQuranConfirmBody),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.of(dCtx).pop(false),
+                            child: Text(s.cancel),
+                          ),
+                          FilledButton(
+                            onPressed: () => Navigator.of(dCtx).pop(true),
+                            child: Text(s.reset),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (ok == true) {
+                      await state.resetQuranProgress();
+                    }
                   }
                 : null,
             icon: const Icon(Icons.refresh_rounded),

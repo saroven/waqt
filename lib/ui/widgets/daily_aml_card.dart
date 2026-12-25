@@ -292,66 +292,156 @@ class DailyAmlCard extends StatelessWidget {
                     );
                   }).toList(),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 8),
+                Text(
+                  s.amlStreakNote,
+                  style: TextStyle(fontSize: 11.5, color: muted),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 10),
                 const Divider(),
                 for (final cat in AmlCategory.values)
                   Builder(builder: (_) {
                     final t = state.amlTarget(cat);
-                    final step = cat == AmlCategory.quran ||
-                            cat == AmlCategory.hadith
-                        ? 1
-                        : 10;
-                    return ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      dense: true,
-                      leading: Icon(_iconFor(cat), color: primary, size: 20),
-                      title: Text(
-                        s.amlName(cat),
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
+                    final isDhikr = cat != AmlCategory.quran &&
+                        cat != AmlCategory.hadith;
+                    final presets = const [33, 50, 99, 100, 200];
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          IconButton(
-                            visualDensity: VisualDensity.compact,
-                            onPressed: t > step
-                                ? () => state.setAmlTarget(cat, t - step)
-                                : (t > 1
-                                    ? () => state.setAmlTarget(cat, 1)
-                                    : null),
-                            icon: const Icon(
-                              Icons.remove_circle_outline,
-                              size: 20,
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            dense: true,
+                            leading: Icon(_iconFor(cat), color: primary, size: 20),
+                            title: Text(
+                              s.amlName(cat),
+                              style: const TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                IconButton(
+                                  visualDensity: VisualDensity.compact,
+                                  onPressed: t > 1
+                                      ? () => state.setAmlTarget(cat, t - 1)
+                                      : null,
+                                  icon: const Icon(
+                                    Icons.remove_circle_outline,
+                                    size: 20,
+                                  ),
+                                ),
+                                InkWell(
+                                  borderRadius: BorderRadius.circular(8),
+                                  onTap: () async {
+                                    final maxVal =
+                                        cat == AmlCategory.quran ? 60 : 10000;
+                                    final parsed = await showDialog<int>(
+                                      context: ctx,
+                                      builder: (_) => _TargetNumberDialog(
+                                        title: s.setTargetTitle(cat),
+                                        initialValue: t,
+                                        maxVal: maxVal,
+                                        cancelLabel: s.cancel,
+                                        saveLabel: s.save,
+                                      ),
+                                    );
+                                    if (parsed != null && parsed >= 1) {
+                                      await state.setAmlTarget(cat, parsed);
+                                    }
+                                  },
+                                  child: Container(
+                                    width: 44,
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 4),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      s.formatDigits('$t'),
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 13.5,
+                                        color: primary,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  visualDensity: VisualDensity.compact,
+                                  onPressed: () =>
+                                      state.setAmlTarget(cat, t + 1),
+                                  icon: const Icon(
+                                    Icons.add_circle_outline,
+                                    size: 20,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          SizedBox(
-                            width: 38,
-                            child: Text(
-                              s.formatDigits('$t'),
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 13.5,
+                          if (isDhikr)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 36, bottom: 6),
+                              child: Wrap(
+                                spacing: 6,
+                                runSpacing: 4,
+                                children: presets.map((p) {
+                                  final selected = t == p;
+                                  return ChoiceChip(
+                                    visualDensity: VisualDensity.compact,
+                                    materialTapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                    showCheckmark: false,
+                                    selectedColor: primary,
+                                    selected: selected,
+                                    label: Text(
+                                      s.formatDigits('$p'),
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: selected
+                                            ? (isDark
+                                                ? const Color(0xFF00211A)
+                                                : Colors.white)
+                                            : null,
+                                      ),
+                                    ),
+                                    onSelected: (_) {
+                                      HapticFeedback.selectionClick();
+                                      state.setAmlTarget(cat, p);
+                                    },
+                                  );
+                                }).toList(),
                               ),
                             ),
-                          ),
-                          IconButton(
-                            visualDensity: VisualDensity.compact,
-                            onPressed: () => state.setAmlTarget(cat, t + step),
-                            icon: const Icon(
-                              Icons.add_circle_outline,
-                              size: 20,
-                            ),
-                          ),
                         ],
                       ),
                     );
                   }),
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
-                  onPressed: () {
-                    state.resetTodayAml();
-                    Navigator.of(ctx).pop();
+                  onPressed: () async {
+                    final ok = await showDialog<bool>(
+                      context: ctx,
+                      builder: (dCtx) => AlertDialog(
+                        title: Text(s.resetTodayAmlConfirmTitle),
+                        content: Text(s.resetTodayAmlConfirmBody),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.of(dCtx).pop(false),
+                            child: Text(s.cancel),
+                          ),
+                          FilledButton(
+                            onPressed: () => Navigator.of(dCtx).pop(true),
+                            child: Text(s.resetTodayAml),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (ok == true) {
+                      await state.resetTodayAml();
+                      if (ctx.mounted) Navigator.of(ctx).pop();
+                    }
                   },
                   icon: const Icon(Icons.refresh_rounded, size: 17),
                   label: Text(s.resetTodayAml),
@@ -659,4 +749,65 @@ class _AmlRingPainter extends CustomPainter {
       oldDelegate.progress != progress ||
       oldDelegate.halo != halo ||
       oldDelegate.primary != primary;
+}
+
+class _TargetNumberDialog extends StatefulWidget {
+  final String title;
+  final int initialValue;
+  final int maxVal;
+  final String cancelLabel;
+  final String saveLabel;
+
+  const _TargetNumberDialog({
+    required this.title,
+    required this.initialValue,
+    required this.maxVal,
+    required this.cancelLabel,
+    required this.saveLabel,
+  });
+
+  @override
+  State<_TargetNumberDialog> createState() => _TargetNumberDialogState();
+}
+
+class _TargetNumberDialogState extends State<_TargetNumberDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: '${widget.initialValue}');
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        controller: _controller,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        autofocus: true,
+        decoration: InputDecoration(hintText: '1–${widget.maxVal}'),
+        onSubmitted: (v) => Navigator.of(context).pop(int.tryParse(v)),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(widget.cancelLabel),
+        ),
+        FilledButton(
+          onPressed: () =>
+              Navigator.of(context).pop(int.tryParse(_controller.text)),
+          child: Text(widget.saveLabel),
+        ),
+      ],
+    );
+  }
 }
