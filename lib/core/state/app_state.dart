@@ -7,7 +7,9 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../calendar/bangla_date.dart';
+import '../calendar/islamic_events.dart';
 import '../data/asset_repository.dart';
+import '../insights/salah_insights.dart';
 import '../l10n/app_strings.dart';
 import '../models/daily_hadith.dart';
 import '../models/daily_reflection.dart';
@@ -17,6 +19,8 @@ import '../models/location_entry.dart';
 import '../models/prayer_schedule.dart';
 import '../notifications/azan_scheduler.dart';
 import '../prayer/prayer_time_engine.dart';
+import '../zakat/zakat_calculator.dart';
+import 'backup_codec.dart';
 
 class AppState extends ChangeNotifier {
   static const MethodChannel _widgetChannel =
@@ -115,6 +119,12 @@ class AppState extends ChangeNotifier {
   AppThemePreference _themePreference = AppThemePreference.system;
   AppThemePreference get themePreference => _themePreference;
 
+  AccentPalette _accent = AccentPalette.emerald;
+  AccentPalette get accent => _accent;
+
+  bool _glassEffects = true;
+  bool get glassEffects => _glassEffects;
+
   WaqtCalcMethod _calcMethod = WaqtCalcMethod.islamicFoundationBd;
   WaqtCalcMethod get calcMethod => _calcMethod;
 
@@ -171,6 +181,41 @@ class AppState extends ChangeNotifier {
   SalahStatus salahStatus(DateTime date, PrayerType prayer) =>
       _salahLogs['${_dateKey(date)}_${prayer.name}'] ?? SalahStatus.none;
 
+  int get totalPrayedCount => _salahLogs.values.where(isPrayed).length;
+  int get totalJamatCount =>
+      _salahLogs.values.where((s) => s == SalahStatus.jamat).length;
+
+  SalahInsights salahInsights() => SalahInsights.compute(
+        today: _schedule.date,
+        statusOf: salahStatus,
+      );
+
+  HijriMath get hijriMath => HijriMath(_hijriOffsetDays);
+
+  ZakatInputs _zakatInputs = const ZakatInputs();
+  ZakatInputs get zakatInputs => _zakatInputs;
+
+  final Set<String> _ayahBookmarks = {};
+  bool isAyahBookmarked(int surah, int ayah) =>
+      _ayahBookmarks.contains('$surah:$ayah');
+
+  /// Bookmarked (surah, ayah) pairs in reading order.
+  List<({int surah, int ayah})> get ayahBookmarks {
+    final list = <({int surah, int ayah})>[];
+    for (final key in _ayahBookmarks) {
+      final parts = key.split(':').map(int.tryParse).toList();
+      if (parts.length == 2 && parts[0] != null && parts[1] != null) {
+        list.add((surah: parts[0]!, ayah: parts[1]!));
+      }
+    }
+    return list
+      ..sort((a, b) =>
+          a.surah != b.surah ? a.surah - b.surah : a.ayah - b.ayah);
+  }
+
+  final Map<int, int> _lastReadAyah = {};
+  int? lastReadAyah(int surah) => _lastReadAyah[surah];
+
   final Map<PrayerType, int> _qazaCounts = {
     for (final p in PrayerType.values) p: 0,
   };
@@ -220,13 +265,14 @@ class AppState extends ChangeNotifier {
   }
 
   final Map<String, int> _amlCounts = {};
-  final Map<AmlCategory, int> _amlTargets = {
+  static const Map<AmlCategory, int> _defaultAmlTargets = {
     AmlCategory.quran: 5,
     AmlCategory.hadith: 1,
     AmlCategory.durood: 100,
     AmlCategory.istighfar: 100,
     AmlCategory.zikr: 33,
   };
+  final Map<AmlCategory, int> _amlTargets = {..._defaultAmlTargets};
 
   int amlTarget(AmlCategory cat) =>
       cat == AmlCategory.quran ? _quranDailyGoal : (_amlTargets[cat] ?? 1);
@@ -315,6 +361,25 @@ class AppState extends ChangeNotifier {
         : _schedule.nextPrayerTime;
     final diff = endTime.difference(locNow);
     return diff.isNegative ? Duration.zero : diff;
+  }
+
+  /// Position of the sun (day) or moon (night) on its arc, 0.0–1.0.
+  ({bool isDay, double t}) get skyPosition {
+    final now = currentLocationNow;
+    final rise = _schedule.sunrise;
+    final set = _schedule.iftar;
+    double frac(DateTime a, DateTime b) =>
+        (now.difference(a).inSeconds / b.difference(a).inSeconds)
+            .clamp(0.0, 1.0);
+    if (!now.isBefore(rise) && now.isBefore(set)) {
+      return (isDay: true, t: frac(rise, set));
+    }
+    // Yesterday's sunset and tomorrow's sunrise are within a minute or two of
+    // today's, which is far below one pixel on the arc.
+    const day = Duration(days: 1);
+    return now.isBefore(rise)
+        ? (isDay: false, t: frac(set.subtract(day), rise))
+        : (isDay: false, t: frac(set, rise.add(day)));
   }
 
   /// Fraction [0.0..1.0] elapsed in the current active Waqt, or null if between prayers.
@@ -479,6 +544,23 @@ class AppState extends ChangeNotifier {
         themeIdx >= 0 &&
         themeIdx < AppThemePreference.values.length) {
       _themePreference = AppThemePreference.values[themeIdx];
+    }
+
+    final accentIdx = p.getInt('accent');
+    if (accentIdx != null &&
+        accentIdx >= 0 &&
+        accentIdx < AccentPalette.values.length) {
+      _accent = AccentPalette.values[accentIdx];
+    }
+    _glassEffects = p.getBool('glass_effects') ?? true;
+    _zakatInputs = ZakatInputs.decode(p.getString('zakat_inputs'));
+    _ayahBookmarks.addAll(p.getStringList('ayah_bookmarks') ?? const []);
+    for (final key in p.getKeys()) {
+      if (key.startsWith('surah_last_')) {
+        final surah = int.tryParse(key.substring(11));
+        final ayah = p.getInt(key);
+        if (surah != null && ayah != null) _lastReadAyah[surah] = ayah;
+      }
     }
 
     final methodIdx = p.getInt('calc_method');
@@ -823,6 +905,113 @@ class AppState extends ChangeNotifier {
     _themePreference = pref;
     notifyListeners();
     await _prefs?.setInt('theme_pref', pref.index);
+  }
+
+  Future<void> setAccent(AccentPalette palette) async {
+    if (_accent == palette) return;
+    _accent = palette;
+    notifyListeners();
+    await _prefs?.setInt('accent', palette.index);
+  }
+
+  Future<void> setGlassEffects(bool enabled) async {
+    _glassEffects = enabled;
+    notifyListeners();
+    await _prefs?.setBool('glass_effects', enabled);
+  }
+
+  Future<void> setZakatInputs(ZakatInputs inputs) async {
+    _zakatInputs = inputs;
+    notifyListeners();
+    await _prefs?.setString('zakat_inputs', inputs.encode());
+  }
+
+  Future<void> toggleAyahBookmark(int surah, int ayah) async {
+    final key = '$surah:$ayah';
+    if (!_ayahBookmarks.remove(key)) _ayahBookmarks.add(key);
+    notifyListeners();
+    await _prefs?.setStringList('ayah_bookmarks', _ayahBookmarks.toList());
+  }
+
+  Future<void> setLastReadAyah(int surah, int ayah) async {
+    _lastReadAyah[surah] = ayah;
+    notifyListeners();
+    await _prefs?.setInt('surah_last_$surah', ayah);
+  }
+
+  /// All user data as portable JSON text.
+  String exportBackup() {
+    final p = _prefs;
+    return BackupCodec.encode({
+      if (p != null)
+        for (final key in p.getKeys()) key: p.get(key),
+    });
+  }
+
+  /// Replaces all user data with [text]. Returns false, changing nothing, if
+  /// the text is not a valid backup.
+  Future<bool> importBackup(String text) async {
+    final p = _prefs;
+    final data = BackupCodec.decode(text);
+    if (p == null || data == null) return false;
+
+    for (final key in p.getKeys().where(BackupCodec.isUserData).toList()) {
+      await p.remove(key);
+    }
+    for (final MapEntry(:key, :value) in data.entries) {
+      switch (value) {
+        case final bool v:
+          await p.setBool(key, v);
+        case final int v:
+          await p.setInt(key, v);
+        case final double v:
+          await p.setDouble(key, v);
+        case final String v:
+          await p.setString(key, v);
+        case final List<String> v:
+          await p.setStringList(key, v);
+      }
+    }
+
+    _resetToDefaults();
+    _loadPrefs();
+    final savedLocId = p.getString('location_id');
+    _location = _locations.firstWhere(
+      (l) => l.id == savedLocId,
+      orElse: () => LocationEntry.defaultDhaka,
+    );
+    _recomputeSchedule();
+    notifyListeners();
+    unawaited(_syncHomeWidget());
+    unawaited(_syncNotifications());
+    return true;
+  }
+
+  /// [_loadPrefs] only overwrites keys that exist, so clear everything first.
+  void _resetToDefaults() {
+    _language = AppLanguage.en;
+    _themePreference = AppThemePreference.system;
+    _calcMethod = WaqtCalcMethod.islamicFoundationBd;
+    _madhab = AsrMadhab.hanafi;
+    _soundMode = NotificationSoundMode.azanChime;
+    _widgetTheme = WidgetThemeMode.emerald;
+    _accent = AccentPalette.emerald;
+    _fridayJumuahConfig = PrayerTimeEngine.defaultFridayJumuahConfig;
+    _jamatConfigs
+      ..clear()
+      ..addAll(PrayerTimeEngine.defaultJamatConfigs);
+    for (final prayer in PrayerType.values) {
+      _reminderToggles[prayer] = true;
+    }
+    _amlTargets.addAll(_defaultAmlTargets);
+    _prayerSounds.clear();
+    _favoriteDuaIds.clear();
+    _fastingDates.clear();
+    _salahLogs.clear();
+    _jumuahDoneKeys.clear();
+    _amlCounts.clear();
+    _ayahBookmarks.clear();
+    _lastReadAyah.clear();
   }
 
   Future<AppThemePreference> cycleTheme() async {

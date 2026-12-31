@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/state/app_state.dart';
 import '../theme/waqt_theme.dart';
+import '../widgets/glass.dart';
 
 class QuranGoalScreen extends StatelessWidget {
   final AppState state;
@@ -13,7 +14,7 @@ class QuranGoalScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = state.s;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primary = isDark ? WaqtColors.darkPrimary : WaqtColors.lightPrimary;
+    final primary = Theme.of(context).colorScheme.primary;
     final gold = isDark ? WaqtColors.darkGold : WaqtColors.lightGold;
     final muted = isDark ? WaqtColors.darkTextMuted : WaqtColors.lightTextMuted;
 
@@ -25,7 +26,7 @@ class QuranGoalScreen extends StatelessWidget {
     final khatamPct = (state.quranKhatamProgress * 100).round();
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: GlassAppBar(
         title: Text(s.quranGoalTitle),
         actions: [
           IconButton(
@@ -59,24 +60,11 @@ class QuranGoalScreen extends StatelessWidget {
           ),
         ],
       ),
+      extendBodyBehindAppBar: true,
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+        padding: pagePadding(context, top: 8, bottom: 28),
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isDark
-                    ? const [Color(0xFF0E2B24), Color(0xFF071511)]
-                    : const [Color(0xFF0E5A4C), Color(0xFF0A3F35)],
-              ),
-              border: isDark
-                  ? Border.all(color: const Color(0xFF1D443A))
-                  : null,
-            ),
+          HeroPanel(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -153,7 +141,7 @@ class QuranGoalScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          Card(
+          GlassCard(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -205,35 +193,36 @@ class QuranGoalScreen extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: 14),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                  Row(
                     children: [
-                      FilledButton.tonalIcon(
-                        onPressed: () {
-                          HapticFeedback.lightImpact();
-                          state.addQuranPages(1);
-                        },
-                        icon: const Icon(Icons.add_rounded, size: 18),
-                        label: Text(s.addOnePage),
-                      ),
-                      FilledButton.icon(
-                        onPressed: () {
-                          HapticFeedback.lightImpact();
-                          state.addQuranPages(4);
-                        },
-                        icon: const Icon(Icons.menu_book_rounded, size: 18),
-                        label: Text(s.addFourPages),
-                      ),
-                      OutlinedButton.icon(
+                      OutlinedButton(
                         onPressed: totalRead > 0
                             ? () {
                                 HapticFeedback.selectionClick();
                                 state.addQuranPages(-1);
                               }
                             : null,
-                        icon: const Icon(Icons.remove_rounded, size: 18),
-                        label: Text(s.formatDigits('-1')),
+                        child: Text(s.formatDigits('−1')),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: FilledButton.tonal(
+                          onPressed: () {
+                            HapticFeedback.lightImpact();
+                            state.addQuranPages(1);
+                          },
+                          child: Text(s.addOnePage),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () {
+                            HapticFeedback.lightImpact();
+                            state.addQuranPages(4);
+                          },
+                          child: Text(s.addFourPages),
+                        ),
                       ),
                     ],
                   ),
@@ -242,7 +231,7 @@ class QuranGoalScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Card(
+          GlassCard(
             child: ListTile(
               title: Text(
                 s.dailyGoalLabel,

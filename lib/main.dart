@@ -13,6 +13,8 @@ Future<void> main() async {
     DeviceOrientation.portraitDown,
   ]);
 
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+
   final state = AppState();
   await state.init();
 
@@ -62,8 +64,14 @@ class _WaqtAppState extends State<WaqtApp> with WidgetsBindingObserver {
         return MaterialApp(
           title: widget.state.s.appName,
           debugShowCheckedModeBanner: false,
-          theme: WaqtTheme.light(),
-          darkTheme: WaqtTheme.amoledDark(),
+          theme: WaqtTheme.light(
+            accent: widget.state.accent,
+            effects: widget.state.glassEffects,
+          ),
+          darkTheme: WaqtTheme.amoledDark(
+            accent: widget.state.accent,
+            effects: widget.state.glassEffects,
+          ),
           themeMode: _resolveThemeMode(widget.state.themePreference),
           home: HomeShell(state: widget.state),
         );

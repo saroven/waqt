@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/models/prayer_schedule.dart';
 import '../../core/state/app_state.dart';
 import '../theme/waqt_theme.dart';
+import '../widgets/glass.dart';
 
 class MonthlyTimetableScreen extends StatefulWidget {
   final AppState state;
@@ -87,7 +88,7 @@ class _MonthlyTimetableScreenState extends State<MonthlyTimetableScreen> {
   Widget build(BuildContext context) {
     final s = widget.state.s;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primary = isDark ? WaqtColors.darkPrimary : WaqtColors.lightPrimary;
+    final primary = Theme.of(context).colorScheme.primary;
     final muted = isDark ? WaqtColors.darkTextMuted : WaqtColors.lightTextMuted;
     final today = widget.state.currentLocationNow;
 
@@ -105,7 +106,7 @@ class _MonthlyTimetableScreenState extends State<MonthlyTimetableScreen> {
     }, growable: false);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: GlassAppBar(
         title: Text(s.monthlyTimetable),
         actions: [
           TextButton.icon(
@@ -122,7 +123,7 @@ class _MonthlyTimetableScreenState extends State<MonthlyTimetableScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: Card(
+            child: GlassCard(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                 child: Row(
@@ -158,8 +159,13 @@ class _MonthlyTimetableScreenState extends State<MonthlyTimetableScreen> {
           ),
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-              child: Card(
+              padding: EdgeInsets.fromLTRB(
+                16,
+                0,
+                16,
+                MediaQuery.paddingOf(context).bottom + 24,
+              ),
+              child: GlassCard(
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: DataTable(

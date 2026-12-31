@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/state/app_state.dart';
 import '../theme/waqt_theme.dart';
+import '../widgets/glass.dart';
 
 class AsmaScreen extends StatefulWidget {
   final AppState state;
@@ -14,20 +15,13 @@ class AsmaScreen extends StatefulWidget {
 }
 
 class _AsmaScreenState extends State<AsmaScreen> {
-  final TextEditingController _search = TextEditingController();
   String _query = '';
-
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     final s = widget.state.s;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primary = isDark ? WaqtColors.darkPrimary : WaqtColors.lightPrimary;
+    final primary = Theme.of(context).colorScheme.primary;
     final muted = isDark ? WaqtColors.darkTextMuted : WaqtColors.lightTextMuted;
     final q = _query.trim().toLowerCase();
 
@@ -41,59 +35,31 @@ class _AsmaScreenState extends State<AsmaScreen> {
     }).toList(growable: false);
 
     return Scaffold(
-      appBar: AppBar(title: Text(s.asmaTitle)),
+      appBar: GlassAppBar(title: Text(s.asmaTitle)),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-            child: TextField(
-              controller: _search,
+            child: GlassSearchField(
+              hint: s.searchNames,
               onChanged: (v) => setState(() => _query = v),
-              decoration: InputDecoration(
-                hintText: s.searchNames,
-                prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                suffixIcon: _query.isEmpty
-                    ? null
-                    : IconButton(
-                        icon: const Icon(Icons.close_rounded, size: 18),
-                        onPressed: () {
-                          _search.clear();
-                          setState(() => _query = '');
-                        },
-                      ),
-                filled: true,
-                fillColor: isDark ? WaqtColors.darkSurface : Colors.white,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(
-                    color:
-                        isDark ? WaqtColors.darkBorder : WaqtColors.lightBorder,
-                  ),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(
-                    color:
-                        isDark ? WaqtColors.darkBorder : WaqtColors.lightBorder,
-                  ),
-                ),
-              ),
             ),
           ),
           Expanded(
             child: ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                0,
+                16,
+                MediaQuery.paddingOf(context).bottom + 24,
+              ),
               itemCount: list.length,
               separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (context, idx) {
                 final item = list[idx];
-                return Card(
+                return GlassCard(
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(22),
                     onTap: () {
                       Clipboard.setData(
                         ClipboardData(

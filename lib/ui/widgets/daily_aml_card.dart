@@ -8,6 +8,7 @@ import '../../core/state/app_state.dart';
 import '../screens/quran_goal_screen.dart';
 import '../screens/tasbih_screen.dart';
 import '../theme/waqt_theme.dart';
+import 'glass.dart';
 import 'share_card_sheet.dart';
 
 class DailyAmlCard extends StatelessWidget {
@@ -62,19 +63,11 @@ class DailyAmlCard extends StatelessWidget {
     final alreadyDone =
         state.isAmlDone(state.schedule.date, AmlCategory.hadith);
 
-    await showModalBottomSheet<void>(
+    await showGlassSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) {
-        final isDark = Theme.of(ctx).brightness == Brightness.dark;
         final primary =
-            isDark ? WaqtColors.darkPrimary : WaqtColors.lightPrimary;
-        final muted =
-            isDark ? WaqtColors.darkTextMuted : WaqtColors.lightTextMuted;
+            Theme.of(ctx).colorScheme.primary;
 
         return SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
@@ -82,16 +75,7 @@ class DailyAmlCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(
-                child: Container(
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: muted.withValues(alpha: 0.35),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
+              const SheetHandle(),
               const SizedBox(height: 16),
               Text(
                 s.todayHadithLabel,
@@ -183,20 +167,15 @@ class DailyAmlCard extends StatelessWidget {
   }
 
   Future<void> _showTargetsSheet(BuildContext context) async {
-    await showModalBottomSheet<void>(
+    await showGlassSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) => ListenableBuilder(
         listenable: state,
         builder: (ctx, _) {
           final s = state.s;
           final isDark = Theme.of(ctx).brightness == Brightness.dark;
           final primary =
-              isDark ? WaqtColors.darkPrimary : WaqtColors.lightPrimary;
+              Theme.of(ctx).colorScheme.primary;
           final gold = isDark ? WaqtColors.darkGold : WaqtColors.lightGold;
           final muted =
               isDark ? WaqtColors.darkTextMuted : WaqtColors.lightTextMuted;
@@ -210,16 +189,7 @@ class DailyAmlCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Center(
-                  child: Container(
-                    width: 38,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: muted.withValues(alpha: 0.35),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
+                const SheetHandle(),
                 const SizedBox(height: 14),
                 Row(
                   children: [
@@ -400,9 +370,7 @@ class DailyAmlCard extends StatelessWidget {
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.w700,
                                         color: selected
-                                            ? (isDark
-                                                ? const Color(0xFF00211A)
-                                                : Colors.white)
+                                            ? Theme.of(context).colorScheme.onPrimary
                                             : null,
                                       ),
                                     ),
@@ -458,13 +426,13 @@ class DailyAmlCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = state.s;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primary = isDark ? WaqtColors.darkPrimary : WaqtColors.lightPrimary;
+    final primary = Theme.of(context).colorScheme.primary;
     final muted = isDark ? WaqtColors.darkTextMuted : WaqtColors.lightTextMuted;
     final today = state.schedule.date;
     final doneTotal = state.amlDoneCount(today);
     final nextCat = state.nextIncompleteAml(today);
 
-    return Card(
+    return GlassCard(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 10, 16),
         child: Column(
@@ -564,7 +532,7 @@ class DailyAmlCard extends StatelessWidget {
                   style: FilledButton.styleFrom(
                     backgroundColor: primary,
                     foregroundColor:
-                        isDark ? const Color(0xFF00211A) : Colors.white,
+                        Theme.of(context).colorScheme.onPrimary,
                     shape: const StadiumBorder(),
                   ),
                   child: Row(
@@ -659,7 +627,7 @@ class _AmlCircleItem extends StatelessWidget {
                       done ? Icons.check_rounded : icon,
                       size: 19,
                       color: done
-                          ? (isDark ? const Color(0xFF00211A) : Colors.white)
+                          ? Theme.of(context).colorScheme.onPrimary
                           : primary,
                     ),
                   ),

@@ -7,6 +7,7 @@ import '../../core/models/daily_reflection.dart';
 import '../../core/models/prayer_schedule.dart';
 import '../../core/state/app_state.dart';
 import '../theme/waqt_theme.dart';
+import '../widgets/glass.dart';
 
 class TasbihScreen extends StatefulWidget {
   final AppState state;
@@ -90,7 +91,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
   Widget build(BuildContext context) {
     final s = widget.state.s;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primary = isDark ? WaqtColors.darkPrimary : WaqtColors.lightPrimary;
+    final primary = Theme.of(context).colorScheme.primary;
     final gold = isDark ? WaqtColors.darkGold : WaqtColors.lightGold;
     final muted = isDark ? WaqtColors.darkTextMuted : WaqtColors.lightTextMuted;
 
@@ -106,7 +107,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
     final phrase = _phrases[_phraseIdx];
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: GlassAppBar(
         title: Text(
           amlCat != null ? s.amlName(amlCat) : s.tasbihCounter,
         ),
@@ -171,9 +172,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                             fontWeight:
                                 selected ? FontWeight.w700 : FontWeight.w500,
                             color: selected
-                                ? (isDark
-                                    ? const Color(0xFF00211A)
-                                    : Colors.white)
+                                ? Theme.of(context).colorScheme.onPrimary
                                 : null,
                           ),
                         ),
@@ -227,9 +226,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: selected
-                                ? (isDark
-                                    ? const Color(0xFF00211A)
-                                    : Colors.white)
+                                ? Theme.of(context).colorScheme.onPrimary
                                 : null,
                           ),
                         ),
@@ -293,7 +290,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                               ? WaqtColors.darkBorder
                               : WaqtColors.lightBorder,
                           fillColor:
-                              isDark ? WaqtColors.darkSurface : Colors.white,
+                              WaqtGlass.of(context).inputFill,
                           subtle: target == 0,
                         ),
                         child: Center(

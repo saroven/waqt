@@ -4,9 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/models/prayer_schedule.dart';
 import '../../core/state/app_state.dart';
 import '../theme/waqt_theme.dart';
+import '../widgets/glass.dart';
 import '../widgets/daily_aml_card.dart';
 import '../widgets/location_picker_sheet.dart';
+import '../widgets/quick_salah_log.dart';
 import '../widgets/share_card_sheet.dart';
+import '../widgets/sky_hero.dart';
+import 'search_screen.dart';
 import 'tasbih_screen.dart';
 
 class TodayScreen extends StatelessWidget {
@@ -41,19 +45,14 @@ class TodayScreen extends StatelessWidget {
     );
     NotificationSoundMode selectedSound = state.soundModeFor(item.type);
 
-    await showModalBottomSheet<void>(
+    await showGlassSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
             final isDark = Theme.of(ctx).brightness == Brightness.dark;
             final primary =
-                isDark ? WaqtColors.darkPrimary : WaqtColors.lightPrimary;
+                Theme.of(ctx).colorScheme.primary;
             final gold = isDark ? WaqtColors.darkGold : WaqtColors.lightGold;
             final muted =
                 isDark ? WaqtColors.darkTextMuted : WaqtColors.lightTextMuted;
@@ -79,16 +78,7 @@ class TodayScreen extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Center(
-                    child: Container(
-                      width: 38,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: muted.withValues(alpha: 0.35),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
+                  const SheetHandle(),
                   const SizedBox(height: 14),
                   Row(
                     children: [
@@ -127,9 +117,7 @@ class TodayScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: isDark
-                          ? const Color(0xFF141E1B)
-                          : const Color(0xFFF1EFE8),
+                      color: WaqtGlass.of(context).inputFill,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
@@ -366,9 +354,7 @@ class TodayScreen extends StatelessWidget {
                             fontWeight:
                                 selected ? FontWeight.w700 : FontWeight.w500,
                             color: selected
-                                ? (isDark
-                                    ? const Color(0xFF00211A)
-                                    : Colors.white)
+                                ? Theme.of(context).colorScheme.onPrimary
                                 : null,
                           ),
                         ),
@@ -427,34 +413,14 @@ class TodayScreen extends StatelessWidget {
         : sch.prayers.firstWhere((p) => p.type == currentType);
     final hasCurrent = currentItem != null;
 
-    final heroHeader = hasCurrent ? s.currentWaqt : s.nextPrayer;
-    final heroTitle = s.prayerName(
-      hasCurrent ? currentItem.type : sch.nextPrayerType,
-      isFriday: isFriday,
-    );
-    final heroRange = hasCurrent
-        ? s.formatTimeRange(currentItem.startTime, currentItem.endTime)
-        : s.formatTime(sch.nextPrayerTime);
-    final heroCountdownLabel = hasCurrent ? s.endsIn : s.startsIn;
-
-    final locNow = state.currentLocationNow;
     final isMakruhNow = state.isMakruhNow;
-    final heroJamat = hasCurrent
-        ? (currentItem.jamatTime ?? sch.nextJamatTime)
-        : sch.nextJamatTime;
-    final isHeroJamatPassed = hasCurrent &&
-        currentItem.jamatTime != null &&
-        !locNow.isBefore(currentItem.jamatTime!);
-
     final dateLine =
         '${s.formatHijri(sch.hijriDay, sch.hijriMonth, sch.hijriYear)} • ${s.formatGregorian(sch.date)}';
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primary = isDark ? WaqtColors.darkPrimary : WaqtColors.lightPrimary;
+    final primary = Theme.of(context).colorScheme.primary;
     final gold = isDark ? WaqtColors.darkGold : WaqtColors.lightGold;
     final muted = isDark ? WaqtColors.darkTextMuted : WaqtColors.lightTextMuted;
-    final surface = isDark ? WaqtColors.darkSurface : WaqtColors.lightSurface;
-    final border = isDark ? WaqtColors.darkBorder : WaqtColors.lightBorder;
 
     return SafeArea(
       bottom: false,
@@ -518,7 +484,12 @@ class TodayScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 4),
+                  IconButton(
+                    tooltip: s.search,
+                    onPressed: () => openSearch(context, state),
+                    icon: const Icon(Icons.search_rounded),
+                  ),
                   InkWell(
                     borderRadius: BorderRadius.circular(20),
                     onTap: () {
@@ -531,9 +502,11 @@ class TodayScreen extends StatelessWidget {
                         vertical: 7,
                       ),
                       decoration: BoxDecoration(
-                        color: surface,
+                        color: WaqtGlass.of(context).inputFill,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: border),
+                        border: Border.all(
+                          color: Theme.of(context).colorScheme.outlineVariant,
+                        ),
                       ),
                       child: Text(
                         s.isBn ? 'EN' : 'বাংলা',
@@ -550,197 +523,9 @@ class TodayScreen extends StatelessWidget {
             ),
           ),
 
-          // Calm Hero Card
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            sliver: SliverToBoxAdapter(
-              child: Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: isDark
-                        ? const [Color(0xFF0E2B24), Color(0xFF071511)]
-                        : const [Color(0xFF0E5A4C), Color(0xFF0A3F35)],
-                  ),
-                  border: isDark
-                      ? Border.all(color: const Color(0xFF1D443A))
-                      : null,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          heroHeader,
-                          style: TextStyle(
-                            fontSize: 11,
-                            letterSpacing: 1.2,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white.withValues(alpha: 0.72),
-                          ),
-                        ),
-                        if (isMakruhNow)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFE0B462)
-                                  .withValues(alpha: 0.24),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              s.makruhBadgeShort,
-                              style: const TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFFF3CF87),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                heroTitle,
-                                style: const TextStyle(
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white,
-                                  height: 1.1,
-                                ),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                heroRange,
-                                maxLines: 1,
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.white.withValues(alpha: 0.88),
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        // Scoped 1-second ticker rebuild
-                        ValueListenableBuilder<DateTime>(
-                          valueListenable: state.clockTick,
-                          builder: (context, _, _) {
-                            final remaining = hasCurrent
-                                ? state.timeToCurrentPrayerEnd
-                                : state.timeToNextPrayer;
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  heroCountdownLabel,
-                                  style: TextStyle(
-                                    fontSize: 10.5,
-                                    color: Colors.white.withValues(alpha: 0.72),
-                                  ),
-                                ),
-                                Text(
-                                  s.formatDuration(remaining),
-                                  style: const TextStyle(
-                                    fontSize: 26,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                    fontFeatures: [
-                                      FontFeature.tabularFigures(),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
-                        ),
-                      ],
-                    ),
-                    if (hasCurrent) ...[
-                      const SizedBox(height: 10),
-                      ValueListenableBuilder<DateTime>(
-                        valueListenable: state.clockTick,
-                        builder: (context, _, _) {
-                          final progress = state.currentWaqtProgress ?? 0.0;
-                          return ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: LinearProgressIndicator(
-                              value: progress,
-                              minHeight: 4,
-                              backgroundColor:
-                                  Colors.white.withValues(alpha: 0.16),
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                isDark
-                                    ? WaqtColors.darkGold
-                                    : const Color(0xFFF3CF87),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                    const SizedBox(height: 14),
-                    Divider(
-                      color: Colors.white.withValues(alpha: 0.14),
-                      height: 1,
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 14,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (heroJamat != null)
-                          Text(
-                            '${s.jamat} ${isHeroJamatPassed ? '✓ ${s.formatTimeShort(heroJamat)}' : s.formatTime(heroJamat)}',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: isHeroJamatPassed
-                                  ? Colors.white.withValues(alpha: 0.68)
-                                  : (isDark
-                                      ? WaqtColors.darkGold
-                                      : const Color(0xFFF3CF87)),
-                            ),
-                          ),
-                        Text(
-                          '${s.sehriEnds} ${s.formatTime(sch.sehriEnds)}',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.white.withValues(alpha: 0.8),
-                          ),
-                        ),
-                        Text(
-                          '${s.iftar} ${s.formatTime(sch.iftar)}',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.white.withValues(alpha: 0.8),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+            sliver: SliverToBoxAdapter(child: SkyHero(state: state)),
           ),
 
           // Dismissible OS Notification Permission Banner
@@ -845,7 +630,7 @@ class TodayScreen extends StatelessWidget {
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             sliver: SliverToBoxAdapter(
-              child: Card(
+              child: GlassCard(
                 child: Column(
                   children: [
                     for (var i = 0; i < sch.prayers.length; i++) ...[
@@ -872,11 +657,16 @@ class TodayScreen extends StatelessWidget {
             ),
           ),
 
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            sliver: SliverToBoxAdapter(child: QuickSalahLog(state: state)),
+          ),
+
           // Single Compact Sun & Makruh Summary Card
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             sliver: SliverToBoxAdapter(
-              child: Card(
+              child: GlassCard(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
@@ -962,7 +752,12 @@ class TodayScreen extends StatelessWidget {
 
           // Today's Reflection (Daily Quran Ayah | Daily Dhikr)
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              0,
+              16,
+              MediaQuery.paddingOf(context).bottom + 20,
+            ),
             sliver: SliverToBoxAdapter(
               child: _DailyReflectionCard(
                 state: state,
@@ -1007,7 +802,7 @@ class _JumuahChecklistCard extends StatelessWidget {
       items.map((e) => e.id).toList(),
     );
 
-    return Card(
+    return GlassCard(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 12, 10),
         child: Column(
@@ -1139,7 +934,7 @@ class _DailyReflectionCardState extends State<_DailyReflectionCard> {
         ? widget.state.dailyAyahs.length > 1
         : widget.state.dailyDhikr.length > 1;
 
-    return Card(
+    return GlassCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
