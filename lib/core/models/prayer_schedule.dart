@@ -51,6 +51,13 @@ enum WidgetThemeMode {
   dark,
 }
 
+enum AccentPalette {
+  emerald,
+  sapphire,
+  amethyst,
+  rosewood,
+}
+
 enum SalahStatus {
   none,
   offered,

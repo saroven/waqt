@@ -3,18 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/models/location_entry.dart';
 import '../../core/state/app_state.dart';
 import '../theme/waqt_theme.dart';
+import 'glass.dart';
 
 Future<void> showLocationPickerSheet(
   BuildContext context,
   AppState state,
 ) {
-  return showModalBottomSheet<void>(
+  return showGlassSheet<void>(
     context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
     builder: (ctx) => _LocationPickerSheet(state: state),
   );
 }
@@ -29,15 +25,8 @@ class _LocationPickerSheet extends StatefulWidget {
 }
 
 class _LocationPickerSheetState extends State<_LocationPickerSheet> {
-  final TextEditingController _controller = TextEditingController();
   String _query = '';
   bool _detectingGps = false;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
 
   Future<void> _useGps() async {
     if (_detectingGps) return;
@@ -103,14 +92,7 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
         return Column(
           children: [
             const SizedBox(height: 10),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: muted.withValues(alpha: 0.35),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
+            const SheetHandle(),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
               child: Column(
@@ -141,34 +123,9 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  TextField(
-                    controller: _controller,
+                  GlassSearchField(
+                    hint: s.searchLocation,
                     onChanged: (v) => setState(() => _query = v),
-                    decoration: InputDecoration(
-                      hintText: s.searchLocation,
-                      prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                      suffixIcon: _query.isEmpty
-                          ? null
-                          : IconButton(
-                              icon: const Icon(Icons.close_rounded, size: 18),
-                              onPressed: () {
-                                _controller.clear();
-                                setState(() => _query = '');
-                              },
-                            ),
-                      filled: true,
-                      fillColor: isDark
-                          ? const Color(0xFF141E1B)
-                          : const Color(0xFFF1EFE8),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
                   ),
                 ],
               ),

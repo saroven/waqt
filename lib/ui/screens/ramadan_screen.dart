@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/state/app_state.dart';
 import '../theme/waqt_theme.dart';
+import '../widgets/glass.dart';
 
 class RamadanScreen extends StatelessWidget {
   final AppState state;
@@ -14,7 +15,7 @@ class RamadanScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = state.s;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primary = isDark ? WaqtColors.darkPrimary : WaqtColors.lightPrimary;
+    final primary = Theme.of(context).colorScheme.primary;
     final gold = isDark ? WaqtColors.darkGold : WaqtColors.lightGold;
     final muted = isDark ? WaqtColors.darkTextMuted : WaqtColors.lightTextMuted;
 
@@ -44,25 +45,12 @@ class RamadanScreen extends StatelessWidget {
     final fastedCount = state.fastedCountForDates(dates);
 
     return Scaffold(
-      appBar: AppBar(title: Text(s.ramadanTracker)),
+      appBar: GlassAppBar(title: Text(s.ramadanTracker)),
+      extendBodyBehindAppBar: true,
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+        padding: pagePadding(context, top: 8, bottom: 28),
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isDark
-                    ? const [Color(0xFF0E2B24), Color(0xFF071511)]
-                    : const [Color(0xFF0E5A4C), Color(0xFF0A3F35)],
-              ),
-              border: isDark
-                  ? Border.all(color: const Color(0xFF1D443A))
-                  : null,
-            ),
+          HeroPanel(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -135,7 +123,7 @@ class RamadanScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          Card(
+          GlassCard(
             child: Column(
               children: [
                 Padding(

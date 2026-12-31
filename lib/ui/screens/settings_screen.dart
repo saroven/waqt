@@ -5,6 +5,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/models/prayer_schedule.dart';
 import '../../core/state/app_state.dart';
 import '../theme/waqt_theme.dart';
+import '../widgets/glass.dart';
+import '../widgets/backup_section.dart';
 import '../widgets/location_picker_sheet.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -41,11 +43,8 @@ class SettingsScreen extends StatelessWidget {
 
   Future<void> _pickMethod(BuildContext context) async {
     final s = state.s;
-    await showModalBottomSheet<void>(
+    await showGlassSheet<void>(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -87,7 +86,7 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primary = isDark ? WaqtColors.darkPrimary : WaqtColors.lightPrimary;
+    final primary = Theme.of(context).colorScheme.primary;
     final gold = isDark ? WaqtColors.darkGold : WaqtColors.lightGold;
     final muted = isDark ? WaqtColors.darkTextMuted : WaqtColors.lightTextMuted;
 
@@ -96,12 +95,13 @@ class SettingsScreen extends StatelessWidget {
       builder: (context, _) {
         final sNow = state.s;
         return Scaffold(
-          appBar: AppBar(title: Text(sNow.settings)),
+          appBar: GlassAppBar(title: Text(sNow.settings)),
+          extendBodyBehindAppBar: true,
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+            padding: pagePadding(context, top: 4, bottom: 32),
             children: [
               _SectionTitle(label: sNow.sectionPrayer, muted: muted),
-              Card(
+              GlassCard(
                 child: Column(
                   children: [
                     ListTile(
@@ -210,7 +210,7 @@ class SettingsScreen extends StatelessWidget {
               ),
 
               _SectionTitle(label: sNow.sectionReminders, muted: muted),
-              Card(
+              GlassCard(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
@@ -242,9 +242,7 @@ class SettingsScreen extends StatelessWidget {
                                 fontWeight:
                                     selected ? FontWeight.w700 : FontWeight.w500,
                                 color: selected
-                                    ? (isDark
-                                        ? const Color(0xFF00211A)
-                                        : Colors.white)
+                                    ? Theme.of(context).colorScheme.onPrimary
                                     : null,
                               ),
                             ),
@@ -405,7 +403,7 @@ class SettingsScreen extends StatelessWidget {
               ),
 
               _SectionTitle(label: sNow.sectionAppearance, muted: muted),
-              Card(
+              GlassCard(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
@@ -484,6 +482,41 @@ class SettingsScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 14),
                       Text(
+                        sNow.accentLabel,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          for (final palette in AccentPalette.values)
+                            Expanded(
+                              child: _AccentSwatch(
+                                color: isDark
+                                    ? AccentColors.of(palette).dark
+                                    : AccentColors.of(palette).light,
+                                label: sNow.accentName(palette),
+                                selected: state.accent == palette,
+                                onTap: () => state.setAccent(palette),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(sNow.glassEffects),
+                        subtitle: Text(
+                          sNow.glassEffectsDesc,
+                          style: TextStyle(fontSize: 12, color: muted),
+                        ),
+                        value: state.glassEffects,
+                        onChanged: state.setGlassEffects,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
                         sNow.widgetThemeLabel,
                         style: const TextStyle(
                           fontSize: 13.5,
@@ -515,8 +548,11 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
 
+              _SectionTitle(label: sNow.sectionBackup, muted: muted),
+              BackupSection(state: state),
+
               _SectionTitle(label: sNow.sectionReliability, muted: muted),
-              Card(
+              GlassCard(
                 child: Column(
                   children: [
                     ExpansionTile(
@@ -583,7 +619,7 @@ class SettingsScreen extends StatelessWidget {
               ),
 
               _SectionTitle(label: sNow.sectionAbout, muted: muted),
-              Card(
+              GlassCard(
                 child: Column(
                   children: [
                     ListTile(
@@ -616,6 +652,75 @@ class SettingsScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _AccentSwatch extends StatelessWidget {
+  final Color color;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _AccentSwatch({
+    required this.color,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: selected ? color : Colors.transparent,
+                    width: 2,
+                  ),
+                ),
+                child: DecoratedBox(
+                  decoration:
+                      BoxDecoration(shape: BoxShape.circle, color: color),
+                  child: selected
+                      ? Icon(
+                          Icons.check_rounded,
+                          size: 18,
+                          color: scheme.onPrimary,
+                        )
+                      : null,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

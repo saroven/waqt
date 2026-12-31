@@ -6,6 +6,7 @@ import 'package:flutter_compass/flutter_compass.dart';
 
 import '../../core/state/app_state.dart';
 import '../theme/waqt_theme.dart';
+import '../widgets/glass.dart';
 
 class QiblaScreen extends StatefulWidget {
   final AppState state;
@@ -21,15 +22,10 @@ class _QiblaScreenState extends State<QiblaScreen> {
 
   Future<void> _showCalibrationGuide() async {
     final s = widget.state.s;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primary = isDark ? WaqtColors.darkPrimary : WaqtColors.lightPrimary;
-    final muted = isDark ? WaqtColors.darkTextMuted : WaqtColors.lightTextMuted;
+    final primary = Theme.of(context).colorScheme.primary;
 
-    await showModalBottomSheet<void>(
+    await showGlassSheet<void>(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
@@ -37,16 +33,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(
-                child: Container(
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: muted.withValues(alpha: 0.35),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
+              const SheetHandle(),
               const SizedBox(height: 16),
               Row(
                 children: [
@@ -146,12 +133,12 @@ class _QiblaScreenState extends State<QiblaScreen> {
     final s = widget.state.s;
     final bearing = widget.state.schedule.qiblaBearing;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primary = isDark ? WaqtColors.darkPrimary : WaqtColors.lightPrimary;
+    final primary = Theme.of(context).colorScheme.primary;
     final gold = isDark ? WaqtColors.darkGold : WaqtColors.lightGold;
     final muted = isDark ? WaqtColors.darkTextMuted : WaqtColors.lightTextMuted;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: GlassAppBar(
         title: Text(s.qiblaCompass),
         actions: [
           TextButton.icon(
@@ -213,7 +200,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     decoration: BoxDecoration(
                       color: isAligned
                           ? primary.withValues(alpha: 0.14)
-                          : (isDark ? WaqtColors.darkSurface : Colors.white),
+                          : (WaqtGlass.of(context).inputFill),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: isAligned
@@ -393,6 +380,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                               muted: muted,
                               isAligned: isAligned,
                               isDark: isDark,
+                              fill: WaqtGlass.of(context).inputFill,
                             ),
                             child: Center(
                               child: Column(
@@ -434,7 +422,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     ),
                   ),
                   if (!hasSensor && !waiting)
-                    Card(
+                    GlassCard(
                       child: Padding(
                         padding: const EdgeInsets.all(14),
                         child: Row(
@@ -536,6 +524,7 @@ class _CompassPainter extends CustomPainter {
   final Color muted;
   final bool isAligned;
   final bool isDark;
+  final Color fill;
 
   const _CompassPainter({
     required this.headingDeg,
@@ -545,6 +534,7 @@ class _CompassPainter extends CustomPainter {
     required this.muted,
     required this.isAligned,
     required this.isDark,
+    required this.fill,
   });
 
   @override
@@ -563,7 +553,7 @@ class _CompassPainter extends CustomPainter {
 
     // Subtle fill
     final fillPaint = Paint()
-      ..color = isDark ? WaqtColors.darkSurface : Colors.white
+      ..color = fill
       ..style = PaintingStyle.fill;
     canvas.drawCircle(center, radius - 2, fillPaint);
 
@@ -659,6 +649,8 @@ class _CompassPainter extends CustomPainter {
     return oldDelegate.headingDeg != headingDeg ||
         oldDelegate.qiblaDeg != qiblaDeg ||
         oldDelegate.isAligned != isAligned ||
+        oldDelegate.primary != primary ||
+        oldDelegate.fill != fill ||
         oldDelegate.isDark != isDark;
   }
 }

@@ -550,4 +550,173 @@ class AppStrings {
   String get developerSocial => isBn ? 'ফেসবুক' : 'Facebook';
   String get linkCopiedFallback => isBn ? 'লিংক কপি হয়েছে' : 'Profile link copied';
   String get aboutVersion => isBn ? 'সংস্করণ ০.৬.১' : 'Version 0.6.1';
+
+  // Navigation & search
+  String get tabInsights => isBn ? 'অগ্রগতি' : 'Insights';
+  String get search => isBn ? 'খুঁজুন' : 'Search';
+  String get searchEverything =>
+      isBn ? 'দোয়া, আয়াত, নাম বা টুল খুঁজুন...' : 'Search duas, ayahs, names, tools...';
+  String get searchHint => isBn
+      ? 'দোয়া, সূরার আয়াত, হাদিস, আল্লাহর নাম ও টুলস — সব এক জায়গায় খুঁজুন।'
+      : 'Find duas, surah ayahs, hadith, the 99 Names and tools in one place.';
+  String get noResults => isBn ? 'কিছু পাওয়া যায়নি' : 'No results found';
+  String get groupReadLearn => isBn ? 'পড়ুন ও শিখুন' : 'Read & learn';
+  String get groupWorship => isBn ? 'ইবাদত' : 'Worship';
+  String get groupPlan => isBn ? 'পরিকল্পনা' : 'Plan';
+  String get groupApp => isBn ? 'অ্যাপ' : 'App';
+  String get ayahsGroup => isBn ? 'আয়াত' : 'Ayahs';
+  String get hadithGroup => isBn ? 'হাদিস' : 'Hadith';
+
+  // Quick prayer log
+  String get quickLogTitle => isBn ? 'আজকের নামাজ' : 'Today\'s Salah';
+  String get quickLogHint => isBn
+      ? 'ট্যাপ করুন: আদায় → জামাত → মুছুন'
+      : 'Tap to log: Offered → Jam\'at → Clear';
+  String get notDueYet => isBn ? 'এখনো ওয়াক্ত হয়নি' : 'Not time yet';
+
+  // Insights
+  String get insightsTitle => isBn ? 'আপনার অগ্রগতি' : 'Your Insights';
+  String get insightsEmpty => isBn
+      ? 'আজকের ট্যাব থেকে নামাজ লগ করুন — এখানে আপনার ধারাবাহিকতা ও অগ্রগতি দেখা যাবে।'
+      : 'Log your prayers from the Today tab and your streaks and trends will appear here.';
+  String get currentStreak => isBn ? 'চলমান ধারা' : 'Current streak';
+  String get bestStreak => isBn ? 'সেরা ধারা' : 'Best streak';
+  String get streakRule =>
+      isBn ? 'যেদিন ৫ ওয়াক্ত আদায় হয়েছে, সেদিন গণনা হয়।' : 'A day counts when all 5 prayers are logged.';
+  String get completion => isBn ? 'আদায়ের হার' : 'Prayed';
+  String get inJamat => isBn ? 'জামাতে' : 'In Jam\'at';
+  String get last35Days => isBn ? 'গত ৩৫ দিন' : 'Last 35 days';
+  String get byPrayer => isBn ? 'ওয়াক্ত অনুযায়ী' : 'By prayer';
+  String get less => isBn ? 'কম' : 'Less';
+  String get more => isBn ? 'বেশি' : 'More';
+  String get achievements => isBn ? 'অর্জন' : 'Achievements';
+  String get openSalahLog => isBn ? 'পূর্ণ লগ' : 'Full log';
+  String heatmapDay(String date, int prayed) => isBn
+      ? '$date: ৫ ওয়াক্তের মধ্যে ${formatDigits('$prayed')}'
+      : '$date: $prayed of 5';
+  String achievementName(String id) => switch (id) {
+        'streak7' => isBn ? '৭ দিন পূর্ণ' : '7 full days',
+        'streak30' => isBn ? '৩০ দিন পূর্ণ' : '30 full days',
+        'jamat40' => isBn ? '৪০ ওয়াক্ত জামাতে' : '40 in Jam\'at',
+        'prayed100' => isBn ? '১০০ ওয়াক্ত নামাজ' : '100 prayers',
+        'tasbih1000' => isBn ? '১,০০০ তসবিহ' : '1,000 Tasbih',
+        'khatam' => isBn ? 'কুরআন খতম' : 'Quran Khatam',
+        _ => id,
+      };
+
+  // Hijri calendar
+  String get hijriCalendar => isBn ? 'হিজরি ক্যালেন্ডার' : 'Hijri Calendar';
+  String get hijriCalendarSub =>
+      isBn ? 'বিশেষ দিন ও আইয়ামে বীজ' : 'Key dates & white-day fasts';
+  String get upcomingEvents => isBn ? 'আসন্ন দিনগুলো' : 'Upcoming';
+  String get whiteDays => isBn ? 'আইয়ামে বীজ (নফল রোজা)' : 'White days (optional fast)';
+  String get specialDay => isBn ? 'বিশেষ দিন' : 'Key date';
+  String get moonNote => isBn
+      ? 'রাতগুলো (শবে মেরাজ, বরাত, কদর) আগের সন্ধ্যা থেকে শুরু হয়। তারিখগুলো হিসাব করা। চাঁদ দেখার ওপর ১ দিন কমবেশি হতে পারে — সেটিংসে সমন্বয় করুন।'
+      : 'Blessed nights (Shab) begin the evening before the date shown. Dates are calculated and can differ by a day from local moon sighting. Adjust in Settings.';
+  String daysAway(int n) => n == 0
+      ? tabToday
+      : n == 1
+          ? (isBn ? 'আগামীকাল' : 'Tomorrow')
+          : (isBn ? '${formatDigits('$n')} দিন বাকি' : 'in $n days');
+  List<String> get weekdayInitials => isBn
+      ? const ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি']
+      : const ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  String hijriMonthYear(int month, int year) =>
+      formatHijri(1, month, year).split(' ').skip(1).join(' ');
+
+  // Zakat
+  String get zakatTitle => isBn ? 'যাকাত ক্যালকুলেটর' : 'Zakat Calculator';
+  String get zakatSub =>
+      isBn ? 'নিসাব ও ২.৫% হিসাব' : 'Nisab check & 2.5% due';
+  String get zakatDue => isBn ? 'প্রদেয় যাকাত' : 'Zakat due';
+  String get zakatNet => isBn ? 'নিট সম্পদ' : 'Net assets';
+  String get nisab => isBn ? 'নিসাব' : 'Nisab';
+  String get nisabNeedPrice => isBn
+      ? 'নিসাব জানতে নির্বাচিত ধাতুর বর্তমান দাম লিখুন'
+      : 'Enter today\'s price of the chosen metal to find the Nisab';
+  String get belowNisab =>
+      isBn ? 'সম্পদ নিসাবের নিচে — যাকাত ফরজ নয়' : 'Below Nisab — no Zakat due';
+  String get aboveNisab =>
+      isBn ? 'নিসাব পূর্ণ হয়েছে' : 'Nisab reached';
+  String get zakatMissingPrice => isBn
+      ? 'সোনা/রুপার দাম লেখা হয়নি, তাই হিসাবে ধরা হয়নি।'
+      : 'Gold or silver without a price is not counted yet.';
+  String get nisabBasis => isBn ? 'নিসাবের ভিত্তি' : 'Nisab based on';
+  String get gold => isBn ? 'সোনা' : 'Gold';
+  String get silver => isBn ? 'রুপা' : 'Silver';
+  String get weightUnit => isBn ? 'ওজনের একক' : 'Weight unit';
+  String get bhori => isBn ? 'ভরি' : 'Bhori';
+  String get gram => isBn ? 'গ্রাম' : 'Gram';
+  String get assets => isBn ? 'সম্পদ' : 'Assets';
+  String get zakatCash => isBn ? 'নগদ ও ব্যাংক' : 'Cash & bank';
+  String get zakatBusiness => isBn ? 'ব্যবসার পণ্য' : 'Business goods';
+  String get zakatReceivables => isBn ? 'পাওনা টাকা' : 'Money owed to you';
+  String get zakatDebts => isBn ? 'পরিশোধযোগ্য ঋণ' : 'Debts due now';
+  String weightOf(String metal, String unit) => '$metal ($unit)';
+  String pricePer(String unit) => isBn ? 'প্রতি $unit দাম' : 'Price per $unit';
+  String get zakatNote => isBn
+      ? 'এটি একটি সহায়ক হিসাব। সম্পদ এক চান্দ্র বছর থাকতে হবে। বিশেষ ক্ষেত্রে আলেমের পরামর্শ নিন।'
+      : 'A guide only. Wealth must be held for one lunar year. Ask a scholar about special cases.';
+  String get clearAll => isBn ? 'সব মুছুন' : 'Clear all';
+
+  /// Whole-number money with separators: lakh/crore grouping in Bangla.
+  String formatMoney(double v) {
+    final digits = v.round().toString();
+    if (digits.length <= 3) return formatDigits(digits);
+    final tail = digits.substring(digits.length - 3);
+    var head = digits.substring(0, digits.length - 3);
+    final size = isBn ? 2 : 3;
+    final groups = <String>[];
+    while (head.length > size) {
+      groups.insert(0, head.substring(head.length - size));
+      head = head.substring(0, head.length - size);
+    }
+    return formatDigits([head, ...groups, tail].join(','));
+  }
+
+  // Surah bookmarks
+  String get bookmark => isBn ? 'বুকমার্ক' : 'Bookmark';
+  String get bookmarks => isBn ? 'বুকমার্ক' : 'Bookmarks';
+  String get markLastRead => isBn ? 'এ পর্যন্ত পড়েছি' : 'Mark as last read';
+  String get showTranslation => isBn ? 'অনুবাদ দেখান' : 'Show translation';
+  String get hideTranslation => isBn ? 'অনুবাদ লুকান' : 'Hide translation';
+  String continueFrom(int ayah) => isBn
+      ? 'আয়াত ${formatDigits('$ayah')} থেকে পড়ুন'
+      : 'Continue from ayah $ayah';
+
+  // Appearance
+  String get accentLabel => isBn ? 'অ্যাপের রঙ' : 'Accent colour';
+  String accentName(AccentPalette p) => switch (p) {
+        AccentPalette.emerald => isBn ? 'পান্না' : 'Emerald',
+        AccentPalette.sapphire => isBn ? 'নীলা' : 'Sapphire',
+        AccentPalette.amethyst => isBn ? 'বেগুনি' : 'Amethyst',
+        AccentPalette.rosewood => isBn ? 'গোলাপি' : 'Rosewood',
+      };
+  String get glassEffects => isBn ? 'গ্লাস ইফেক্ট' : 'Glass effects';
+  String get glassEffectsDesc => isBn
+      ? 'ফোন ধীর মনে হলে বা ব্যাটারি বাঁচাতে বন্ধ করুন'
+      : 'Turn off for a solid look, slower phones or battery saving';
+
+  // Backup
+  String get sectionBackup => isBn ? 'ব্যাকআপ' : 'BACKUP';
+  String get backupExport => isBn ? 'ব্যাকআপ শেয়ার করুন' : 'Share a backup';
+  String get backupExportSub => isBn
+      ? 'সেটিংস, নামাজের লগ, রোজা ও বুকমার্ক — একটি ফাইলে'
+      : 'Settings, prayer log, fasts and bookmarks in one file';
+  String get backupImport => isBn ? 'ব্যাকআপ ফিরিয়ে আনুন' : 'Restore a backup';
+  String get backupImportSub =>
+      isBn ? 'ব্যাকআপ ফাইলের লেখা পেস্ট করুন' : 'Paste the text of a backup file';
+  String get backupPasteHint => isBn ? 'এখানে পেস্ট করুন' : 'Paste backup here';
+  String get paste => isBn ? 'পেস্ট' : 'Paste';
+  String get restore => isBn ? 'ফিরিয়ে আনুন' : 'Restore';
+  String get backupReplaceWarning => isBn
+      ? 'এতে এই ফোনে থাকা Waqt-এর বর্তমান তথ্য বদলে যাবে।'
+      : 'This replaces the Waqt data currently on this phone.';
+  String get backupRestored => isBn ? 'ব্যাকআপ ফিরিয়ে আনা হয়েছে' : 'Backup restored';
+  String get backupInvalid =>
+      isBn ? 'এটি সঠিক Waqt ব্যাকআপ নয়' : 'That is not a valid Waqt backup';
+  String get backupCopied => isBn
+      ? 'শেয়ার করা যায়নি — ব্যাকআপ কপি হয়েছে'
+      : 'Could not share — backup copied instead';
 }

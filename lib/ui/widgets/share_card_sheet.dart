@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/state/app_state.dart';
 import '../theme/waqt_theme.dart';
+import 'glass.dart';
 
 Future<void> showShareCardSheet(
   BuildContext context, {
@@ -19,13 +20,8 @@ Future<void> showShareCardSheet(
   required String meaning,
   required String reference,
 }) {
-  return showModalBottomSheet<void>(
+  return showGlassSheet<void>(
     context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
     builder: (ctx) => _ShareCardSheet(
       state: state,
       heading: heading,
@@ -112,8 +108,6 @@ class _ShareCardSheetState extends State<_ShareCardSheet> {
   @override
   Widget build(BuildContext context) {
     final s = widget.state.s;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final muted = isDark ? WaqtColors.darkTextMuted : WaqtColors.lightTextMuted;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
@@ -121,16 +115,7 @@ class _ShareCardSheetState extends State<_ShareCardSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: Container(
-              width: 38,
-              height: 4,
-              decoration: BoxDecoration(
-                color: muted.withValues(alpha: 0.35),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
+          const SheetHandle(),
           const SizedBox(height: 14),
           Text(
             s.shareCardTitle,
@@ -143,10 +128,10 @@ class _ShareCardSheetState extends State<_ShareCardSheet> {
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
-                gradient: const LinearGradient(
+                gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFF0E5A4C), Color(0xFF082E26)],
+                  colors: WaqtGlass.of(context).hero,
                 ),
                 border: Border.all(
                   color: const Color(0xFFF3CF87).withValues(alpha: 0.3),

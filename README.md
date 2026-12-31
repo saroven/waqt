@@ -13,6 +13,14 @@ Ultra-fast, lightweight, offline-first Islamic companion app built with **Flutte
 - **Calm Light & AMOLED Dark Themes:** True black `#000000` option for OLED battery savings.
 - **Reliable Local Notifications:** Rolling 7-day offline prayer notifications (`flutter_local_notifications`) for Android & iOS + OEM battery-saver guide for Xiaomi/Realme/Oppo/Samsung.
 
+## Glass UI & New Tools
+- **Glass Design:** Frosted cards, sheets, app bars and floating navigation over a soft aurora backdrop, with four accent colours. *Settings → Glass effects* turns it off for a solid look, slower phones or true AMOLED black.
+- **Living Sky Hero:** The Today card follows the time of day, with the sun or moon moving along its arc.
+- **Insights:** One-tap prayer logging, streaks, a 35-day heatmap, per-prayer rates and achievements.
+- **Search:** One offline search across Duas, Surah ayahs, Hadith, the 99 Names and tools.
+- **Hijri Calendar & Zakat:** Key dates, white-day fasts, and a Nisab-aware Zakat calculator in bhori or grams.
+- **Ayah Bookmarks & Backup:** Continue reading where you stopped, and move all your data to another phone with a backup file.
+
 ## Build & Run
 ```bash
 flutter pub get

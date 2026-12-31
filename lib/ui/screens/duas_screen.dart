@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/models/dua_entry.dart';
 import '../../core/state/app_state.dart';
 import '../theme/waqt_theme.dart';
+import '../widgets/glass.dart';
 import '../widgets/share_card_sheet.dart';
 
 class DuasScreen extends StatefulWidget {
@@ -28,17 +29,10 @@ class _DuasScreenState extends State<DuasScreen> {
     'protection',
   ];
 
-  final TextEditingController _searchController = TextEditingController();
   String _selectedCategory = 'all';
   String _query = '';
   bool _showTransliteration = true;
   final Map<String, int> _recitedCounts = {};
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
 
   void _copyDua(DuaEntry dua) {
     final s = widget.state.s;
@@ -58,7 +52,7 @@ class _DuasScreenState extends State<DuasScreen> {
   Widget build(BuildContext context) {
     final s = widget.state.s;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primary = isDark ? WaqtColors.darkPrimary : WaqtColors.lightPrimary;
+    final primary = Theme.of(context).colorScheme.primary;
     final gold = isDark ? WaqtColors.darkGold : WaqtColors.lightGold;
     final muted = isDark ? WaqtColors.darkTextMuted : WaqtColors.lightTextMuted;
     final q = _query.trim().toLowerCase();
@@ -139,40 +133,9 @@ class _DuasScreenState extends State<DuasScreen> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: TextField(
-              controller: _searchController,
+            child: GlassSearchField(
+              hint: s.searchDuas,
               onChanged: (v) => setState(() => _query = v),
-              decoration: InputDecoration(
-                hintText: s.searchDuas,
-                prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                suffixIcon: _query.isEmpty
-                    ? null
-                    : IconButton(
-                        icon: const Icon(Icons.close_rounded, size: 18),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _query = '');
-                        },
-                      ),
-                filled: true,
-                fillColor: isDark ? WaqtColors.darkSurface : Colors.white,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(
-                    color: isDark ? WaqtColors.darkBorder : WaqtColors.lightBorder,
-                  ),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(
-                    color: isDark ? WaqtColors.darkBorder : WaqtColors.lightBorder,
-                  ),
-                ),
-              ),
             ),
           ),
           const SizedBox(height: 10),
@@ -193,7 +156,7 @@ class _DuasScreenState extends State<DuasScreen> {
                       fontSize: 12,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       color: selected
-                          ? (isDark ? const Color(0xFF00211A) : Colors.white)
+                          ? Theme.of(context).colorScheme.onPrimary
                           : null,
                     ),
                   ),
@@ -215,7 +178,12 @@ class _DuasScreenState extends State<DuasScreen> {
                     ),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      4,
+                      16,
+                      MediaQuery.paddingOf(context).bottom + 20,
+                    ),
                     itemCount: filtered.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
@@ -224,7 +192,7 @@ class _DuasScreenState extends State<DuasScreen> {
                       final isDone = doneCount >= dua.count;
                       final isFav = favs.contains(dua.id);
 
-                      return Card(
+                      return GlassCard(
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Column(
